@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import { PermissionGate } from "@/components/auth/permission-gate";
 import { EvOwnerFormDialog } from "@/components/ev-owners";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -109,26 +110,30 @@ export default function EvOwnersPage() {
         >
           <Eye className="h-4 w-4" />
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => setFormDialog({ open: true, owner: item })}
-        >
-          <Edit className="h-4 w-4" />
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() =>
-            setDeleteDialog({
-              open: true,
-              ownerId: item.id,
-              ownerName: `${item.firstName} ${item.lastName}`,
-            })
-          }
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        <PermissionGate permission="canEditEvOwners">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setFormDialog({ open: true, owner: item })}
+          >
+            <Edit className="h-4 w-4" />
+          </Button>
+        </PermissionGate>
+        <PermissionGate permission="canDeleteEvOwners">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() =>
+              setDeleteDialog({
+                open: true,
+                ownerId: item.id,
+                ownerName: `${item.firstName} ${item.lastName}`,
+              })
+            }
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </PermissionGate>
       </div>
     )),
   ];
@@ -282,10 +287,12 @@ export default function EvOwnersPage() {
             Manage electric vehicle owners and their account status
           </p>
         </div>
-        <Button onClick={() => setFormDialog({ open: true })}>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Owner
-        </Button>
+        <PermissionGate permission="canCreateEvOwners">
+          <Button onClick={() => setFormDialog({ open: true })}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Owner
+          </Button>
+        </PermissionGate>
       </div>
 
       {/* Main Content */}

@@ -16,6 +16,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { PermissionGate } from "@/components/auth/permission-gate";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,28 +30,43 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ROUTES } from "@/constants";
 import { useAuth } from "@/contexts/auth-context";
+import type { FeaturePermissions } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
-const navigation = [
+interface NavigationItem {
+  name: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  permission?: keyof FeaturePermissions;
+  permissions?: (keyof FeaturePermissions)[];
+  requireAny?: boolean;
+}
+
+const navigation: NavigationItem[] = [
   {
     name: "Dashboard",
     href: ROUTES.DASHBOARD,
     icon: LayoutDashboard,
+    // Dashboard is accessible by all authenticated users
   },
   {
     name: "EV Owners",
     href: ROUTES.EV_OWNERS,
     icon: Users,
+    permission: "canViewEvOwners",
   },
   {
     name: "Charging Stations",
     href: ROUTES.STATIONS,
     icon: Zap,
+    permission: "canViewStations",
   },
   {
     name: "Bookings",
     href: ROUTES.BOOKINGS,
     icon: Calendar,
+    permissions: ["canViewAllBookings", "canViewOwnStationBookings"],
+    requireAny: true, // User needs ANY of these permissions
   },
 ];
 
@@ -82,18 +98,61 @@ function Sidebar({ className }: SidebarProps) {
         {/* Navigation */}
         <div className="px-3 py-2">
           <div className="space-y-1">
-            {navigation.map(item => (
-              <Link href={item.href} key={item.name}>
-                <Button
-                  className="w-full justify-start"
-                  size="sm"
-                  variant={pathname === item.href ? "secondary" : "ghost"}
-                >
-                  <item.icon className="mr-2 h-4 w-4" />
-                  {item.name}
-                </Button>
-              </Link>
-            ))}
+            {navigation.map(item => {
+              // If item has permission requirements, wrap in PermissionGate
+              if (item.permission) {
+                return (
+                  <PermissionGate key={item.name} permission={item.permission}>
+                    <Link href={item.href}>
+                      <Button
+                        className="w-full justify-start"
+                        size="sm"
+                        variant={pathname === item.href ? "secondary" : "ghost"}
+                      >
+                        <item.icon className="mr-2 h-4 w-4" />
+                        {item.name}
+                      </Button>
+                    </Link>
+                  </PermissionGate>
+                );
+              }
+
+              // If item has multiple permissions with requireAny
+              if (item.permissions) {
+                return (
+                  <PermissionGate
+                    key={item.name}
+                    permissions={item.permissions}
+                    requireAll={!item.requireAny}
+                  >
+                    <Link href={item.href}>
+                      <Button
+                        className="w-full justify-start"
+                        size="sm"
+                        variant={pathname === item.href ? "secondary" : "ghost"}
+                      >
+                        <item.icon className="mr-2 h-4 w-4" />
+                        {item.name}
+                      </Button>
+                    </Link>
+                  </PermissionGate>
+                );
+              }
+
+              // Default: no permission check (Dashboard)
+              return (
+                <Link href={item.href} key={item.name}>
+                  <Button
+                    className="w-full justify-start"
+                    size="sm"
+                    variant={pathname === item.href ? "secondary" : "ghost"}
+                  >
+                    <item.icon className="mr-2 h-4 w-4" />
+                    {item.name}
+                  </Button>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </div>

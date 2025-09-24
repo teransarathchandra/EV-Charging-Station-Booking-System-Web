@@ -199,11 +199,11 @@ export function DataTable<T>({
                 {selectable && (
                   <TableHead className="w-12">
                     <input
+                      className="rounded border-gray-300"
+                      type="checkbox"
                       checked={
                         selectedItems.length === data.length && data.length > 0
                       }
-                      className="rounded border-gray-300"
-                      type="checkbox"
                       onChange={toggleAllSelection}
                     />
                   </TableHead>
