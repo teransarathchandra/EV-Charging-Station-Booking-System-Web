@@ -300,6 +300,111 @@
   --z-index-skiplink: 1600;
   --z-index-toast: 1700;
   --z-index-tooltip: 1800;
+
+  /* ==========================================================================
+     TYPOGRAPHY SYSTEM - Comprehensive Type Scale
+     ========================================================================== */
+
+  /* Font Families */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* Font Sizes - Modular Scale (1.25 - Major Third) */
+  --font-size-xs: 0.75rem;      /* 12px */
+  --font-size-sm: 0.875rem;     /* 14px */
+  --font-size-base: 1rem;       /* 16px - Base font size */
+  --font-size-lg: 1.125rem;     /* 18px */
+  --font-size-xl: 1.25rem;      /* 20px */
+  --font-size-2xl: 1.5rem;      /* 24px */
+  --font-size-3xl: 1.875rem;    /* 30px */
+  --font-size-4xl: 2.25rem;     /* 36px */
+  --font-size-5xl: 3rem;        /* 48px */
+  --font-size-6xl: 3.75rem;     /* 60px */
+  --font-size-7xl: 4.5rem;      /* 72px */
+  --font-size-8xl: 6rem;        /* 96px */
+  --font-size-9xl: 8rem;        /* 128px */
+
+  /* Line Heights - Optimized for readability */
+  --line-height-none: 1;
+  --line-height-tight: 1.25;
+  --line-height-snug: 1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+  --line-height-loose: 2;
+
+  /* Letter Spacing - Subtle improvements */
+  --letter-spacing-tighter: -0.05em;
+  --letter-spacing-tight: -0.025em;
+  --letter-spacing-normal: 0em;
+  --letter-spacing-wide: 0.025em;
+  --letter-spacing-wider: 0.05em;
+  --letter-spacing-widest: 0.1em;
+
+  /* Font Weights */
+  --font-weight-thin: 100;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+
+  /* Typography Presets - Semantic Text Styles */
+  
+  /* Page Titles */
+  --text-page-title-size: var(--font-size-3xl);
+  --text-page-title-weight: var(--font-weight-bold);
+  --text-page-title-line-height: var(--line-height-tight);
+  --text-page-title-spacing: var(--letter-spacing-tight);
+  
+  /* Section Headings */
+  --text-section-title-size: var(--font-size-2xl);
+  --text-section-title-weight: var(--font-weight-semibold);
+  --text-section-title-line-height: var(--line-height-tight);
+  --text-section-title-spacing: var(--letter-spacing-tight);
+  
+  /* Card Titles */
+  --text-card-title-size: var(--font-size-xl);
+  --text-card-title-weight: var(--font-weight-semibold);
+  --text-card-title-line-height: var(--line-height-snug);
+  --text-card-title-spacing: var(--letter-spacing-normal);
+  
+  /* Subtitles */
+  --text-subtitle-size: var(--font-size-lg);
+  --text-subtitle-weight: var(--font-weight-medium);
+  --text-subtitle-line-height: var(--line-height-normal);
+  --text-subtitle-spacing: var(--letter-spacing-normal);
+  
+  /* Body Text */
+  --text-body-size: var(--font-size-base);
+  --text-body-weight: var(--font-weight-normal);
+  --text-body-line-height: var(--line-height-relaxed);
+  --text-body-spacing: var(--letter-spacing-normal);
+  
+  /* Body Small */
+  --text-body-sm-size: var(--font-size-sm);
+  --text-body-sm-weight: var(--font-weight-normal);
+  --text-body-sm-line-height: var(--line-height-normal);
+  --text-body-sm-spacing: var(--letter-spacing-normal);
+  
+  /* Captions */
+  --text-caption-size: var(--font-size-xs);
+  --text-caption-weight: var(--font-weight-medium);
+  --text-caption-line-height: var(--line-height-normal);
+  --text-caption-spacing: var(--letter-spacing-wide);
+  
+  /* Labels */
+  --text-label-size: var(--font-size-sm);
+  --text-label-weight: var(--font-weight-medium);
+  --text-label-line-height: var(--line-height-none);
+  --text-label-spacing: var(--letter-spacing-normal);
+  
+  /* Code */
+  --text-code-size: var(--font-size-sm);
+  --text-code-weight: var(--font-weight-normal);
+  --text-code-line-height: var(--line-height-normal);
+  --text-code-spacing: var(--letter-spacing-normal);
 }
 
 /* ==========================================================================

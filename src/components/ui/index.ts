@@ -87,3 +87,25 @@ export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 export { DataTable } from "./data-table";
 export { DataTablePagination } from "./data-table-pagination";
 export { DataTableFilters } from "./data-table-filters";
+
+// Typography components
+export {
+  PageTitle,
+  SectionTitle,
+  CardTitle as TypographyCardTitle,
+  Subtitle,
+  BodyText,
+  BodySmall,
+  Caption,
+  Label as TypographyLabel,
+  InlineCode,
+  Link as TypographyLink,
+  EmptyStateTitle,
+  EmptyStateDescription,
+  Prose,
+  MutedText,
+  SubtleText,
+  SuccessText,
+  WarningText,
+  DangerText,
+} from "./typography";

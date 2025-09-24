@@ -2,14 +2,18 @@ import { BarChart3, Users, Zap, Calendar, TrendingUp } from "lucide-react";
 
 import { DataLayerTest } from "@/components/data-layer-test";
 import { PageHeader } from "@/components/layout/page-header";
-import { Badge } from "@/components/ui/badge";
 import {
+  Badge,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+  BodyText,
+  BodySmall,
+  SuccessText,
+  MutedText,
+} from "@/components/ui";
 
 const stats = [
   {
@@ -71,12 +75,12 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{stat.value}</div>
-                <p className="text-muted-foreground mt-1 flex items-center gap-1 text-sm">
-                  <span className="font-medium text-green-600">
+                <BodySmall className="mt-1 flex items-center gap-1">
+                  <SuccessText className="font-medium">
                     {stat.change}
-                  </span>
+                  </SuccessText>
                   from last month
-                </p>
+                </BodySmall>
               </CardContent>
             </Card>
           );
@@ -100,10 +104,10 @@ export default function DashboardPage() {
                   <BarChart3 className="h-8 w-8" />
                 </div>
                 <div className="text-center">
-                  <p className="font-medium">Chart Component Placeholder</p>
-                  <p className="text-muted-foreground text-sm">
-                    Analytics will be displayed here
-                  </p>
+                  <BodyText className="font-medium">
+                    Chart Component Placeholder
+                  </BodyText>
+                  <MutedText>Analytics will be displayed here</MutedText>
                 </div>
               </div>
             </div>

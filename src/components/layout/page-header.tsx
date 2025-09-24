@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
 
+import { PageTitle, BodyText } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 interface BreadcrumbItem {
@@ -35,7 +36,7 @@ export function PageHeader({
                 <li className="flex items-center">
                   {item.href ? (
                     <Link
-                      className="hover:text-foreground font-medium transition-colors"
+                      className="text-link font-medium transition-colors"
                       href={item.href}
                     >
                       {item.label}
@@ -58,13 +59,9 @@ export function PageHeader({
       {/* Header Content */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2">
-          <h1 className="text-foreground text-3xl font-bold tracking-tight">
-            {title}
-          </h1>
+          <PageTitle>{title}</PageTitle>
           {description && (
-            <p className="text-muted-foreground max-w-2xl text-lg leading-relaxed">
-              {description}
-            </p>
+            <BodyText className="max-w-2xl">{description}</BodyText>
           )}
         </div>
 
