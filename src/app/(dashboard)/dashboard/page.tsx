@@ -1,5 +1,6 @@
 import { BarChart3, Users, Zap, Calendar, TrendingUp } from "lucide-react";
 
+import { DataLayerTest } from "@/components/data-layer-test";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -73,6 +74,9 @@ export default function DashboardPage() {
           );
         })}
       </div>
+
+      {/* Data Layer Test */}
+      <DataLayerTest />
 
       {/* Dashboard Content Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">

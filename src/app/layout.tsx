@@ -5,6 +5,8 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/auth-context";
 import { getCurrentUser } from "@/lib/auth-server";
+import { MSWProvider } from "@/providers/msw-provider";
+import { QueryProvider } from "@/providers/query-provider";
 
 import "./globals.css";
 
@@ -56,12 +58,16 @@ export default async function RootLayout({
           attribute="class"
           defaultTheme="system"
         >
-          <AuthProvider initialUser={initialUser}>
-            <div className="relative flex min-h-screen flex-col" id="root">
-              {children}
-            </div>
-            <Toaster />
-          </AuthProvider>
+          <MSWProvider>
+            <QueryProvider>
+              <AuthProvider initialUser={initialUser}>
+                <div className="relative flex min-h-screen flex-col" id="root">
+                  {children}
+                </div>
+                <Toaster />
+              </AuthProvider>
+            </QueryProvider>
+          </MSWProvider>
         </ThemeProvider>
       </body>
     </html>
