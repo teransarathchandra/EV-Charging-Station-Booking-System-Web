@@ -6,6 +6,7 @@ import {
   StationStatus,
   BookingStatus,
 } from "./enums";
+import type { ChargingStation } from "./station";
 
 // Re-export all enums
 export {
@@ -47,29 +48,8 @@ export interface EvOwner {
 }
 
 /**
- * Charging Station interface
+ * Charging Station interface - moved to station.ts
  */
-export interface ChargingStation {
-  id: string;
-  name: string;
-  location: {
-    address: string;
-    latitude: number;
-    longitude: number;
-  };
-  type: StationType;
-  totalSlots: number;
-  availableSlots: number;
-  status: StationStatus;
-  operatorId?: string; // Station Operator assigned to this station
-  schedule: {
-    openTime: string; // HH:mm format
-    closeTime: string; // HH:mm format
-    operatingDays: number[]; // 0-6 (Sunday-Saturday)
-  };
-  createdAt: Date;
-  updatedAt: Date;
-}
 
 /**
  * Booking interface
@@ -147,3 +127,6 @@ export interface FilterParams {
 
 // Re-export EV Owner schemas and utilities
 export * from "./ev-owner";
+
+// Re-export Station schemas and utilities
+export * from "./station";

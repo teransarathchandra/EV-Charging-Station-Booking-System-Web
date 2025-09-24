@@ -1,7 +1,13 @@
 import { http, HttpResponse } from "msw";
 
 import type { ApiResponse, PaginatedResponse } from "@/lib/api/types";
-import type { EvOwner, ChargingStation, Booking, User } from "@/types";
+import type {
+  EvOwner,
+  ChargingStation,
+  Booking,
+  User,
+  DailySchedule,
+} from "@/types";
 import {
   EvOwnerStatus,
   StationType,
@@ -9,6 +15,8 @@ import {
   StationStatus,
   UserRole,
   UserStatus,
+  DayOfWeek,
+  DEFAULT_SCHEDULE,
 } from "@/types";
 
 // Mock data with proper enum usage
@@ -54,19 +62,53 @@ const mockStations: ChargingStation[] = [
     name: "Colombo City Station",
     location: {
       address: "123 Main Street, Colombo 01",
+      city: "Colombo",
       latitude: 6.9271,
       longitude: 79.8612,
     },
     type: StationType.DC,
     totalSlots: 6,
     availableSlots: 3,
+    pricePerHour: 150.0,
     status: StationStatus.ACTIVE,
     operatorId: "op1",
-    schedule: {
-      openTime: "06:00",
-      closeTime: "22:00",
-      operatingDays: [1, 2, 3, 4, 5, 6, 7],
-    },
+    schedule: [
+      {
+        dayOfWeek: DayOfWeek.MONDAY,
+        isOpen: true,
+        timeSlots: [{ startTime: "06:00", endTime: "22:00" }],
+      },
+      {
+        dayOfWeek: DayOfWeek.TUESDAY,
+        isOpen: true,
+        timeSlots: [{ startTime: "06:00", endTime: "22:00" }],
+      },
+      {
+        dayOfWeek: DayOfWeek.WEDNESDAY,
+        isOpen: true,
+        timeSlots: [{ startTime: "06:00", endTime: "22:00" }],
+      },
+      {
+        dayOfWeek: DayOfWeek.THURSDAY,
+        isOpen: true,
+        timeSlots: [{ startTime: "06:00", endTime: "22:00" }],
+      },
+      {
+        dayOfWeek: DayOfWeek.FRIDAY,
+        isOpen: true,
+        timeSlots: [{ startTime: "06:00", endTime: "22:00" }],
+      },
+      {
+        dayOfWeek: DayOfWeek.SATURDAY,
+        isOpen: true,
+        timeSlots: [{ startTime: "06:00", endTime: "22:00" }],
+      },
+      {
+        dayOfWeek: DayOfWeek.SUNDAY,
+        isOpen: false,
+        timeSlots: [],
+      },
+    ],
     createdAt: new Date("2024-01-10"),
     updatedAt: new Date("2024-01-15"),
   },
@@ -75,21 +117,38 @@ const mockStations: ChargingStation[] = [
     name: "Kandy Mall Station",
     location: {
       address: "456 Hill Street, Kandy",
+      city: "Kandy",
       latitude: 7.2906,
       longitude: 80.6337,
     },
     type: StationType.AC,
     totalSlots: 4,
     availableSlots: 2,
+    pricePerHour: 100.0,
     status: StationStatus.ACTIVE,
     operatorId: "op2",
-    schedule: {
-      openTime: "08:00",
-      closeTime: "20:00",
-      operatingDays: [1, 2, 3, 4, 5, 6],
-    },
+    schedule: DEFAULT_SCHEDULE,
     createdAt: new Date("2024-01-05"),
     updatedAt: new Date("2024-01-12"),
+  },
+  {
+    id: "3",
+    name: "Galle Harbor Station",
+    location: {
+      address: "789 Harbor Road, Galle",
+      city: "Galle",
+      latitude: 6.0535,
+      longitude: 80.221,
+    },
+    type: StationType.DC,
+    totalSlots: 8,
+    availableSlots: 5,
+    pricePerHour: 175.0,
+    status: StationStatus.MAINTENANCE,
+    operatorId: "op1",
+    schedule: DEFAULT_SCHEDULE,
+    createdAt: new Date("2024-01-08"),
+    updatedAt: new Date("2024-01-16"),
   },
 ];
 
@@ -559,5 +618,292 @@ export const handlers = [
           ? `Successfully updated ${updatedOwners.length} EV Owners`
           : `Updated ${updatedOwners.length} EV Owners with ${errors.length} errors`,
     } as ApiResponse<{ updated: EvOwner[]; errors: string[] }>);
+  }),
+
+  // Stations API handlers
+  http.get("/api/stations", ({ request }) => {
+    const url = new URL(request.url);
+    const page = parseInt(url.searchParams.get("page") || "1");
+    const limit = parseInt(url.searchParams.get("limit") || "10");
+    const search = url.searchParams.get("search") || "";
+    const status = url.searchParams.get("status");
+    const type = url.searchParams.get("type");
+
+    let filteredStations = [...mockStations];
+
+    // Apply search filter
+    if (search) {
+      const searchLower = search.toLowerCase();
+      filteredStations = filteredStations.filter(
+        station =>
+          station.name.toLowerCase().includes(searchLower) ||
+          station.location.address.toLowerCase().includes(searchLower) ||
+          station.location.city.toLowerCase().includes(searchLower)
+      );
+    }
+
+    // Apply status filter
+    if (status) {
+      filteredStations = filteredStations.filter(
+        station => station.status === status
+      );
+    }
+
+    // Apply type filter
+    if (type) {
+      filteredStations = filteredStations.filter(
+        station => station.type === type
+      );
+    }
+
+    const result = paginate(filteredStations, page, limit);
+
+    return HttpResponse.json({
+      data: result,
+    } as ApiResponse<PaginatedResponse<ChargingStation>>);
+  }),
+
+  http.post("/api/stations", async ({ request }) => {
+    const data = (await request.json()) as Partial<ChargingStation>;
+
+    // Check for duplicate station names
+    if (data.name && mockStations.some(station => station.name === data.name)) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "A station with this name already exists",
+          error: "NAME_ALREADY_EXISTS",
+        },
+        { status: 409 }
+      );
+    }
+
+    const newStation: ChargingStation = {
+      id: (mockStations.length + 1).toString(),
+      name: data.name || "",
+      location: data.location || {
+        address: "",
+        city: "",
+        latitude: 0,
+        longitude: 0,
+      },
+      type: data.type || StationType.AC,
+      totalSlots: data.totalSlots || 4,
+      availableSlots: data.totalSlots || 4, // Initially all slots available
+      pricePerHour: data.pricePerHour || 100,
+      status: StationStatus.ACTIVE,
+      schedule: data.schedule || DEFAULT_SCHEDULE,
+      operatorId: data.operatorId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    mockStations.push(newStation);
+
+    return HttpResponse.json({
+      success: true,
+      data: newStation,
+      message: "Charging station created successfully",
+    } as ApiResponse<ChargingStation>);
+  }),
+
+  http.get("/api/stations/:id", ({ params }) => {
+    const { id } = params;
+    const station = mockStations.find(s => s.id === id);
+
+    if (!station) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Station not found",
+          error: "STATION_NOT_FOUND",
+        },
+        { status: 404 }
+      );
+    }
+
+    return HttpResponse.json({
+      success: true,
+      data: station,
+      message: "Station retrieved successfully",
+    } as ApiResponse<ChargingStation>);
+  }),
+
+  http.put("/api/stations/:id", async ({ params, request }) => {
+    const { id } = params;
+    const data = (await request.json()) as Partial<ChargingStation>;
+    const stationIndex = mockStations.findIndex(s => s.id === id);
+
+    if (stationIndex === -1) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Station not found",
+          error: "STATION_NOT_FOUND",
+        },
+        { status: 404 }
+      );
+    }
+
+    // Check for duplicate name (excluding current station)
+    if (
+      data.name &&
+      mockStations.some(s => s.name === data.name && s.id !== id)
+    ) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "A station with this name already exists",
+          error: "NAME_ALREADY_EXISTS",
+        },
+        { status: 409 }
+      );
+    }
+
+    const currentStation = mockStations[stationIndex];
+    const updatedStation: ChargingStation = {
+      ...currentStation,
+      ...data,
+      id: currentStation.id, // Ensure ID doesn't change
+      updatedAt: new Date(),
+    };
+
+    // Ensure available slots don't exceed total slots
+    if (updatedStation.availableSlots > updatedStation.totalSlots) {
+      updatedStation.availableSlots = updatedStation.totalSlots;
+    }
+
+    mockStations[stationIndex] = updatedStation;
+
+    return HttpResponse.json({
+      success: true,
+      data: updatedStation,
+      message: "Station updated successfully",
+    } as ApiResponse<ChargingStation>);
+  }),
+
+  http.delete("/api/stations/:id", ({ params }) => {
+    const { id } = params;
+    const stationIndex = mockStations.findIndex(s => s.id === id);
+
+    if (stationIndex === -1) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Station not found",
+          error: "STATION_NOT_FOUND",
+        },
+        { status: 404 }
+      );
+    }
+
+    // Check if station has active bookings
+    const hasActiveBookings = mockBookings.some(
+      booking =>
+        booking.stationId === id &&
+        (booking.status === BookingStatus.CONFIRMED ||
+          booking.status === BookingStatus.IN_PROGRESS)
+    );
+
+    if (hasActiveBookings) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Cannot deactivate station with active bookings",
+          error: "HAS_ACTIVE_BOOKINGS",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Instead of deleting, mark as inactive
+    const station = mockStations[stationIndex];
+    mockStations[stationIndex] = {
+      ...station,
+      status: StationStatus.INACTIVE,
+      updatedAt: new Date(),
+    };
+
+    return HttpResponse.json({
+      success: true,
+      data: mockStations[stationIndex],
+      message: "Station deactivated successfully",
+    } as ApiResponse<ChargingStation>);
+  }),
+
+  http.patch("/api/stations/:id/schedule", async ({ params, request }) => {
+    const { id } = params;
+    const { schedule } = (await request.json()) as {
+      schedule: DailySchedule[];
+    };
+    const stationIndex = mockStations.findIndex(s => s.id === id);
+
+    if (stationIndex === -1) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Station not found",
+          error: "STATION_NOT_FOUND",
+        },
+        { status: 404 }
+      );
+    }
+
+    mockStations[stationIndex] = {
+      ...mockStations[stationIndex],
+      schedule,
+      updatedAt: new Date(),
+    };
+
+    return HttpResponse.json({
+      success: true,
+      data: mockStations[stationIndex],
+      message: "Station schedule updated successfully",
+    } as ApiResponse<ChargingStation>);
+  }),
+
+  http.patch("/api/stations/:id/slots", async ({ params, request }) => {
+    const { id } = params;
+    const { availableSlots } = (await request.json()) as {
+      availableSlots: number;
+    };
+    const stationIndex = mockStations.findIndex(s => s.id === id);
+
+    if (stationIndex === -1) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Station not found",
+          error: "STATION_NOT_FOUND",
+        },
+        { status: 404 }
+      );
+    }
+
+    const station = mockStations[stationIndex];
+
+    // Validate slot count
+    if (availableSlots < 0 || availableSlots > station.totalSlots) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: `Available slots must be between 0 and ${station.totalSlots}`,
+          error: "INVALID_SLOT_COUNT",
+        },
+        { status: 400 }
+      );
+    }
+
+    mockStations[stationIndex] = {
+      ...station,
+      availableSlots,
+      updatedAt: new Date(),
+    };
+
+    return HttpResponse.json({
+      success: true,
+      data: mockStations[stationIndex],
+      message: "Station slots updated successfully",
+    } as ApiResponse<ChargingStation>);
   }),
 ];

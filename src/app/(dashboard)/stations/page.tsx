@@ -1,29 +1,32 @@
-import {
-  Zap,
-  Search,
-  Plus,
-  MoreHorizontal,
-  CheckCircle,
-  AlertTriangle,
-  MapPin,
-} from "lucide-react";
+"use client";
 
+import {
+  Plus,
+  Search,
+  Filter,
+  MapPin,
+  Zap,
+  Power,
+  Settings,
+} from "lucide-react";
+import React, { useState } from "react";
+import { toast } from "sonner";
+
+import {
+  StationFormDialog,
+  StationScheduleDialog,
+} from "@/components/stations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -32,262 +35,372 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
-// Mock data - will be replaced with API calls
-const mockStations = [
-  {
-    id: "1",
-    name: "Downtown Station",
-    location: "Colombo 01",
-    type: "DC Fast",
-    slots: { total: 4, available: 2 },
-    status: "Active",
-    operator: "John Smith",
-    lastMaintenance: "2024-01-15",
-    totalBookings: 156,
-  },
-  {
-    id: "2",
-    name: "Mall Parking Station",
-    location: "Colombo 03",
-    type: "AC Standard",
-    slots: { total: 6, available: 4 },
-    status: "Active",
-    operator: "Sarah Wilson",
-    lastMaintenance: "2024-01-10",
-    totalBookings: 234,
-  },
-  {
-    id: "3",
-    name: "Airport Station",
-    location: "Katunayake",
-    type: "DC Fast",
-    slots: { total: 8, available: 0 },
-    status: "Maintenance",
-    operator: "Mike Johnson",
-    lastMaintenance: "2024-01-20",
-    totalBookings: 89,
-  },
-];
-
-function StationStatusBadge({ status }: { status: string }) {
-  const config = {
-    Active: { variant: "default" as const, icon: CheckCircle },
-    Maintenance: { variant: "destructive" as const, icon: AlertTriangle },
-    Inactive: { variant: "secondary" as const, icon: AlertTriangle },
-  };
-
-  const { variant, icon: Icon } = config[status as keyof typeof config];
-
-  return (
-    <Badge className="flex items-center gap-1" variant={variant}>
-      <Icon className="h-3 w-3" />
-      {status}
-    </Badge>
-  );
-}
-
-function StationTypeBadge({ type }: { type: string }) {
-  const variant = type === "DC Fast" ? "default" : "outline";
-
-  return <Badge variant={variant}>{type}</Badge>;
-}
-
-function SlotAvailability({
-  available,
-  total,
-}: {
-  available: number;
-  total: number;
-}) {
-  const percentage = (available / total) * 100;
-  const color =
-    percentage > 50
-      ? "text-green-600"
-      : percentage > 25
-        ? "text-yellow-600"
-        : "text-red-600";
-
-  return (
-    <div className="text-sm">
-      <span className={`font-medium ${color}`}>
-        {available}/{total}
-      </span>
-      <span className="text-muted-foreground ml-1">available</span>
-    </div>
-  );
-}
+import { useStations, useDeactivateStation } from "@/hooks/use-stations";
+import { StationStatus, StationType } from "@/types/enums";
+import {
+  STATION_STATUS_LABELS,
+  STATION_TYPE_LABELS,
+  type ChargingStation,
+} from "@/types/station";
 
 export default function StationsPage() {
-  return (
-    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">
-            Charging Stations
-          </h2>
-          <p className="text-muted-foreground">
-            Manage charging stations, schedules and availability
-          </p>
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [page, setPage] = useState(1);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [editingStation, setEditingStation] = useState<
+    ChargingStation | undefined
+  >();
+  const [scheduleStation, setScheduleStation] = useState<
+    ChargingStation | undefined
+  >();
+
+  const queryParams = React.useMemo(() => {
+    const params: Record<string, unknown> = { page, limit: 10 };
+    if (search) params.search = search;
+    if (statusFilter && statusFilter !== "all") params.status = statusFilter;
+    if (typeFilter && typeFilter !== "all") params.type = typeFilter;
+    return params;
+  }, [search, statusFilter, typeFilter, page]);
+
+  const { data: stationsData, isLoading, error } = useStations(queryParams);
+
+  const deactivateStationMutation = useDeactivateStation();
+
+  const handleDeactivate = async (id: string, name: string) => {
+    if (!confirm(`Are you sure you want to deactivate "${name}"?`)) {
+      return;
+    }
+
+    try {
+      await deactivateStationMutation.mutateAsync(id);
+      toast.success("Station deactivated successfully");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to deactivate station"
+      );
+    }
+  };
+
+  const getStatusBadgeVariant = (status: StationStatus) => {
+    switch (status) {
+      case StationStatus.ACTIVE:
+        return "default";
+      case StationStatus.INACTIVE:
+        return "secondary";
+      case StationStatus.MAINTENANCE:
+        return "destructive";
+      default:
+        return "secondary";
+    }
+  };
+
+  const getTypeBadgeVariant = (type: StationType) => {
+    return type === StationType.DC ? "default" : "secondary";
+  };
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto p-6">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">Charging Stations</h1>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Station
-        </Button>
+        <div className="mt-6 flex h-32 items-center justify-center">
+          <div className="text-muted-foreground">Loading stations...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container mx-auto p-6">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">Charging Stations</h1>
+        </div>
+        <div className="mt-6 flex h-32 items-center justify-center">
+          <div className="text-red-500">
+            Error loading stations: {error.message}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const stations = stationsData?.data || [];
+  const pagination = stationsData?.pagination;
+
+  return (
+    <div className="container mx-auto p-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Charging Stations</h1>
+        <StationFormDialog
+          open={createDialogOpen}
+          trigger={
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Station
+            </Button>
+          }
+          onOpenChange={setCreateDialogOpen}
+        />
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               Total Stations
             </CardTitle>
-            <Zap className="text-muted-foreground h-4 w-4" />
+            <MapPin className="text-muted-foreground h-4 w-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">89</div>
-            <p className="text-muted-foreground text-xs">+3 new this month</p>
+            <div className="text-2xl font-bold">{pagination?.total || 0}</div>
           </CardContent>
         </Card>
-
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               Active Stations
             </CardTitle>
-            <CheckCircle className="text-muted-foreground h-4 w-4" />
+            <Power className="text-muted-foreground h-4 w-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">82</div>
-            <p className="text-muted-foreground text-xs">92.1% operational</p>
+            <div className="text-2xl font-bold">
+              {stations.filter(s => s.status === StationStatus.ACTIVE).length}
+            </div>
           </CardContent>
         </Card>
-
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              DC Fast Charging
+            </CardTitle>
+            <Zap className="text-muted-foreground h-4 w-4" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {stations.filter(s => s.type === StationType.DC).length}
+            </div>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               Available Slots
             </CardTitle>
-            <MapPin className="text-muted-foreground h-4 w-4" />
+            <Settings className="text-muted-foreground h-4 w-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">234</div>
-            <p className="text-muted-foreground text-xs">
-              out of 456 total slots
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Under Maintenance
-            </CardTitle>
-            <AlertTriangle className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">7</div>
-            <p className="text-muted-foreground text-xs">
-              Expected back online soon
-            </p>
+            <div className="text-2xl font-bold">
+              {stations.reduce((sum, s) => sum + s.availableSlots, 0)}
+            </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Data Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Stations Directory</CardTitle>
-          <CardDescription>
-            View and manage all charging stations and their status
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {/* Search and Filters */}
-          <div className="flex items-center py-4">
-            <div className="relative max-w-sm">
-              <Search className="text-muted-foreground absolute top-2.5 left-2 h-4 w-4" />
-              <Input
-                className="pl-8"
-                placeholder="Search by name or location..."
-              />
-            </div>
-            <div className="ml-auto space-x-2">
-              <Button variant="outline">Filter by Status</Button>
-              <Button variant="outline">Filter by Type</Button>
-            </div>
-          </div>
+      <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-center">
+        <div className="relative flex-1">
+          <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+          <Input
+            className="pl-9"
+            placeholder="Search stations..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+        </div>
+        <div className="flex gap-2">
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-[140px]">
+              <Filter className="mr-2 h-4 w-4" />
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              {Object.entries(STATION_STATUS_LABELS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-          {/* Table */}
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="w-[140px]">
+              <Filter className="mr-2 h-4 w-4" />
+              <SelectValue placeholder="Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              {Object.entries(STATION_TYPE_LABELS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="mt-6">
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Station</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Slots</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {stations.length === 0 ? (
                 <TableRow>
-                  <TableHead>Station Name</TableHead>
-                  <TableHead>Location</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Slots</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Operator</TableHead>
-                  <TableHead>Total Bookings</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableCell className="h-24 text-center" colSpan={7}>
+                    No stations found.
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {mockStations.map(station => (
+              ) : (
+                stations.map(station => (
                   <TableRow key={station.id}>
-                    <TableCell className="font-medium">
-                      {station.name}
-                    </TableCell>
                     <TableCell>
-                      <div className="flex items-center">
-                        <MapPin className="text-muted-foreground mr-2 h-4 w-4" />
-                        {station.location}
+                      <div>
+                        <div className="font-medium">{station.name}</div>
+                        <div className="text-muted-foreground text-sm">
+                          ID: {station.id}
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <StationTypeBadge type={station.type} />
+                      <div>
+                        <div className="font-medium">
+                          {station.location.city}
+                        </div>
+                        <div className="text-muted-foreground text-sm">
+                          {station.location.address}
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell>
-                      <SlotAvailability
-                        available={station.slots.available}
-                        total={station.slots.total}
-                      />
+                      <Badge variant={getTypeBadgeVariant(station.type)}>
+                        {STATION_TYPE_LABELS[station.type]}
+                      </Badge>
                     </TableCell>
                     <TableCell>
-                      <StationStatusBadge status={station.status} />
+                      <div className="text-sm">
+                        <div>
+                          {station.availableSlots}/{station.totalSlots}{" "}
+                          available
+                        </div>
+                        <div className="text-muted-foreground text-xs">
+                          {Math.round(
+                            (station.availableSlots / station.totalSlots) * 100
+                          )}
+                          % utilization
+                        </div>
+                      </div>
                     </TableCell>
-                    <TableCell>{station.operator}</TableCell>
-                    <TableCell>{station.totalBookings}</TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button className="h-8 w-8 p-0" variant="ghost">
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Open menu</span>
+                    <TableCell>
+                      LKR {station.pricePerHour.toFixed(2)}/hr
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={getStatusBadgeVariant(station.status)}>
+                        {STATION_STATUS_LABELS[station.status]}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setEditingStation(station)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setScheduleStation(station)}
+                        >
+                          Schedule
+                        </Button>
+                        {station.status === StationStatus.ACTIVE && (
+                          <Button
+                            disabled={deactivateStationMutation.isPending}
+                            size="sm"
+                            variant="destructive"
+                            onClick={() =>
+                              handleDeactivate(station.id!, station.name)
+                            }
+                          >
+                            {deactivateStationMutation.isPending
+                              ? "..."
+                              : "Deactivate"}
                           </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem>View Details</DropdownMenuItem>
-                          <DropdownMenuItem>Edit Station</DropdownMenuItem>
-                          <DropdownMenuItem>Manage Schedule</DropdownMenuItem>
-                          <DropdownMenuItem>View Bookings</DropdownMenuItem>
-                          <DropdownMenuItem className="text-destructive">
-                            {station.status === "Active"
-                              ? "Deactivate"
-                              : "Reactivate"}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+      </div>
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-between">
+          <div className="text-muted-foreground text-sm">
+            Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
+            {Math.min(pagination.page * pagination.limit, pagination.total)} of{" "}
+            {pagination.total} stations
           </div>
-        </CardContent>
-      </Card>
+          <div className="flex gap-2">
+            <Button
+              disabled={page <= 1}
+              size="sm"
+              variant="outline"
+              onClick={() => setPage(page - 1)}
+            >
+              Previous
+            </Button>
+            <Button
+              disabled={page >= pagination.totalPages}
+              size="sm"
+              variant="outline"
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Station Dialog */}
+      {editingStation && (
+        <StationFormDialog
+          open={!!editingStation}
+          station={editingStation}
+          onOpenChange={open => {
+            if (!open) setEditingStation(undefined);
+          }}
+        />
+      )}
+
+      {/* Schedule Dialog */}
+      {scheduleStation && (
+        <StationScheduleDialog
+          open={!!scheduleStation}
+          station={scheduleStation}
+          onOpenChange={open => {
+            if (!open) setScheduleStation(undefined);
+          }}
+        />
+      )}
     </div>
   );
 }
