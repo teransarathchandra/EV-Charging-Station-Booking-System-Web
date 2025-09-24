@@ -91,7 +91,6 @@ export const STATION_STATUS_LABELS: Record<StationStatus, string> = {
   [StationStatus.ACTIVE]: "Active",
   [StationStatus.INACTIVE]: "Inactive",
   [StationStatus.MAINTENANCE]: "Under Maintenance",
-  [StationStatus.DEACTIVATED]: "Deactivated",
 };
 
 export const DAY_OF_WEEK_LABELS: Record<DayOfWeek, string> = {

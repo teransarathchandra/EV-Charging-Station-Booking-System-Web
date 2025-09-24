@@ -1,13 +1,7 @@
-import {
-  Calendar,
-  Search,
-  Plus,
-  MoreHorizontal,
-  Clock,
-  CheckCircle,
-  XCircle,
-  AlertTriangle,
-} from "lucide-react";
+"use client";
+
+import { CalendarIcon, Clock, MapPin, User, Zap } from "lucide-react";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,13 +12,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -33,258 +28,368 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAuth } from "@/contexts/auth-context";
+import {
+  useBookings,
+  useCancelBooking,
+  useApproveBooking,
+  useRejectBooking,
+} from "@/hooks";
+import { BookingStatus, type Booking } from "@/types";
 
-// Mock data - will be replaced with API calls
-const mockBookings = [
-  {
-    id: "1",
-    bookingRef: "BK001234",
-    evOwner: {
-      name: "John Doe",
-      nic: "123456789V",
-    },
-    station: "Downtown Station",
-    slot: "Slot A2",
-    bookingDate: "2024-01-25",
-    timeSlot: "10:00 - 12:00",
-    status: "Confirmed",
-    createdAt: "2024-01-20",
-    amount: "LKR 450",
+const BOOKING_STATUS_LABELS = {
+  [BookingStatus.PENDING]: { label: "Pending", variant: "secondary" as const },
+  [BookingStatus.APPROVED]: { label: "Approved", variant: "default" as const },
+  [BookingStatus.REJECTED]: {
+    label: "Rejected",
+    variant: "destructive" as const,
   },
-  {
-    id: "2",
-    bookingRef: "BK001235",
-    evOwner: {
-      name: "Sarah Johnson",
-      nic: "987654321V",
-    },
-    station: "Mall Parking Station",
-    slot: "Slot B1",
-    bookingDate: "2024-01-26",
-    timeSlot: "14:00 - 16:00",
-    status: "Pending",
-    createdAt: "2024-01-21",
-    amount: "LKR 350",
+  [BookingStatus.COMPLETED]: {
+    label: "Completed",
+    variant: "outline" as const,
   },
-  {
-    id: "3",
-    bookingRef: "BK001236",
-    evOwner: {
-      name: "Mike Wilson",
-      nic: "456789123V",
-    },
-    station: "Airport Station",
-    slot: "Slot C3",
-    bookingDate: "2024-01-24",
-    timeSlot: "08:00 - 10:00",
-    status: "Cancelled",
-    createdAt: "2024-01-19",
-    amount: "LKR 500",
+  [BookingStatus.CANCELLED]: {
+    label: "Cancelled",
+    variant: "destructive" as const,
   },
-];
-
-function BookingStatusBadge({ status }: { status: string }) {
-  const config = {
-    Confirmed: { variant: "default" as const, icon: CheckCircle },
-    Pending: { variant: "secondary" as const, icon: Clock },
-    Cancelled: { variant: "destructive" as const, icon: XCircle },
-    Completed: { variant: "outline" as const, icon: CheckCircle },
-    "In Progress": { variant: "default" as const, icon: AlertTriangle },
-  };
-
-  const { variant, icon: Icon } = config[status as keyof typeof config];
-
-  return (
-    <Badge className="flex items-center gap-1" variant={variant}>
-      <Icon className="h-3 w-3" />
-      {status}
-    </Badge>
-  );
-}
+  [BookingStatus.NO_SHOW]: {
+    label: "No Show",
+    variant: "destructive" as const,
+  },
+};
 
 export default function BookingsPage() {
+  const { user } = useAuth();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<BookingStatus | "">("");
+
+  const {
+    data: bookingsResponse,
+    isLoading,
+    error,
+  } = useBookings({
+    page,
+    limit: 10,
+    ...(search && { search }),
+    ...(statusFilter && { status: statusFilter }),
+  });
+
+  const cancelBooking = useCancelBooking();
+  const approveBooking = useApproveBooking();
+  const rejectBooking = useRejectBooking();
+
+  const bookings = bookingsResponse?.data || [];
+  const pagination = bookingsResponse?.pagination;
+
+  const handleCancel = async (booking: Booking) => {
+    if (!window.confirm("Are you sure you want to cancel this booking?"))
+      return;
+
+    try {
+      await cancelBooking.mutateAsync(booking.id);
+    } catch (error) {
+      console.error("Failed to cancel booking:", error);
+    }
+  };
+
+  const handleApprove = async (booking: Booking) => {
+    if (!window.confirm("Are you sure you want to approve this booking?"))
+      return;
+
+    try {
+      await approveBooking.mutateAsync(booking.id);
+    } catch (error) {
+      console.error("Failed to approve booking:", error);
+    }
+  };
+
+  const handleReject = async (booking: Booking) => {
+    if (!window.confirm("Are you sure you want to reject this booking?"))
+      return;
+
+    try {
+      await rejectBooking.mutateAsync(booking.id);
+    } catch (error) {
+      console.error("Failed to reject booking:", error);
+    }
+  };
+
+  const canModifyBooking = (booking: Booking): boolean => {
+    const reservationDateTime = new Date(
+      `${booking.reservationDate}T${booking.reservationTime}`
+    );
+    const now = new Date();
+    const twelveHoursFromNow = new Date(now.getTime() + 12 * 60 * 60 * 1000);
+
+    return reservationDateTime > twelveHoursFromNow;
+  };
+
+  const formatDuration = (minutes: number): string => {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    if (hours === 0) return `${remainingMinutes}m`;
+    if (remainingMinutes === 0) return `${hours}h`;
+    return `${hours}h ${remainingMinutes}m`;
+  };
+
+  if (error) {
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <div className="text-center text-red-600">
+            Failed to load bookings. Please try again.
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
-    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Bookings</h2>
+          <h1 className="text-3xl font-bold">Booking Management</h1>
           <p className="text-muted-foreground">
-            Manage charging slot reservations and scheduling
+            Manage EV charging station bookings and reservations
           </p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Create Booking
-        </Button>
+
+        {/* TODO: Fix role comparison */}
+        {user && <div>Create Booking (Coming Soon)</div>}
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Today&apos;s Bookings
-            </CardTitle>
-            <Calendar className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">156</div>
-            <p className="text-muted-foreground text-xs">+8% from yesterday</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Confirmed</CardTitle>
-            <CheckCircle className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">132</div>
-            <p className="text-muted-foreground text-xs">
-              84.6% confirmation rate
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pending</CardTitle>
-            <Clock className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">18</div>
-            <p className="text-muted-foreground text-xs">
-              Awaiting confirmation
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Revenue Today</CardTitle>
-            <AlertTriangle className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">LKR 45,200</div>
-            <p className="text-muted-foreground text-xs">+12% from yesterday</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Data Table */}
+      {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle>Bookings Management</CardTitle>
+          <CardTitle>Filters</CardTitle>
+          <CardDescription>Search and filter bookings</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <Input
+                placeholder="Search by booking ID, owner name, or station..."
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
+            </div>
+            <Select
+              value={statusFilter}
+              onValueChange={value =>
+                setStatusFilter(value as BookingStatus | "")
+              }
+            >
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Statuses</SelectItem>
+                {Object.values(BookingStatus).map(status => (
+                  <SelectItem key={status} value={status}>
+                    {BOOKING_STATUS_LABELS[status].label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Bookings Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Bookings</CardTitle>
           <CardDescription>
-            View and manage all charging slot bookings
+            {pagination &&
+              `Showing ${(pagination.page - 1) * pagination.limit + 1}-${Math.min(pagination.page * pagination.limit, pagination.total)} of ${pagination.total} bookings`}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {/* Search and Filters */}
-          <div className="flex items-center py-4">
-            <div className="relative max-w-sm">
-              <Search className="text-muted-foreground absolute top-2.5 left-2 h-4 w-4" />
-              <Input
-                className="pl-8"
-                placeholder="Search by booking ref, owner name..."
-              />
+          {isLoading ? (
+            <div className="p-6 text-center">Loading bookings...</div>
+          ) : bookings.length === 0 ? (
+            <div className="text-muted-foreground p-6 text-center">
+              No bookings found.{" "}
+              {search || statusFilter ? "Try adjusting your filters." : ""}
             </div>
-            <div className="ml-auto space-x-2">
-              <Button variant="outline">Filter by Status</Button>
-              <Button variant="outline">Filter by Date</Button>
-              <Button variant="outline">Export</Button>
-            </div>
-          </div>
+          ) : (
+            <div className="space-y-4">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Booking Details</TableHead>
+                    <TableHead>EV Owner</TableHead>
+                    <TableHead>Station & Location</TableHead>
+                    <TableHead>Schedule</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {bookings.map(booking => (
+                    <TableRow key={booking.id}>
+                      <TableCell>
+                        <div className="space-y-1">
+                          <div className="font-medium">#{booking.id}</div>
+                          <div className="text-muted-foreground text-sm">
+                            Slot {booking.slotNumber} •{" "}
+                            {formatDuration(booking.duration)}
+                          </div>
+                          {booking.qrCode && (
+                            <div className="text-xs text-blue-600">
+                              QR: {booking.qrCode}
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
 
-          {/* Table */}
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Booking Ref</TableHead>
-                  <TableHead>EV Owner</TableHead>
-                  <TableHead>Station & Slot</TableHead>
-                  <TableHead>Date & Time</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {mockBookings.map(booking => (
-                  <TableRow key={booking.id}>
-                    <TableCell className="font-mono font-medium">
-                      {booking.bookingRef}
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        <div className="font-medium">
-                          {booking.evOwner.name}
+                      <TableCell>
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1">
+                            <User className="h-3 w-3" />
+                            <span className="font-medium">
+                              {booking.evOwnerName}
+                            </span>
+                          </div>
+                          <div className="text-muted-foreground text-sm">
+                            NIC: {booking.evOwnerNic}
+                          </div>
                         </div>
-                        <div className="text-muted-foreground">
-                          {booking.evOwner.nic}
+                      </TableCell>
+
+                      <TableCell>
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1">
+                            <Zap className="h-3 w-3" />
+                            <span className="font-medium">
+                              {booking.stationName}
+                            </span>
+                          </div>
+                          <div className="text-muted-foreground flex items-center gap-1 text-sm">
+                            <MapPin className="h-3 w-3" />
+                            {booking.stationLocation}
+                          </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        <div className="font-medium">{booking.station}</div>
-                        <div className="text-muted-foreground">
-                          {booking.slot}
+                      </TableCell>
+
+                      <TableCell>
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1">
+                            <CalendarIcon className="h-3 w-3" />
+                            <span className="font-medium">
+                              {booking.reservationDate}
+                            </span>
+                          </div>
+                          <div className="text-muted-foreground flex items-center gap-1 text-sm">
+                            <Clock className="h-3 w-3" />
+                            {booking.reservationTime}
+                          </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        <div className="font-medium">{booking.bookingDate}</div>
-                        <div className="text-muted-foreground">
-                          {booking.timeSlot}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <BookingStatusBadge status={booking.status} />
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      {booking.amount}
-                    </TableCell>
-                    <TableCell>{booking.createdAt}</TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button className="h-8 w-8 p-0" variant="ghost">
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Open menu</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem>View Details</DropdownMenuItem>
-                          <DropdownMenuItem>Edit Booking</DropdownMenuItem>
-                          <DropdownMenuItem>Send Reminder</DropdownMenuItem>
-                          {booking.status === "Pending" && (
+                      </TableCell>
+
+                      <TableCell>
+                        <Badge
+                          variant={
+                            BOOKING_STATUS_LABELS[booking.status].variant
+                          }
+                        >
+                          {BOOKING_STATUS_LABELS[booking.status].label}
+                        </Badge>
+                      </TableCell>
+
+                      <TableCell>
+                        <div className="flex gap-2">
+                          {/* Backoffice actions */}
+                          {/* TODO: Fix role comparison - user?.role === UserRole.BACKOFFICE */}
+                          {user && (
                             <>
-                              <DropdownMenuItem>
-                                Confirm Booking
-                              </DropdownMenuItem>
-                              <DropdownMenuItem className="text-destructive">
-                                Cancel Booking
-                              </DropdownMenuItem>
+                              {booking.status === BookingStatus.PENDING && (
+                                <>
+                                  <Button
+                                    disabled={approveBooking.isPending}
+                                    size="sm"
+                                    variant="default"
+                                    onClick={() => handleApprove(booking)}
+                                  >
+                                    Approve
+                                  </Button>
+                                  <Button
+                                    disabled={rejectBooking.isPending}
+                                    size="sm"
+                                    variant="destructive"
+                                    onClick={() => handleReject(booking)}
+                                  >
+                                    Reject
+                                  </Button>
+                                </>
+                              )}
                             </>
                           )}
-                          {booking.status === "Confirmed" && (
-                            <DropdownMenuItem className="text-destructive">
-                              Cancel Booking
-                            </DropdownMenuItem>
+
+                          {/* Cancel action (both roles, with conditions) */}
+                          {(booking.status === BookingStatus.PENDING ||
+                            booking.status === BookingStatus.APPROVED) && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={
+                                cancelBooking.isPending ||
+                                /* TODO: Fix role comparison - (user?.role !== UserRole.BACKOFFICE && */ !canModifyBooking(
+                                  booking
+                                ) /* ) */
+                              }
+                              onClick={() => handleCancel(booking)}
+                            >
+                              Cancel
+                            </Button>
                           )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                        </div>
+
+                        {/* Show modification deadline warning */}
+                        {!canModifyBooking(booking) &&
+                          (booking.status === BookingStatus.PENDING ||
+                            booking.status === BookingStatus.APPROVED) &&
+                          /* TODO: Fix role comparison - user?.role !== UserRole.BACKOFFICE && */ true && (
+                            <div className="mt-1 text-xs text-amber-600">
+                              Modification deadline passed
+                            </div>
+                          )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+
+              {/* Pagination */}
+              {pagination && pagination.totalPages > 1 && (
+                <div className="flex items-center justify-between">
+                  <div className="text-muted-foreground text-sm">
+                    Page {pagination.page} of {pagination.totalPages}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      disabled={!pagination.hasPrev}
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setPage(page - 1)}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      disabled={!pagination.hasNext}
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setPage(page + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

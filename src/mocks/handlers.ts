@@ -156,24 +156,71 @@ const mockBookings: Booking[] = [
   {
     id: "1",
     evOwnerId: "1",
+    evOwnerName: "John Doe",
+    evOwnerNic: "123456789V",
     stationId: "1",
-    startTime: new Date("2024-02-15T10:00:00Z"),
-    endTime: new Date("2024-02-15T12:00:00Z"),
+    stationName: "Central Mall Station",
+    stationLocation: "Colombo 07",
+    slotNumber: 1,
+    reservationDate: "2024-12-28", // Within 7 days
+    reservationTime: "10:00",
+    duration: 120, // 2 hours
+    status: BookingStatus.APPROVED,
+    createdAt: "2024-12-24T08:00:00Z",
+    updatedAt: "2024-12-24T08:30:00Z",
     qrCode: "QR-000001",
-    status: BookingStatus.COMPLETED,
-    createdAt: new Date("2024-02-10"),
-    updatedAt: new Date("2024-02-15"),
+    notes: "Need fast charging",
   },
   {
     id: "2",
     evOwnerId: "2",
+    evOwnerName: "Sarah Johnson",
+    evOwnerNic: "987654321V",
+    stationId: "2",
+    stationName: "Airport Express Station",
+    stationLocation: "Colombo 01",
+    slotNumber: 2,
+    reservationDate: "2024-12-30", // Within 7 days
+    reservationTime: "14:00",
+    duration: 180, // 3 hours
+    status: BookingStatus.PENDING,
+    createdAt: "2024-12-24T09:00:00Z",
+    updatedAt: "2024-12-24T09:00:00Z",
+    notes: "Regular charging session",
+  },
+  {
+    id: "3",
+    evOwnerId: "1",
+    evOwnerName: "John Doe",
+    evOwnerNic: "123456789V",
     stationId: "1",
-    startTime: new Date("2024-02-20T14:00:00Z"),
-    endTime: new Date("2024-02-20T16:00:00Z"),
-    qrCode: "QR-000002",
-    status: BookingStatus.CONFIRMED,
-    createdAt: new Date("2024-02-18"),
-    updatedAt: new Date("2024-02-18"),
+    stationName: "Central Mall Station",
+    stationLocation: "Colombo 07",
+    slotNumber: 3,
+    reservationDate: "2024-12-26", // Within 7 days
+    reservationTime: "16:30",
+    duration: 90, // 1.5 hours
+    status: BookingStatus.COMPLETED,
+    createdAt: "2024-12-22T12:00:00Z",
+    updatedAt: "2024-12-26T17:00:00Z",
+    qrCode: "QR-000003",
+  },
+  {
+    id: "4",
+    evOwnerId: "3",
+    evOwnerName: "Mike Wilson",
+    evOwnerNic: "456789123V",
+    stationId: "3",
+    stationName: "Highway Rest Stop",
+    stationLocation: "Gampaha",
+    slotNumber: 1,
+    reservationDate: "2024-12-29", // Within 7 days
+    reservationTime: "08:00",
+    duration: 60, // 1 hour
+    status: BookingStatus.CANCELLED,
+    createdAt: "2024-12-23T15:00:00Z",
+    updatedAt: "2024-12-24T10:00:00Z",
+    notes: "Cancelled due to travel change",
   },
 ];
 
@@ -420,6 +467,311 @@ export const handlers = [
     } as ApiResponse<PaginatedResponse<Booking>>);
   }),
 
+  // Create booking
+  http.post("/api/bookings", async ({ request }) => {
+    const body = (await request.json()) as {
+      evOwnerId: string;
+      stationId: string;
+      slotNumber: number;
+      reservationDate: string;
+      reservationTime: string;
+      duration: number;
+      notes?: string;
+    };
+
+    // Validate business rules
+    const reservationDateTime = new Date(
+      `${body.reservationDate}T${body.reservationTime}`
+    );
+    const now = new Date();
+    const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+    if (reservationDateTime > sevenDaysFromNow) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Booking must be within 7 days from today",
+          data: null,
+        },
+        { status: 400 }
+      );
+    }
+
+    if (reservationDateTime <= now) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Booking cannot be in the past",
+          data: null,
+        },
+        { status: 400 }
+      );
+    }
+
+    // Get EV Owner and Station details for the booking
+    const evOwner = mockEvOwners.find(owner => owner.id === body.evOwnerId);
+    const station = mockStations.find(s => s.id === body.stationId);
+
+    if (!evOwner || !station) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Invalid EV Owner or Station",
+          data: null,
+        },
+        { status: 400 }
+      );
+    }
+
+    const newBooking: Booking = {
+      id: (mockBookings.length + 1).toString(),
+      evOwnerId: body.evOwnerId,
+      evOwnerName: `${evOwner.firstName} ${evOwner.lastName}`,
+      evOwnerNic: evOwner.nic,
+      stationId: body.stationId,
+      stationName: station.name,
+      stationLocation: `${station.location.address}, ${station.location.city}`,
+      slotNumber: body.slotNumber,
+      reservationDate: body.reservationDate,
+      reservationTime: body.reservationTime,
+      duration: body.duration,
+      status: BookingStatus.PENDING,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      ...(body.notes && { notes: body.notes }),
+    };
+
+    mockBookings.push(newBooking);
+
+    return HttpResponse.json({
+      success: true,
+      message: "Booking created successfully",
+      data: newBooking,
+    } as ApiResponse<Booking>);
+  }),
+
+  // Update booking
+  http.put("/api/bookings/:id", async ({ params, request }) => {
+    const bookingId = params.id as string;
+    const body = (await request.json()) as {
+      reservationDate?: string;
+      reservationTime?: string;
+      duration?: number;
+      notes?: string;
+    };
+
+    const bookingIndex = mockBookings.findIndex(b => b.id === bookingId);
+    if (bookingIndex === -1) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Booking not found",
+          data: null,
+        },
+        { status: 404 }
+      );
+    }
+
+    const booking = mockBookings[bookingIndex];
+
+    // Check if booking can be modified (≥12 hours before reservation)
+    const originalDateTime = new Date(
+      `${booking.reservationDate}T${booking.reservationTime}`
+    );
+    const now = new Date();
+    const twelveHoursFromNow = new Date(now.getTime() + 12 * 60 * 60 * 1000);
+
+    if (originalDateTime <= twelveHoursFromNow) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message:
+            "Booking cannot be modified within 12 hours of reservation time",
+          data: null,
+        },
+        { status: 400 }
+      );
+    }
+
+    // Validate new reservation time if provided
+    if (body.reservationDate || body.reservationTime) {
+      const newDate = body.reservationDate || booking.reservationDate;
+      const newTime = body.reservationTime || booking.reservationTime;
+      const newDateTime = new Date(`${newDate}T${newTime}`);
+      const sevenDaysFromNow = new Date(
+        now.getTime() + 7 * 24 * 60 * 60 * 1000
+      );
+
+      if (newDateTime > sevenDaysFromNow) {
+        return HttpResponse.json(
+          {
+            success: false,
+            message: "Booking must be within 7 days from today",
+            data: null,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Update booking
+    const updatedBooking = {
+      ...booking,
+      ...body,
+      updatedAt: new Date().toISOString(),
+    };
+
+    mockBookings[bookingIndex] = updatedBooking;
+
+    return HttpResponse.json({
+      success: true,
+      message: "Booking updated successfully",
+      data: updatedBooking,
+    } as ApiResponse<Booking>);
+  }),
+
+  // Cancel booking
+  http.delete("/api/bookings/:id", ({ params }) => {
+    const bookingId = params.id as string;
+
+    const bookingIndex = mockBookings.findIndex(b => b.id === bookingId);
+    if (bookingIndex === -1) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Booking not found",
+          data: null,
+        },
+        { status: 404 }
+      );
+    }
+
+    const booking = mockBookings[bookingIndex];
+
+    // Check if booking can be cancelled (≥12 hours before reservation)
+    const reservationDateTime = new Date(
+      `${booking.reservationDate}T${booking.reservationTime}`
+    );
+    const now = new Date();
+    const twelveHoursFromNow = new Date(now.getTime() + 12 * 60 * 60 * 1000);
+
+    if (reservationDateTime <= twelveHoursFromNow) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message:
+            "Booking cannot be cancelled within 12 hours of reservation time",
+          data: null,
+        },
+        { status: 400 }
+      );
+    }
+
+    // Update booking status to cancelled
+    const cancelledBooking = {
+      ...booking,
+      status: BookingStatus.CANCELLED,
+      updatedAt: new Date().toISOString(),
+    };
+
+    mockBookings[bookingIndex] = cancelledBooking;
+
+    return HttpResponse.json({
+      success: true,
+      message: "Booking cancelled successfully",
+      data: cancelledBooking,
+    } as ApiResponse<Booking>);
+  }),
+
+  // Approve booking (Backoffice only)
+  http.post("/api/bookings/:id/approve", ({ params }) => {
+    const bookingId = params.id as string;
+
+    const bookingIndex = mockBookings.findIndex(b => b.id === bookingId);
+    if (bookingIndex === -1) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Booking not found",
+          data: null,
+        },
+        { status: 404 }
+      );
+    }
+
+    const booking = mockBookings[bookingIndex];
+
+    if (booking.status !== BookingStatus.PENDING) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Only pending bookings can be approved",
+          data: null,
+        },
+        { status: 400 }
+      );
+    }
+
+    const approvedBooking = {
+      ...booking,
+      status: BookingStatus.APPROVED,
+      qrCode: `QR-${Date.now()}`,
+      updatedAt: new Date().toISOString(),
+    };
+
+    mockBookings[bookingIndex] = approvedBooking;
+
+    return HttpResponse.json({
+      success: true,
+      message: "Booking approved successfully",
+      data: approvedBooking,
+    } as ApiResponse<Booking>);
+  }),
+
+  // Reject booking (Backoffice only)
+  http.post("/api/bookings/:id/reject", ({ params }) => {
+    const bookingId = params.id as string;
+
+    const bookingIndex = mockBookings.findIndex(b => b.id === bookingId);
+    if (bookingIndex === -1) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Booking not found",
+          data: null,
+        },
+        { status: 404 }
+      );
+    }
+
+    const booking = mockBookings[bookingIndex];
+
+    if (booking.status !== BookingStatus.PENDING) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Only pending bookings can be rejected",
+          data: null,
+        },
+        { status: 400 }
+      );
+    }
+
+    const rejectedBooking = {
+      ...booking,
+      status: BookingStatus.REJECTED,
+      updatedAt: new Date().toISOString(),
+    };
+
+    mockBookings[bookingIndex] = rejectedBooking;
+
+    return HttpResponse.json({
+      success: true,
+      message: "Booking rejected successfully",
+      data: rejectedBooking,
+    } as ApiResponse<Booking>);
+  }),
+
   // Users endpoints
   http.get("/api/users", ({ request }) => {
     const url = new URL(request.url);
@@ -528,8 +880,7 @@ export const handlers = [
         booking.evOwnerId === id &&
         [
           BookingStatus.PENDING,
-          BookingStatus.CONFIRMED,
-          BookingStatus.IN_PROGRESS,
+          booking.status === BookingStatus.APPROVED || BookingStatus.PENDING,
         ].includes(booking.status)
     );
 
@@ -801,8 +1152,8 @@ export const handlers = [
     const hasActiveBookings = mockBookings.some(
       booking =>
         booking.stationId === id &&
-        (booking.status === BookingStatus.CONFIRMED ||
-          booking.status === BookingStatus.IN_PROGRESS)
+        (booking.status === BookingStatus.APPROVED ||
+          booking.status === BookingStatus.PENDING)
     );
 
     if (hasActiveBookings) {

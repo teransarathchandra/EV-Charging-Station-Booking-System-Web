@@ -6,7 +6,6 @@ import {
   StationStatus,
   BookingStatus,
 } from "./enums";
-import type { ChargingStation } from "./station";
 
 // Re-export all enums
 export {
@@ -57,17 +56,20 @@ export interface EvOwner {
 export interface Booking {
   id: string;
   evOwnerId: string;
+  evOwnerName: string;
+  evOwnerNic: string;
   stationId: string;
-  startTime: Date;
-  endTime: Date;
+  stationName: string;
+  stationLocation: string;
+  slotNumber: number;
+  reservationDate: string; // ISO date string
+  reservationTime: string; // HH:mm format
+  duration: number; // minutes
   status: BookingStatus;
-  qrCode?: string;
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
+  qrCode?: string; // For approved bookings
   notes?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  // Populated fields for display
-  evOwner?: EvOwner;
-  station?: ChargingStation;
 }
 
 /**
@@ -125,8 +127,8 @@ export interface FilterParams {
   sortOrder?: "asc" | "desc";
 }
 
-// Re-export EV Owner schemas and utilities
+// Re-export types from other files
+export * from "./auth";
 export * from "./ev-owner";
-
-// Re-export Station schemas and utilities
 export * from "./station";
+export * from "./booking";

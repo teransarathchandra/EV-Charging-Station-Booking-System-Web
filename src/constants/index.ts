@@ -49,11 +49,6 @@ export const STATION_STATUS_CONFIG = {
     color: "yellow",
     variant: "warning" as const,
   },
-  [StationStatus.DEACTIVATED]: {
-    label: "Deactivated",
-    color: "red",
-    variant: "destructive" as const,
-  },
 } as const;
 
 /**
@@ -65,15 +60,15 @@ export const BOOKING_STATUS_CONFIG = {
     color: "yellow",
     variant: "warning" as const,
   },
-  [BookingStatus.CONFIRMED]: {
-    label: "Confirmed",
+  [BookingStatus.APPROVED]: {
+    label: "Approved",
     color: "blue",
     variant: "default" as const,
   },
-  [BookingStatus.IN_PROGRESS]: {
-    label: "In Progress",
-    color: "orange",
-    variant: "warning" as const,
+  [BookingStatus.REJECTED]: {
+    label: "Rejected",
+    color: "red",
+    variant: "destructive" as const,
   },
   [BookingStatus.COMPLETED]: {
     label: "Completed",
