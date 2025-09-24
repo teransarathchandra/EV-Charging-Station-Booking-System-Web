@@ -170,30 +170,7 @@ function searchItems<T>(items: T[], query: string, fields: (keyof T)[]): T[] {
 
 // API handlers
 export const handlers = [
-  // Authentication endpoints
-  http.post("/api/auth/login", async ({ request }) => {
-    const { email } = (await request.json()) as {
-      email: string;
-      password: string;
-    };
-    const user = mockUsers.find(u => u.email === email);
-
-    if (!user) {
-      return HttpResponse.json(
-        {
-          success: false,
-          message: "Invalid credentials",
-        },
-        { status: 401 }
-      );
-    }
-
-    return HttpResponse.json({
-      success: true,
-      data: { user, token: "mock-jwt-token" },
-      message: "Login successful",
-    });
-  }),
+  // Note: Authentication endpoints are handled by actual API routes, not mocked
 
   // EV Owners endpoints
   http.get("/api/ev-owners", ({ request }) => {
@@ -223,14 +200,24 @@ export const handlers = [
     const result = paginate(filteredOwners, page, limit);
 
     return HttpResponse.json({
-      success: true,
-      data: result.data,
-      pagination: result.pagination,
-    } as PaginatedResponse<EvOwner>);
+      data: result,
+    } as ApiResponse<PaginatedResponse<EvOwner>>);
   }),
 
   http.post("/api/ev-owners", async ({ request }) => {
     const data = (await request.json()) as Partial<EvOwner>;
+
+    // Check for NIC uniqueness
+    if (data.nic && mockEvOwners.some(owner => owner.nic === data.nic)) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "An EV Owner with this NIC already exists",
+          error: "NIC_ALREADY_EXISTS",
+        },
+        { status: 409 }
+      );
+    }
 
     const newEvOwner: EvOwner = {
       id: (mockEvOwners.length + 1).toString(),
@@ -329,9 +316,8 @@ export const handlers = [
 
     return HttpResponse.json({
       success: true,
-      data: result.data,
-      pagination: result.pagination,
-    } as PaginatedResponse<ChargingStation>);
+      data: result,
+    } as ApiResponse<PaginatedResponse<ChargingStation>>);
   }),
 
   // Bookings endpoints
@@ -371,9 +357,8 @@ export const handlers = [
 
     return HttpResponse.json({
       success: true,
-      data: result.data,
-      pagination: result.pagination,
-    } as PaginatedResponse<Booking>);
+      data: result,
+    } as ApiResponse<PaginatedResponse<Booking>>);
   }),
 
   // Users endpoints
@@ -398,8 +383,181 @@ export const handlers = [
 
     return HttpResponse.json({
       success: true,
-      data: result.data,
-      pagination: result.pagination,
-    } as PaginatedResponse<User>);
+      data: result,
+    } as ApiResponse<PaginatedResponse<User>>);
+  }),
+
+  // EV Owner status change endpoint
+  http.patch("/api/ev-owners/:id/status", async ({ params, request }) => {
+    const { id } = params;
+    const { status, reason } = (await request.json()) as {
+      status: EvOwnerStatus;
+      reason?: string;
+    };
+
+    const evOwnerIndex = mockEvOwners.findIndex(owner => owner.id === id);
+
+    if (evOwnerIndex === -1) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "EV Owner not found",
+        },
+        { status: 404 }
+      );
+    }
+
+    // Validate status transition
+    const currentStatus = mockEvOwners[evOwnerIndex].status;
+    const validTransitions = {
+      [EvOwnerStatus.ACTIVE]: [
+        EvOwnerStatus.INACTIVE,
+        EvOwnerStatus.DEACTIVATED,
+      ],
+      [EvOwnerStatus.INACTIVE]: [
+        EvOwnerStatus.ACTIVE,
+        EvOwnerStatus.DEACTIVATED,
+      ],
+      [EvOwnerStatus.DEACTIVATED]: [EvOwnerStatus.REACTIVATED],
+      [EvOwnerStatus.REACTIVATED]: [
+        EvOwnerStatus.INACTIVE,
+        EvOwnerStatus.DEACTIVATED,
+      ],
+    };
+
+    if (!validTransitions[currentStatus]?.includes(status)) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: `Cannot change status from ${currentStatus} to ${status}`,
+        },
+        { status: 400 }
+      );
+    }
+
+    mockEvOwners[evOwnerIndex] = {
+      ...mockEvOwners[evOwnerIndex],
+      status,
+      updatedAt: new Date(),
+    };
+
+    return HttpResponse.json({
+      success: true,
+      data: mockEvOwners[evOwnerIndex],
+      message: `EV Owner status changed to ${status}${reason ? ` (${reason})` : ""}`,
+    } as ApiResponse<EvOwner>);
+  }),
+
+  // EV Owner delete endpoint
+  http.delete("/api/ev-owners/:id", ({ params }) => {
+    const { id } = params;
+    const evOwnerIndex = mockEvOwners.findIndex(owner => owner.id === id);
+
+    if (evOwnerIndex === -1) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "EV Owner not found",
+        },
+        { status: 404 }
+      );
+    }
+
+    // Check if owner has active bookings (simulate business rule)
+    const hasActiveBookings = mockBookings.some(
+      booking =>
+        booking.evOwnerId === id &&
+        [
+          BookingStatus.PENDING,
+          BookingStatus.CONFIRMED,
+          BookingStatus.IN_PROGRESS,
+        ].includes(booking.status)
+    );
+
+    if (hasActiveBookings) {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: "Cannot delete EV Owner with active bookings",
+        },
+        { status: 400 }
+      );
+    }
+
+    mockEvOwners.splice(evOwnerIndex, 1);
+
+    return HttpResponse.json({
+      success: true,
+      message: "EV Owner deleted successfully",
+    } as ApiResponse<null>);
+  }),
+
+  // Bulk operations for EV Owners
+  http.patch("/api/ev-owners/bulk-status", async ({ request }) => {
+    const {
+      ids,
+      status,
+      reason: _reason,
+    } = (await request.json()) as {
+      ids: string[];
+      status: EvOwnerStatus;
+      reason?: string;
+    };
+
+    const updatedOwners: EvOwner[] = [];
+    const errors: string[] = [];
+
+    for (const id of ids) {
+      const evOwnerIndex = mockEvOwners.findIndex(owner => owner.id === id);
+
+      if (evOwnerIndex === -1) {
+        errors.push(`EV Owner with ID ${id} not found`);
+        continue;
+      }
+
+      const currentStatus = mockEvOwners[evOwnerIndex].status;
+      const validTransitions = {
+        [EvOwnerStatus.ACTIVE]: [
+          EvOwnerStatus.INACTIVE,
+          EvOwnerStatus.DEACTIVATED,
+        ],
+        [EvOwnerStatus.INACTIVE]: [
+          EvOwnerStatus.ACTIVE,
+          EvOwnerStatus.DEACTIVATED,
+        ],
+        [EvOwnerStatus.DEACTIVATED]: [EvOwnerStatus.REACTIVATED],
+        [EvOwnerStatus.REACTIVATED]: [
+          EvOwnerStatus.INACTIVE,
+          EvOwnerStatus.DEACTIVATED,
+        ],
+      };
+
+      if (!validTransitions[currentStatus]?.includes(status)) {
+        errors.push(
+          `Cannot change status from ${currentStatus} to ${status} for ${mockEvOwners[evOwnerIndex].firstName} ${mockEvOwners[evOwnerIndex].lastName}`
+        );
+        continue;
+      }
+
+      mockEvOwners[evOwnerIndex] = {
+        ...mockEvOwners[evOwnerIndex],
+        status,
+        updatedAt: new Date(),
+      };
+
+      updatedOwners.push(mockEvOwners[evOwnerIndex]);
+    }
+
+    return HttpResponse.json({
+      success: errors.length === 0,
+      data: {
+        updated: updatedOwners,
+        errors,
+      },
+      message:
+        errors.length === 0
+          ? `Successfully updated ${updatedOwners.length} EV Owners`
+          : `Updated ${updatedOwners.length} EV Owners with ${errors.length} errors`,
+    } as ApiResponse<{ updated: EvOwner[]; errors: string[] }>);
   }),
 ];
