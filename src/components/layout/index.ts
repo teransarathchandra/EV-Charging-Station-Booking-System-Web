@@ -1,11 +1,4 @@
-// Layout components will be implemented in later steps
-// This file serves as a barrel export for all layout components
+// Layout components for the EV Charging Station management app
 
-// Example structure:
-// export { Navbar } from "./navbar"
-// export { Sidebar } from "./sidebar"
-// export { Footer } from "./footer"
-// export { AppLayout } from "./app-layout"
-
-// Empty export to make this a module
-export {};
+export { AppHeader, AppSidebar } from "./app-navigation";
+export { PageHeader } from "./page-header";

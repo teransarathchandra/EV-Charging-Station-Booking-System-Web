@@ -78,17 +78,24 @@ function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname();
 
   return (
-    <div className={cn("min-h-screen pb-12", className)}>
-      <div className="space-y-4 py-4">
+    <div
+      className={cn(
+        "bg-background flex h-full min-h-screen flex-col",
+        className
+      )}
+    >
+      <div className="flex h-full flex-col">
         {/* Logo */}
-        <div className="px-3 py-2">
-          <div className="flex items-center space-x-2">
-            <div className="bg-primary flex h-8 w-8 items-center justify-center rounded">
+        <div className="border-b px-6 py-4">
+          <div className="flex items-center space-x-3">
+            <div className="bg-primary flex h-9 w-9 items-center justify-center rounded-lg shadow-sm">
               <Building2 className="text-primary-foreground h-5 w-5" />
             </div>
             <div className="flex flex-col">
-              <span className="text-sm font-semibold">EV Management</span>
-              <span className="text-muted-foreground text-xs">
+              <span className="text-base font-bold tracking-tight">
+                EV Management
+              </span>
+              <span className="text-muted-foreground text-xs font-medium">
                 Admin Portal
               </span>
             </div>
@@ -96,8 +103,8 @@ function Sidebar({ className }: SidebarProps) {
         </div>
 
         {/* Navigation */}
-        <div className="px-3 py-2">
-          <div className="space-y-1">
+        <nav className="flex-1 overflow-y-auto px-4 py-6">
+          <div className="space-y-2">
             {navigation.map(item => {
               // If item has permission requirements, wrap in PermissionGate
               if (item.permission) {
@@ -105,11 +112,11 @@ function Sidebar({ className }: SidebarProps) {
                   <PermissionGate key={item.name} permission={item.permission}>
                     <Link href={item.href}>
                       <Button
-                        className="w-full justify-start"
+                        className="h-11 w-full justify-start px-3 font-medium"
                         size="sm"
                         variant={pathname === item.href ? "secondary" : "ghost"}
                       >
-                        <item.icon className="mr-2 h-4 w-4" />
+                        <item.icon className="mr-3 h-5 w-5" />
                         {item.name}
                       </Button>
                     </Link>
@@ -127,11 +134,11 @@ function Sidebar({ className }: SidebarProps) {
                   >
                     <Link href={item.href}>
                       <Button
-                        className="w-full justify-start"
+                        className="h-11 w-full justify-start px-3 font-medium"
                         size="sm"
                         variant={pathname === item.href ? "secondary" : "ghost"}
                       >
-                        <item.icon className="mr-2 h-4 w-4" />
+                        <item.icon className="mr-3 h-5 w-5" />
                         {item.name}
                       </Button>
                     </Link>
@@ -143,18 +150,18 @@ function Sidebar({ className }: SidebarProps) {
               return (
                 <Link href={item.href} key={item.name}>
                   <Button
-                    className="w-full justify-start"
+                    className="h-11 w-full justify-start px-3 font-medium"
                     size="sm"
                     variant={pathname === item.href ? "secondary" : "ghost"}
                   >
-                    <item.icon className="mr-2 h-4 w-4" />
+                    <item.icon className="mr-3 h-5 w-5" />
                     {item.name}
                   </Button>
                 </Link>
               );
             })}
           </div>
-        </div>
+        </nav>
       </div>
     </div>
   );
@@ -175,63 +182,79 @@ function Header({ onMenuClick }: HeaderProps) {
 
   return (
     <header className="bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40 w-full border-b backdrop-blur">
-      <div className="container flex h-14 items-center">
-        <div className="mr-4 hidden md:flex">
-          <div className="flex items-center space-x-2">
-            <div className="bg-primary flex h-6 w-6 items-center justify-center rounded">
-              <Building2 className="text-primary-foreground h-4 w-4" />
+      <div className="flex h-16 items-center justify-between px-6 lg:px-8">
+        <div className="flex items-center gap-4">
+          <Button
+            className="mr-2 px-0 text-base hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 md:hidden"
+            variant="ghost"
+            onClick={onMenuClick}
+          >
+            <Menu className="h-6 w-6" />
+            <span className="sr-only">Toggle Menu</span>
+          </Button>
+
+          <div className="mr-4 hidden md:flex">
+            <div className="flex items-center space-x-3">
+              <div className="bg-primary flex h-8 w-8 items-center justify-center rounded-lg">
+                <Building2 className="text-primary-foreground h-4 w-4" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-base font-bold">EV Management</span>
+                <span className="text-muted-foreground hidden text-xs font-medium lg:block">
+                  Admin Portal
+                </span>
+              </div>
             </div>
-            <span className="font-bold">EV Management</span>
           </div>
         </div>
 
-        <Button
-          className="mr-2 px-0 text-base hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 md:hidden"
-          variant="ghost"
-          onClick={onMenuClick}
-        >
-          <Menu className="h-5 w-5" />
-          <span className="sr-only">Toggle Menu</span>
-        </Button>
-
-        <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
-          <div className="w-full flex-1 md:w-auto md:flex-none">
-            {/* Future: Search component */}
+        <div className="flex items-center gap-4">
+          {/* Future: Search component placeholder */}
+          <div className="hidden min-w-0 items-center md:flex">
+            {/* Search will go here */}
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-2">
             <ThemeToggle />
 
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  className="relative h-8 w-8 rounded-full"
+                  className="ring-offset-background focus-visible:ring-ring relative h-9 w-9 rounded-full focus-visible:ring-2 focus-visible:ring-offset-2"
                   variant="ghost"
                 >
-                  <User className="h-4 w-4" />
+                  <User className="h-5 w-5" />
                   <span className="sr-only">Open user menu</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <div className="flex items-center justify-start gap-2 p-2">
+              <DropdownMenuContent align="end" className="w-64">
+                <div className="flex items-center justify-start gap-3 p-4">
+                  <div className="bg-muted flex h-10 w-10 items-center justify-center rounded-full">
+                    <User className="h-5 w-5" />
+                  </div>
                   <div className="flex flex-col space-y-1 leading-none">
-                    <p className="font-medium">{user?.name || "User"}</p>
-                    <p className="text-muted-foreground text-xs">
-                      {user?.email || ""}
+                    <p className="text-sm font-semibold">
+                      {user?.name || "User"}
                     </p>
-                    <Badge className="w-fit text-xs" variant="secondary">
+                    <p className="text-muted-foreground text-xs">
+                      {user?.email || "user@example.com"}
+                    </p>
+                    <Badge className="mt-1 w-fit text-xs" variant="secondary">
                       {user?.role || "User"}
                     </Badge>
                   </div>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">
                   <Settings className="mr-2 h-4 w-4" />
                   Settings
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut}>
+                <DropdownMenuItem
+                  className="text-destructive focus:text-destructive cursor-pointer"
+                  onClick={handleSignOut}
+                >
                   <LogOut className="mr-2 h-4 w-4" />
                   Sign out
                 </DropdownMenuItem>
@@ -245,9 +268,9 @@ function Header({ onMenuClick }: HeaderProps) {
 }
 export function AppSidebar() {
   return (
-    <div className="bg-muted/40 hidden border-r md:block">
+    <aside className="bg-muted/30 hidden border-r md:block">
       <Sidebar className="w-64" />
-    </div>
+    </aside>
   );
 }
 
@@ -265,14 +288,19 @@ export function AppHeader() {
             Open menu
           </Button>
         </SheetTrigger>
-        <SheetContent className="pr-0 pl-1" side="left">
-          <div className="px-7">
+        <SheetContent className="w-80 pr-0 pl-0" side="left">
+          <div className="border-b px-6 py-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <div className="bg-primary flex h-6 w-6 items-center justify-center rounded">
+              <div className="flex items-center space-x-3">
+                <div className="bg-primary flex h-8 w-8 items-center justify-center rounded-lg">
                   <Building2 className="text-primary-foreground h-4 w-4" />
                 </div>
-                <span className="font-bold">EV Management</span>
+                <div className="flex flex-col">
+                  <span className="text-base font-bold">EV Management</span>
+                  <span className="text-muted-foreground text-xs">
+                    Admin Portal
+                  </span>
+                </div>
               </div>
               <Button
                 className="h-8 w-8 p-0"
@@ -284,7 +312,7 @@ export function AppHeader() {
               </Button>
             </div>
           </div>
-          <Sidebar className="w-full" />
+          <Sidebar className="w-full border-none" />
         </SheetContent>
       </Sheet>
     </>

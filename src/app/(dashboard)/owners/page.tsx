@@ -12,6 +12,7 @@ import { useState } from "react";
 
 import { PermissionGate } from "@/components/auth/permission-gate";
 import { EvOwnerFormDialog } from "@/components/ev-owners";
+import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -258,7 +259,15 @@ export default function EvOwnersPage() {
 
   if (error) {
     return (
-      <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+      <div className="flex-1 space-y-8">
+        <PageHeader
+          description="Manage electric vehicle owners and their account status"
+          title="EV Owners"
+          breadcrumbs={[
+            { label: "Dashboard", href: "/dashboard" },
+            { label: "EV Owners" },
+          ]}
+        />
         <div className="flex min-h-[400px] items-center justify-center">
           <div className="text-center">
             <h3 className="text-destructive text-lg font-semibold">
@@ -278,22 +287,23 @@ export default function EvOwnersPage() {
   }
 
   return (
-    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">EV Owners</h2>
-          <p className="text-muted-foreground">
-            Manage electric vehicle owners and their account status
-          </p>
-        </div>
+    <div className="flex-1 space-y-8">
+      {/* Page Header */}
+      <PageHeader
+        description="Manage electric vehicle owners and their account status"
+        title="EV Owners"
+        breadcrumbs={[
+          { label: "Dashboard", href: "/dashboard" },
+          { label: "EV Owners" },
+        ]}
+      >
         <PermissionGate permission="canCreateEvOwners">
           <Button onClick={() => setFormDialog({ open: true })}>
             <Plus className="mr-2 h-4 w-4" />
             Add Owner
           </Button>
         </PermissionGate>
-      </div>
+      </PageHeader>
 
       {/* Main Content */}
       <Card>

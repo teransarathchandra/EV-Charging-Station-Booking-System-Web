@@ -6,11 +6,15 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
-    <div className="relative flex min-h-screen flex-col">
+    <div className="bg-background relative flex min-h-screen flex-col">
       <AppHeader />
-      <div className="container flex-1 items-start md:grid md:grid-cols-[220px_minmax(0,1fr)] md:gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
+      <div className="flex flex-1 overflow-hidden">
         <AppSidebar />
-        <main className="flex w-full flex-col overflow-hidden">{children}</main>
+        <main className="flex-1 overflow-y-auto">
+          <div className="container mx-auto max-w-screen-2xl px-6 py-8">
+            {children}
+          </div>
+        </main>
       </div>
     </div>
   );
