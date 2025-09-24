@@ -79,7 +79,7 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <FormItemContext.Provider value={{ id }}>
       <div
-        className={cn("grid gap-2", className)}
+        className={cn("space-y-2", className)}
         data-slot="form-item"
         {...props}
       />
@@ -95,10 +95,13 @@ function FormLabel({
 
   return (
     <Label
-      className={cn("data-[error=true]:text-destructive", className)}
       data-error={!!error}
       data-slot="form-label"
       htmlFor={formItemId}
+      className={cn(
+        "data-[error=true]:text-destructive text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+        className
+      )}
       {...props}
     />
   );
@@ -128,7 +131,7 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
 
   return (
     <p
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-muted-foreground text-sm leading-relaxed", className)}
       data-slot="form-description"
       id={formDescriptionId}
       {...props}
@@ -146,7 +149,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
 
   return (
     <p
-      className={cn("text-destructive text-sm", className)}
+      className={cn("text-destructive text-sm font-medium", className)}
       data-slot="form-message"
       id={formMessageId}
       {...props}
