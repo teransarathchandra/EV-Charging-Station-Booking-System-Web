@@ -6,18 +6,19 @@ export default function Home() {
           EV Charging Station Management
         </h1>
         <p className="mt-6 text-lg leading-8 text-gray-600 dark:text-gray-400">
-          Administrative dashboard for managing EV charging stations, bookings, and user accounts.
+          Administrative dashboard for managing EV charging stations, bookings,
+          and user accounts.
         </p>
         <div className="mt-10 flex items-center justify-center gap-x-6">
           <a
-            href="/login"
             className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            href="/login"
           >
             Get Started
           </a>
-          <a 
-            href="/dashboard" 
-            className="text-sm font-semibold leading-6 text-gray-900 dark:text-gray-100"
+          <a
+            className="text-sm leading-6 font-semibold text-gray-900 dark:text-gray-100"
+            href="/dashboard"
           >
             View Dashboard <span aria-hidden="true">→</span>
           </a>
