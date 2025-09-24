@@ -62,7 +62,9 @@ export default function BookingsPage() {
   const { user } = useAuth();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<BookingStatus | "">("");
+  const [statusFilter, setStatusFilter] = useState<BookingStatus | "all">(
+    "all"
+  );
 
   const {
     data: bookingsResponse,
@@ -72,7 +74,7 @@ export default function BookingsPage() {
     page,
     limit: 10,
     ...(search && { search }),
-    ...(statusFilter && { status: statusFilter }),
+    ...(statusFilter !== "all" && { status: statusFilter }),
   });
 
   const cancelBooking = useCancelBooking();
@@ -178,14 +180,14 @@ export default function BookingsPage() {
             <Select
               value={statusFilter}
               onValueChange={value =>
-                setStatusFilter(value as BookingStatus | "")
+                setStatusFilter(value as BookingStatus | "all")
               }
             >
               <SelectTrigger className="w-48">
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Statuses</SelectItem>
+                <SelectItem value="all">All Statuses</SelectItem>
                 {Object.values(BookingStatus).map(status => (
                   <SelectItem key={status} value={status}>
                     {BOOKING_STATUS_LABELS[status].label}
@@ -212,7 +214,9 @@ export default function BookingsPage() {
           ) : bookings.length === 0 ? (
             <div className="text-muted-foreground p-6 text-center">
               No bookings found.{" "}
-              {search || statusFilter ? "Try adjusting your filters." : ""}
+              {search || statusFilter !== "all"
+                ? "Try adjusting your filters."
+                : ""}
             </div>
           ) : (
             <div className="space-y-4">

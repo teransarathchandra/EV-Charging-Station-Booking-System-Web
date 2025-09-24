@@ -50,7 +50,7 @@ export function useBookings(params: BookingQueryParams = {}) {
       const response = await apiClient.get<{
         success: boolean;
         data: PaginatedResponse<Booking>;
-      }>(`/api/bookings?${searchParams.toString()}`);
+      }>(`/bookings?${searchParams.toString()}`);
 
       // Handle the MSW response structure: {success: boolean, data: PaginatedResponse}
       if (response.success && response.data) {
@@ -80,7 +80,7 @@ export function useBooking(id: string, enabled = true) {
     queryKey: bookingKeys.detail(id),
     queryFn: async (): Promise<Booking> => {
       const response = await apiClient.get<{ success: boolean; data: Booking }>(
-        `/api/bookings/${id}`
+        `/bookings/${id}`
       );
 
       // Handle the MSW response structure: {success: boolean, data: Booking}
@@ -103,7 +103,7 @@ export function useCreateBooking() {
       const response = await apiClient.post<{
         success: boolean;
         data: Booking;
-      }>("/api/bookings", data);
+      }>("/bookings", data);
 
       if (response.success && response.data) {
         return response.data;
@@ -133,7 +133,7 @@ export function useUpdateBooking() {
       data: UpdateBookingFormData;
     }): Promise<Booking> => {
       const response = await apiClient.put<{ success: boolean; data: Booking }>(
-        `/api/bookings/${params.id}`,
+        `/bookings/${params.id}`,
         params.data
       );
 
@@ -167,7 +167,7 @@ export function useCancelBooking() {
       const response = await apiClient.delete<{
         success: boolean;
         data: Booking;
-      }>(`/api/bookings/${id}`);
+      }>(`/bookings/${id}`);
 
       if (response.success && response.data) {
         return response.data;
@@ -199,7 +199,7 @@ export function useApproveBooking() {
       const response = await apiClient.post<{
         success: boolean;
         data: Booking;
-      }>(`/api/bookings/${id}/approve`);
+      }>(`/bookings/${id}/approve`);
 
       if (response.success && response.data) {
         return response.data;
@@ -231,7 +231,7 @@ export function useRejectBooking() {
       const response = await apiClient.post<{
         success: boolean;
         data: Booking;
-      }>(`/api/bookings/${id}/reject`);
+      }>(`/bookings/${id}/reject`);
 
       if (response.success && response.data) {
         return response.data;
