@@ -82,3 +82,8 @@ export {
   TableRow,
 } from "./table";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
+
+// Data table components
+export { DataTable } from "./data-table";
+export { DataTablePagination } from "./data-table-pagination";
+export { DataTableFilters } from "./data-table-filters";

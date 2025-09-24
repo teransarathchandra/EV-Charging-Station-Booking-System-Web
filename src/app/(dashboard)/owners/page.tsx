@@ -1,17 +1,12 @@
 "use client";
 
 import {
-  Users,
-  Search,
-  Plus,
-  MoreHorizontal,
-  CheckCircle,
-  XCircle,
   Edit,
-  Trash2,
   Eye,
-  Filter,
+  MoreHorizontal,
+  Plus,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -25,6 +20,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
 import {
   Dialog,
   DialogContent,
@@ -33,29 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { useTableColumns } from "@/hooks/use-data-table";
 import {
   useEvOwners,
   useChangeEvOwnerStatus,
@@ -68,23 +42,15 @@ import {
   formatPhoneNumber,
   type EvOwnerSearchParams,
   type EvOwner,
+  type TableFilter,
+  type TableColumn,
 } from "@/types";
 
 function StatusBadge({ status }: { status: EvOwnerStatus }) {
   const variant = getEvOwnerStatusVariant(status);
   const text = getEvOwnerStatusText(status);
-  const icon =
-    status === EvOwnerStatus.ACTIVE || status === EvOwnerStatus.REACTIVATED
-      ? CheckCircle
-      : XCircle;
-  const Icon = icon;
 
-  return (
-    <Badge className="flex items-center gap-1" variant={variant}>
-      <Icon className="h-3 w-3" />
-      {text}
-    </Badge>
-  );
+  return <Badge variant={variant}>{text}</Badge>;
 }
 
 export default function EvOwnersPage() {
@@ -112,16 +78,98 @@ export default function EvOwnersPage() {
   const changeStatusMutation = useChangeEvOwnerStatus();
   const deleteMutation = useDeleteEvOwner();
 
+  // Table setup - not using the hook since we have server-side pagination
+  const { createColumn, createStatusColumn, createActionColumn } =
+    useTableColumns<EvOwner>();
+
+  // Column definitions
+  const columns: TableColumn<EvOwner>[] = [
+    createColumn("nic", "NIC", { width: "120px" }),
+    createColumn("firstName", "First Name", { width: "150px" }),
+    createColumn("lastName", "Last Name", { width: "150px" }),
+    createColumn("email", "Email", {
+      width: "200px",
+      render: value => (
+        <span className="font-medium text-blue-600">{value as string}</span>
+      ),
+    }),
+    createColumn("phone", "Phone", {
+      width: "140px",
+      render: value => formatPhoneNumber(value as string),
+    }),
+    createStatusColumn("status", "Status", value => (
+      <StatusBadge status={value as EvOwnerStatus} />
+    )),
+    createActionColumn((_, item) => (
+      <div className="flex items-center space-x-2">
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setFormDialog({ open: true, owner: item })}
+        >
+          <Eye className="h-4 w-4" />
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setFormDialog({ open: true, owner: item })}
+        >
+          <Edit className="h-4 w-4" />
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() =>
+            setDeleteDialog({
+              open: true,
+              ownerId: item.id,
+              ownerName: `${item.firstName} ${item.lastName}`,
+            })
+          }
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </div>
+    )),
+  ];
+
+  // Table filters
+  const filters: TableFilter[] = [
+    {
+      key: "status",
+      label: "Status",
+      type: "select",
+      options: [
+        { label: "Active", value: EvOwnerStatus.ACTIVE },
+        { label: "Inactive", value: EvOwnerStatus.INACTIVE },
+        { label: "Deactivated", value: EvOwnerStatus.DEACTIVATED },
+        { label: "Reactivated", value: EvOwnerStatus.REACTIVATED },
+      ],
+    },
+  ];
+
+  // Action handlers
   const handleSearch = (value: string) => {
     setSearchParams(prev => ({ ...prev, search: value, page: 1 }));
   };
 
-  const handleStatusFilter = (status: string) => {
+  const handleFilterChange = (
+    key: string,
+    value: string | number | boolean | undefined
+  ) => {
     setSearchParams(prev => ({
       ...prev,
-      status: status === "all" ? undefined : (status as EvOwnerStatus),
+      [key]: value,
       page: 1,
     }));
+  };
+
+  const handlePageChange = (page: number) => {
+    setSearchParams(prev => ({ ...prev, page }));
+  };
+
+  const handlePageSizeChange = (pageSize: number) => {
+    setSearchParams(prev => ({ ...prev, limit: pageSize, page: 1 }));
   };
 
   const handleStatusChange = async (
@@ -167,21 +215,41 @@ export default function EvOwnersPage() {
     }
   };
 
-  const getStatusActionText = (currentStatus: EvOwnerStatus): string => {
-    const nextStatus = getNextStatus(currentStatus);
-    if (!nextStatus) return "No Action Available";
-
-    switch (nextStatus) {
-      case EvOwnerStatus.ACTIVE:
-        return "Activate";
-      case EvOwnerStatus.INACTIVE:
-        return "Deactivate";
-      case EvOwnerStatus.REACTIVATED:
-        return "Reactivate";
-      default:
-        return "Change Status";
-    }
-  };
+  // Table actions (for dropdown)
+  const actions = [
+    {
+      label: "View Details",
+      icon: Eye,
+      onClick: (item: EvOwner) => setFormDialog({ open: true, owner: item }),
+    },
+    {
+      label: "Edit",
+      icon: Edit,
+      onClick: (item: EvOwner) => setFormDialog({ open: true, owner: item }),
+    },
+    {
+      label: "Change Status",
+      icon: MoreHorizontal,
+      onClick: (item: EvOwner) => {
+        const nextStatus = getNextStatus(item.status);
+        if (nextStatus) {
+          handleStatusChange(item.id, nextStatus);
+        }
+      },
+      disabled: (item: EvOwner) => getNextStatus(item.status) === null,
+    },
+    {
+      label: "Delete",
+      icon: Trash2,
+      onClick: (item: EvOwner) =>
+        setDeleteDialog({
+          open: true,
+          ownerId: item.id,
+          ownerName: `${item.firstName} ${item.lastName}`,
+        }),
+      variant: "destructive" as const,
+    },
+  ];
 
   if (error) {
     return (
@@ -206,301 +274,63 @@ export default function EvOwnersPage() {
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">EV Owners</h2>
           <p className="text-muted-foreground">
-            Manage electric vehicle owners and their accounts
+            Manage electric vehicle owners and their account status
           </p>
         </div>
         <Button onClick={() => setFormDialog({ open: true })}>
           <Plus className="mr-2 h-4 w-4" />
-          Add EV Owner
+          Add Owner
         </Button>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total EV Owners
-            </CardTitle>
-            <Users className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {data?.pagination.total || 0}
-            </div>
-            <p className="text-muted-foreground text-xs">
-              {data?.pagination.totalPages || 0} pages total
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Owners</CardTitle>
-            <CheckCircle className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {data?.data?.filter(
-                owner =>
-                  owner.status === EvOwnerStatus.ACTIVE ||
-                  owner.status === EvOwnerStatus.REACTIVATED
-              ).length || 0}
-            </div>
-            <p className="text-muted-foreground text-xs">
-              Currently active accounts
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Current Page</CardTitle>
-            <Filter className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {data?.pagination.page || 1}
-            </div>
-            <p className="text-muted-foreground text-xs">
-              of {data?.pagination.totalPages || 1} pages
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Data Table */}
+      {/* Main Content */}
       <Card>
         <CardHeader>
-          <CardTitle>EV Owners Directory</CardTitle>
+          <CardTitle>EV Owner Management</CardTitle>
           <CardDescription>
-            View and manage all registered EV owners
+            View and manage all registered EV owners in the system.
+            {data && ` Total: ${data.pagination.total} owners`}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {/* Search and Filters */}
-          <div className="flex items-center justify-between py-4">
-            <div className="flex items-center space-x-2">
-              <div className="relative max-w-sm">
-                <Search className="text-muted-foreground absolute top-2.5 left-2 h-4 w-4" />
-                <Input
-                  className="pl-8"
-                  placeholder="Search by name, NIC, or email..."
-                  value={searchParams.search || ""}
-                  onChange={e => handleSearch(e.target.value)}
-                />
-              </div>
-              <Select
-                value={searchParams.status || "all"}
-                onValueChange={handleStatusFilter}
-              >
-                <SelectTrigger className="w-[160px]">
-                  <SelectValue placeholder="Filter by status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value={EvOwnerStatus.ACTIVE}>Active</SelectItem>
-                  <SelectItem value={EvOwnerStatus.INACTIVE}>
-                    Inactive
-                  </SelectItem>
-                  <SelectItem value={EvOwnerStatus.DEACTIVATED}>
-                    Deactivated
-                  </SelectItem>
-                  <SelectItem value={EvOwnerStatus.REACTIVATED}>
-                    Reactivated
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <Button
-              disabled={isLoading}
-              variant="outline"
-              onClick={() => refetch()}
-            >
-              <RefreshCw
-                className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
-              />
-              Refresh
-            </Button>
-          </div>
-
-          {/* Table */}
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>NIC</TableHead>
-                  <TableHead>Contact</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Registered</TableHead>
-                  <TableHead>Last Updated</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  <TableRow>
-                    <TableCell className="py-8 text-center" colSpan={7}>
-                      <RefreshCw className="mx-auto h-6 w-6 animate-spin" />
-                      <p className="text-muted-foreground mt-2">
-                        Loading EV Owners...
-                      </p>
-                    </TableCell>
-                  </TableRow>
-                ) : data?.data.length === 0 ? (
-                  <TableRow>
-                    <TableCell className="py-8 text-center" colSpan={7}>
-                      <p className="text-muted-foreground">
-                        No EV Owners found
-                      </p>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  data?.data.map(owner => (
-                    <TableRow key={owner.id}>
-                      <TableCell className="font-medium">
-                        {owner.firstName} {owner.lastName}
-                      </TableCell>
-                      <TableCell className="font-mono">{owner.nic}</TableCell>
-                      <TableCell>
-                        <div className="text-sm">
-                          <div>{owner.email}</div>
-                          <div className="text-muted-foreground">
-                            {formatPhoneNumber(owner.phone)}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge status={owner.status} />
-                      </TableCell>
-                      <TableCell>
-                        {new Date(owner.createdAt).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>
-                        {new Date(owner.updatedAt).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              className="h-8 w-8 p-0"
-                              disabled={changeStatusMutation.isPending}
-                              variant="ghost"
-                            >
-                              <MoreHorizontal className="h-4 w-4" />
-                              <span className="sr-only">Open menu</span>
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem>
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() =>
-                                setFormDialog({ open: true, owner })
-                              }
-                            >
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit Owner
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            {getNextStatus(owner.status) && (
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  const nextStatus = getNextStatus(
-                                    owner.status
-                                  );
-                                  if (nextStatus) {
-                                    handleStatusChange(owner.id, nextStatus);
-                                  }
-                                }}
-                              >
-                                <CheckCircle className="mr-2 h-4 w-4" />
-                                {getStatusActionText(owner.status)}
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem
-                              className="text-destructive"
-                              onClick={() =>
-                                setDeleteDialog({
-                                  open: true,
-                                  ownerId: owner.id,
-                                  ownerName: `${owner.firstName} ${owner.lastName}`,
-                                })
-                              }
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Delete Owner
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Pagination */}
-          {data?.pagination && data.pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between px-2 py-4">
-              <div className="text-muted-foreground text-sm">
-                Showing {(data.pagination.page - 1) * data.pagination.limit + 1}{" "}
-                to{" "}
-                {Math.min(
-                  data.pagination.page * data.pagination.limit,
-                  data.pagination.total
-                )}{" "}
-                of {data.pagination.total} entries
-              </div>
-              <div className="flex items-center space-x-2">
-                <Button
-                  disabled={!data.pagination.hasPrev}
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    setSearchParams(prev => ({ ...prev, page: prev.page! - 1 }))
-                  }
-                >
-                  Previous
-                </Button>
-                <Button
-                  disabled={!data.pagination.hasNext}
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    setSearchParams(prev => ({ ...prev, page: prev.page! + 1 }))
-                  }
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          )}
+          <DataTable
+            actions={actions}
+            columns={columns}
+            data={data?.data || []}
+            emptyMessage="No EV owners found. Click 'Add Owner' to create the first one."
+            error={error ? String(error) : undefined}
+            filterValues={{ status: searchParams.status }}
+            filters={filters}
+            loading={isLoading}
+            searchPlaceholder="Search by name, email, or NIC..."
+            searchQuery={searchParams.search || ""}
+            sorting={[]}
+            pagination={{
+              page: searchParams.page || 1,
+              limit: searchParams.limit || 10,
+              total: data?.pagination.total || 0,
+              totalPages: data?.pagination.totalPages || 0,
+            }}
+            onFilterChange={handleFilterChange}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
+            onSearchChange={handleSearch}
+            onSelectionChange={() => {}} // Not using selection for now
+            onSortChange={() => {}} // Server-side sorting handled elsewhere
+          />
         </CardContent>
       </Card>
 
-      {/* EV Owner Form Dialog */}
+      {/* Create/Edit Dialog */}
       <EvOwnerFormDialog
         open={formDialog.open}
         owner={formDialog.owner}
-        onOpenChange={open =>
-          setFormDialog(prev => ({
-            ...prev,
-            open,
-          }))
-        }
-        onSuccess={() => {
-          // Refresh the data after successful create/update
-          refetch();
-        }}
+        onOpenChange={open => setFormDialog({ ...formDialog, open })}
       />
 
       {/* Delete Confirmation Dialog */}
@@ -512,14 +342,12 @@ export default function EvOwnersPage() {
           <DialogHeader>
             <DialogTitle>Delete EV Owner</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete{" "}
-              <strong>{deleteDialog.ownerName}</strong>? This action cannot be
-              undone and will remove all associated data.
+              Are you sure you want to delete {deleteDialog.ownerName}? This
+              action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
-              disabled={deleteMutation.isPending}
               variant="outline"
               onClick={() => setDeleteDialog({ open: false })}
             >
@@ -530,14 +358,7 @@ export default function EvOwnersPage() {
               variant="destructive"
               onClick={handleDelete}
             >
-              {deleteMutation.isPending ? (
-                <>
-                  <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                  Deleting...
-                </>
-              ) : (
-                "Delete Owner"
-              )}
+              {deleteMutation.isPending ? "Deleting..." : "Delete"}
             </Button>
           </DialogFooter>
         </DialogContent>

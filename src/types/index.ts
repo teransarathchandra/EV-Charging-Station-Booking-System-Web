@@ -132,3 +132,4 @@ export * from "./auth";
 export * from "./ev-owner";
 export * from "./station";
 export * from "./booking";
+export * from "./table";
