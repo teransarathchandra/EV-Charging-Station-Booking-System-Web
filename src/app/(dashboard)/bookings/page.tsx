@@ -3,6 +3,7 @@
 import { CalendarIcon, Clock, MapPin, User, Zap } from "lucide-react";
 import { useState } from "react";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -149,24 +150,32 @@ export default function BookingsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Booking Management</h1>
-          <p className="text-muted-foreground">
-            Manage EV charging station bookings and reservations
-          </p>
-        </div>
-
-        {/* TODO: Fix role comparison */}
-        {user && <div>Create Booking (Coming Soon)</div>}
-      </div>
+    <div className="flex-1 space-y-8">
+      {/* Page Header */}
+      <PageHeader
+        description="Manage EV charging station bookings and reservations"
+        title="Booking Management"
+        breadcrumbs={[
+          { label: "Dashboard", href: "/dashboard" },
+          { label: "Bookings" },
+        ]}
+      >
+        {/* TODO: Add create booking functionality */}
+        {user && (
+          <Button disabled>
+            <CalendarIcon className="mr-2 h-4 w-4" />
+            Add Booking (Coming Soon)
+          </Button>
+        )}
+      </PageHeader>
 
       {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle>Filters</CardTitle>
-          <CardDescription>Search and filter bookings</CardDescription>
+          <CardTitle>Search & Filters</CardTitle>
+          <CardDescription>
+            Find and filter bookings by various criteria
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex gap-4">

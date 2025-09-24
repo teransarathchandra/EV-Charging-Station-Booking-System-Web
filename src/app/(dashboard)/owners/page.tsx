@@ -81,8 +81,7 @@ export default function EvOwnersPage() {
   const deleteMutation = useDeleteEvOwner();
 
   // Table setup - not using the hook since we have server-side pagination
-  const { createColumn, createStatusColumn, createActionColumn } =
-    useTableColumns<EvOwner>();
+  const { createColumn, createStatusColumn } = useTableColumns<EvOwner>();
 
   // Column definitions
   const columns: TableColumn<EvOwner>[] = [
@@ -102,41 +101,7 @@ export default function EvOwnersPage() {
     createStatusColumn("status", "Status", value => (
       <StatusBadge status={value as EvOwnerStatus} />
     )),
-    createActionColumn((_, item) => (
-      <div className="flex items-center space-x-2">
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => setFormDialog({ open: true, owner: item })}
-        >
-          <Eye className="h-4 w-4" />
-        </Button>
-        <PermissionGate permission="canEditEvOwners">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setFormDialog({ open: true, owner: item })}
-          >
-            <Edit className="h-4 w-4" />
-          </Button>
-        </PermissionGate>
-        <PermissionGate permission="canDeleteEvOwners">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() =>
-              setDeleteDialog({
-                open: true,
-                ownerId: item.id,
-                ownerName: `${item.firstName} ${item.lastName}`,
-              })
-            }
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </PermissionGate>
-      </div>
-    )),
+    // Removed individual action buttons - using only dropdown menu for cleaner UX
   ];
 
   // Table filters

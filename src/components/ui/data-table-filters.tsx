@@ -66,7 +66,7 @@ export function DataTableFilters({
                     )
                   }
                 >
-                  <SelectTrigger className="h-8 w-[120px]">
+                  <SelectTrigger className="h-8 w-[140px]">
                     <SelectValue placeholder={filter.label} />
                   </SelectTrigger>
                   <SelectContent>

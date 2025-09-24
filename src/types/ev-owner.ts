@@ -121,11 +121,11 @@ export function formatPhoneNumber(phone: string): string {
  */
 export function getEvOwnerStatusVariant(
   status: EvOwnerStatus
-): "default" | "secondary" | "destructive" | "outline" {
+): "default" | "secondary" | "destructive" | "outline" | "success" {
   switch (status) {
     case EvOwnerStatus.ACTIVE:
     case EvOwnerStatus.REACTIVATED:
-      return "default";
+      return "success"; // Changed from "default" to "success" for green color
     case EvOwnerStatus.INACTIVE:
       return "secondary";
     case EvOwnerStatus.DEACTIVATED:

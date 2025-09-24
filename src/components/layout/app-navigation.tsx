@@ -85,23 +85,6 @@ function Sidebar({ className }: SidebarProps) {
       )}
     >
       <div className="flex h-full flex-col">
-        {/* Logo */}
-        <div className="border-b px-6 py-4">
-          <div className="flex items-center space-x-3">
-            <div className="bg-primary flex h-9 w-9 items-center justify-center rounded-lg shadow-sm">
-              <Building2 className="text-primary-foreground h-5 w-5" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-base font-bold tracking-tight">
-                EV Management
-              </span>
-              <span className="text-muted-foreground text-xs font-medium">
-                Admin Portal
-              </span>
-            </div>
-          </div>
-        </div>
-
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-4 py-6">
           <div className="space-y-2">
@@ -196,12 +179,12 @@ function Header({ onMenuClick }: HeaderProps) {
           <div className="mr-4 hidden md:flex">
             <div className="flex items-center space-x-3">
               <div className="bg-primary flex h-8 w-8 items-center justify-center rounded-lg">
-                <Building2 className="text-primary-foreground h-4 w-4" />
+                <Zap className="text-primary-foreground h-4 w-4" />
               </div>
               <div className="flex flex-col">
-                <span className="text-base font-bold">EV Management</span>
+                <span className="text-base font-bold">EV Station Hub</span>
                 <span className="text-muted-foreground hidden text-xs font-medium lg:block">
-                  Admin Portal
+                  Management Console
                 </span>
               </div>
             </div>
