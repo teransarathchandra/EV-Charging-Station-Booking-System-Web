@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider } from "@/contexts/auth-context";
+import { getCurrentUser } from "@/lib/auth-server";
 
 import "./globals.css";
 
@@ -35,11 +37,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Get the current user from server-side cookies
+  const initialUser = await getCurrentUser();
+
   return (
     <html suppressHydrationWarning lang="en">
       <body
@@ -51,10 +56,12 @@ export default function RootLayout({
           attribute="class"
           defaultTheme="system"
         >
-          <div className="relative flex min-h-screen flex-col" id="root">
-            {children}
-          </div>
-          <Toaster />
+          <AuthProvider initialUser={initialUser}>
+            <div className="relative flex min-h-screen flex-col" id="root">
+              {children}
+            </div>
+            <Toaster />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

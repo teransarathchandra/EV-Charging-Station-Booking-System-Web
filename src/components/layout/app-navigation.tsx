@@ -13,7 +13,7 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ROUTES } from "@/constants";
+import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 
 const navigation = [
@@ -52,13 +53,6 @@ const navigation = [
     icon: Calendar,
   },
 ];
-
-// Mock user data - will be replaced with real auth
-const mockUser = {
-  name: "Admin User",
-  email: "admin@evcharging.com",
-  role: "Backoffice",
-};
 
 interface SidebarProps {
   className?: string;
@@ -112,6 +106,14 @@ interface HeaderProps {
 }
 
 function Header({ onMenuClick }: HeaderProps) {
+  const { user, logout } = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    await logout();
+    router.push("/login");
+  };
+
   return (
     <header className="bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40 w-full border-b backdrop-blur">
       <div className="container flex h-14 items-center">
@@ -155,12 +157,12 @@ function Header({ onMenuClick }: HeaderProps) {
               <DropdownMenuContent align="end" className="w-56">
                 <div className="flex items-center justify-start gap-2 p-2">
                   <div className="flex flex-col space-y-1 leading-none">
-                    <p className="font-medium">{mockUser.name}</p>
+                    <p className="font-medium">{user?.name || "User"}</p>
                     <p className="text-muted-foreground text-xs">
-                      {mockUser.email}
+                      {user?.email || ""}
                     </p>
                     <Badge className="w-fit text-xs" variant="secondary">
-                      {mockUser.role}
+                      {user?.role || "User"}
                     </Badge>
                   </div>
                 </div>
@@ -170,7 +172,7 @@ function Header({ onMenuClick }: HeaderProps) {
                   Settings
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={handleSignOut}>
                   <LogOut className="mr-2 h-4 w-4" />
                   Sign out
                 </DropdownMenuItem>
@@ -182,7 +184,6 @@ function Header({ onMenuClick }: HeaderProps) {
     </header>
   );
 }
-
 export function AppSidebar() {
   return (
     <div className="bg-muted/40 hidden border-r md:block">
