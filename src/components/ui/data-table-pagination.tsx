@@ -36,8 +36,8 @@ export function DataTablePagination({
   const endIndex = Math.min(page * limit, total);
 
   return (
-    <div className="flex items-center justify-between px-2">
-      <div className="text-muted-foreground flex-1 text-sm">
+    <div className="flex flex-col gap-4 border-t border-[color:var(--border-subtle)] px-2 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex-1 text-[color:var(--foreground-muted)]">
         {total > 0 ? (
           <>
             Showing {startIndex} to {endIndex} of {total} results
@@ -47,15 +47,17 @@ export function DataTablePagination({
         )}
       </div>
 
-      <div className="flex items-center space-x-6 lg:space-x-8">
+      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-6 lg:gap-8">
         {/* Page Size Selector */}
-        <div className="flex items-center space-x-2">
-          <p className="text-sm font-medium">Rows per page</p>
+        <div className="flex items-center gap-2 text-[color:var(--foreground-subtle)]">
+          <p className="font-medium text-[color:var(--foreground)]">
+            Rows per page
+          </p>
           <Select
             value={limit.toString()}
             onValueChange={value => onPageSizeChange?.(Number(value))}
           >
-            <SelectTrigger className="h-8 w-[70px]">
+            <SelectTrigger className="h-8 w-[72px]">
               <SelectValue placeholder={limit.toString()} />
             </SelectTrigger>
             <SelectContent side="top">
@@ -69,12 +71,12 @@ export function DataTablePagination({
         </div>
 
         {/* Page Info */}
-        <div className="flex w-[100px] items-center justify-center text-sm font-medium">
+        <div className="flex w-[100px] items-center justify-center font-medium text-[color:var(--foreground)]">
           Page {page} of {totalPages}
         </div>
 
         {/* Navigation Buttons */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           <Button
             className="hidden h-8 w-8 p-0 lg:flex"
             disabled={page <= 1}

@@ -7,7 +7,10 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "bg-card text-card-foreground border-border flex flex-col rounded-lg border shadow-sm transition-colors hover:shadow-md",
+        "flex flex-col rounded-xl border border-[color:var(--border-subtle)] bg-[color:var(--card)] text-[color:var(--card-foreground)] shadow-sm",
+        "transition-[border-color,box-shadow,transform] duration-[var(--motion-duration-base)] ease-[var(--motion-ease-standard)]",
+        "hover:border-[color:var(--border)] hover:shadow-md",
+        "focus-within:ring-ring focus-within:ring-offset-background focus-within:ring-2 focus-within:ring-offset-2",
         className
       )}
       {...props}

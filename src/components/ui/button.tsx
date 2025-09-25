@@ -5,25 +5,61 @@ import * as React from "react";
 import { cn } from "@/lib/utils/index";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:ring-destructive/50 aria-invalid:border-destructive select-none",
+  [
+    "group inline-flex items-center justify-center gap-2 whitespace-nowrap",
+    "rounded-lg text-sm font-medium",
+    "transition-[background-color,color,border-color,box-shadow,transform]",
+    "duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
+    "disabled:pointer-events-none disabled:opacity-50",
+    "shrink-0 select-none",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "aria-invalid:border-destructive aria-invalid:ring-destructive/40",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    "data-[state=open]:translate-y-[1px] active:translate-y-[1px]",
+  ].join(" "),
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 active:bg-primary/95 focus-visible:ring-primary/50",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 active:bg-destructive/95 focus-visible:ring-destructive/50",
-        outline:
-          "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground active:bg-accent/80 focus-visible:ring-primary/20",
-        secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80 active:bg-secondary/70 focus-visible:ring-secondary/50",
-        ghost:
-          "hover:bg-accent hover:text-accent-foreground active:bg-accent/80 focus-visible:ring-primary/20",
-        link: "text-primary underline-offset-4 hover:underline focus-visible:ring-primary/30 focus-visible:ring-offset-0",
-        success:
-          "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 active:bg-emerald-800 focus-visible:ring-emerald-500/50",
-        warning:
-          "bg-amber-500 text-amber-900 shadow-sm hover:bg-amber-600 active:bg-amber-700 focus-visible:ring-amber-400/50",
+        default: [
+          "bg-[color:var(--primary)] text-[color:var(--primary-foreground)] shadow-sm",
+          "hover:bg-[color:var(--primary-hover)]",
+          "active:bg-[color:var(--primary-hover)]",
+        ].join(" "),
+        destructive: [
+          "bg-[color:var(--destructive)] text-[color:var(--destructive-foreground)] shadow-sm",
+          "hover:bg-[color:var(--destructive-hover)]",
+          "active:bg-[color:var(--destructive-hover)]",
+        ].join(" "),
+        outline: [
+          "border border-[color:var(--border)] bg-[color:var(--background)] text-[color:var(--foreground)] shadow-xs",
+          "hover:bg-[color:var(--background-muted)]",
+          "active:bg-[color:var(--background-muted)]",
+        ].join(" "),
+        secondary: [
+          "bg-[color:var(--secondary)] text-[color:var(--secondary-foreground)] shadow-xs",
+          "hover:bg-[color:var(--secondary-hover)]",
+          "active:bg-[color:var(--secondary-hover)]",
+        ].join(" "),
+        ghost: [
+          "bg-transparent text-[color:var(--foreground)]",
+          "hover:bg-[color:var(--accent)] hover:text-[color:var(--accent-foreground)]",
+          "active:bg-[color:var(--accent)]",
+        ].join(" "),
+        link: [
+          "bg-transparent text-[color:var(--primary)] underline-offset-4",
+          "hover:underline",
+          "focus-visible:ring-offset-0",
+        ].join(" "),
+        success: [
+          "bg-[color:var(--success)] text-[color:var(--success-foreground)] shadow-sm",
+          "hover:bg-[color:var(--success-hover)]",
+          "active:bg-[color:var(--success-hover)]",
+        ].join(" "),
+        warning: [
+          "bg-[color:var(--warning)] text-[color:var(--warning-foreground)] shadow-sm",
+          "hover:bg-[color:var(--warning-hover)]",
+          "active:bg-[color:var(--warning-hover)]",
+        ].join(" "),
       },
       size: {
         default: "h-10 px-4 py-2 min-w-20",

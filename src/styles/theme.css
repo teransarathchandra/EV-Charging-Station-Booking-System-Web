@@ -29,18 +29,23 @@
   --color-brand-900: #312e81;
   --color-brand-950: #1e1b4b;
 
-  /* Neutral Colors - Slate Scale (OKLCH converted) */
-  --color-neutral-50: oklch(0.99 0 0);
-  --color-neutral-100: oklch(0.976 0 0);
-  --color-neutral-200: oklch(0.93 0 0);
-  --color-neutral-300: oklch(0.871 0 0);
-  --color-neutral-400: oklch(0.706 0 0);
-  --color-neutral-500: oklch(0.556 0 0);
-  --color-neutral-600: oklch(0.463 0 0);
-  --color-neutral-700: oklch(0.376 0 0);
-  --color-neutral-800: oklch(0.269 0 0);
-  --color-neutral-900: oklch(0.177 0 0);
-  --color-neutral-950: oklch(0.105 0 0);
+  /* Neutral Colors - Slate Scale aligned to WCAG AA */
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-150: #e9edf5;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-250: #d8dee9;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-350: #b7c3d4;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-450: #8a95af; /* Meets 3:1 contrast vs white */
+  --color-neutral-500: #64748b;
+  --color-neutral-550: #51607e;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+  --color-neutral-950: #020617;
 
   /* Semantic Colors - Success (Emerald) */
   --color-success-50: #ecfdf5;
@@ -88,16 +93,17 @@
   /* Background Colors */
   --background: var(--color-neutral-50);
   --background-muted: var(--color-neutral-100);
-  --background-subtle: var(--color-neutral-200);
+  --background-subtle: var(--color-neutral-150);
   
   /* Foreground Colors */
   --foreground: var(--color-neutral-900);
   --foreground-muted: var(--color-neutral-600);
   --foreground-subtle: var(--color-neutral-500);
   
-  /* Border Colors */
-  --border: var(--color-neutral-200);
-  --border-strong: var(--color-neutral-300);
+  /* Border & Divider Colors */
+  --border-subtle: var(--color-neutral-250);
+  --border: var(--color-neutral-450); /* ≥3:1 vs white */
+  --border-strong: var(--color-neutral-500);
   
   /* Primary Brand */
   --primary: var(--color-brand-600);
@@ -139,8 +145,12 @@
   
   /* Interactive Elements */
   --input: var(--color-neutral-200);
+  --input-foreground: var(--foreground);
   --ring: var(--color-brand-600);
   --ring-offset: var(--background);
+  --focus-ring-color: var(--ring);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
   
   /* Card/Surface */
   --card: white;
@@ -149,6 +159,20 @@
   /* Popover */
   --popover: white;
   --popover-foreground: var(--color-neutral-900);
+
+  /* -----------------------------------------------------------------------
+     Token Reference (Light / Dark) - Source of truth for design decisions
+     -----------------------------------------------------------------------
+     | Token                   | Purpose                         | Light      | Dark       |
+     | ----------------------- | ------------------------------- | ---------- | ---------- |
+     | --primary               | Primary actions & emphasis      | #4F46E5    | #6366F1    |
+     | --background            | Base page surface               | #F8FAFC    | #020617    |
+     | --card                  | Raised surface / cards          | #FFFFFF    | #0F172A    |
+     | --border                | Default divider & outlines      | #8A95AF    | #51607E    |
+     | --ring / --focus-ring-* | Focus indicator color & offset  | #4F46E5    | #6366F1    |
+     | --motion-duration-fast  | Micro-interaction timing        | 150ms      | 150ms      |
+     | --motion-ease-standard  | Default easing curve            | cubic-bezier(0.2, 0, 0, 1) | cubic-bezier(0.2, 0, 0, 1) |
+  */
 
   /* ==========================================================================
      TYPOGRAPHY SYSTEM
@@ -231,14 +255,14 @@
   --radius-sm: 0.25rem;      /* 4px */
   --radius-base: 0.375rem;   /* 6px */
   --radius-md: 0.5rem;       /* 8px */
-  --radius-lg: 0.625rem;     /* 10px - Default component radius */
-  --radius-xl: 0.75rem;      /* 12px */
-  --radius-2xl: 1rem;        /* 16px */
-  --radius-3xl: 1.5rem;      /* 24px */
+  --radius-lg: 1rem;         /* 16px */
+  --radius-xl: 1.5rem;       /* 24px */
+  --radius-2xl: 2rem;        /* 32px */
+  --radius-3xl: 3rem;        /* 48px */
   --radius-full: 9999px;     /* Fully rounded */
 
   /* shadcn/ui Compatible Radius Variables */
-  --radius: var(--radius-lg); /* Default component radius */
+  --radius: var(--radius-md); /* Default component radius (shadcn/ui) */
 
   /* ==========================================================================
      SHADOW SYSTEM - Elevation Layers
@@ -257,31 +281,38 @@
      MOTION SYSTEM
      ========================================================================== */
   
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-slow: 300ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-linear: linear;
+
   /* Duration */
   --duration-75: 75ms;
   --duration-100: 100ms;
-  --duration-150: 150ms;
-  --duration-200: 200ms;
-  --duration-300: 300ms;
+  --duration-150: var(--motion-duration-fast);
+  --duration-200: var(--motion-duration-base);
+  --duration-300: var(--motion-duration-slow);
   --duration-500: 500ms;
   --duration-700: 700ms;
   --duration-1000: 1000ms;
   
   /* Easing */
-  --ease-linear: linear;
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --ease-linear: var(--motion-ease-linear);
+  --ease-in: var(--motion-ease-standard);
+  --ease-out: var(--motion-ease-standard);
+  --ease-in-out: var(--motion-ease-standard);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   
   /* Common Transitions */
-  --transition-colors: color var(--duration-150) var(--ease-in-out),
-                       background-color var(--duration-150) var(--ease-in-out),
-                       border-color var(--duration-150) var(--ease-in-out);
-  --transition-opacity: opacity var(--duration-150) var(--ease-in-out);
-  --transition-shadow: box-shadow var(--duration-150) var(--ease-in-out);
-  --transition-transform: transform var(--duration-150) var(--ease-in-out);
-  --transition-all: all var(--duration-150) var(--ease-in-out);
+  --transition-colors: color var(--motion-duration-fast) var(--motion-ease-standard),
+                       background-color var(--motion-duration-fast) var(--motion-ease-standard),
+                       border-color var(--motion-duration-fast) var(--motion-ease-standard);
+  --transition-opacity: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+  --transition-shadow: box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
+  --transition-transform: transform var(--motion-duration-fast) var(--motion-ease-standard);
+  --transition-all: all var(--motion-duration-fast) var(--motion-ease-standard);
 
   /* ==========================================================================
      Z-INDEX LAYERS
@@ -353,19 +384,19 @@
   /* Typography Presets - Semantic Text Styles */
   
   /* Page Titles */
-  --text-page-title-size: var(--font-size-3xl);
+  --text-page-title-size: var(--font-size-4xl);
   --text-page-title-weight: var(--font-weight-bold);
-  --text-page-title-line-height: var(--line-height-tight);
+  --text-page-title-line-height: var(--line-height-snug);
   --text-page-title-spacing: var(--letter-spacing-tight);
   
   /* Section Headings */
   --text-section-title-size: var(--font-size-2xl);
   --text-section-title-weight: var(--font-weight-semibold);
-  --text-section-title-line-height: var(--line-height-tight);
-  --text-section-title-spacing: var(--letter-spacing-tight);
+  --text-section-title-line-height: var(--line-height-snug);
+  --text-section-title-spacing: var(--letter-spacing-normal);
   
   /* Card Titles */
-  --text-card-title-size: var(--font-size-xl);
+  --text-card-title-size: var(--font-size-lg);
   --text-card-title-weight: var(--font-weight-semibold);
   --text-card-title-line-height: var(--line-height-snug);
   --text-card-title-spacing: var(--letter-spacing-normal);
@@ -379,7 +410,7 @@
   /* Body Text */
   --text-body-size: var(--font-size-base);
   --text-body-weight: var(--font-weight-normal);
-  --text-body-line-height: var(--line-height-relaxed);
+  --text-body-line-height: 1.65;
   --text-body-spacing: var(--letter-spacing-normal);
   
   /* Body Small */
@@ -391,14 +422,14 @@
   /* Captions */
   --text-caption-size: var(--font-size-xs);
   --text-caption-weight: var(--font-weight-medium);
-  --text-caption-line-height: var(--line-height-normal);
+  --text-caption-line-height: var(--line-height-tight);
   --text-caption-spacing: var(--letter-spacing-wide);
   
   /* Labels */
   --text-label-size: var(--font-size-sm);
   --text-label-weight: var(--font-weight-medium);
-  --text-label-line-height: var(--line-height-none);
-  --text-label-spacing: var(--letter-spacing-normal);
+  --text-label-line-height: var(--line-height-tight);
+  --text-label-spacing: var(--letter-spacing-tight);
   
   /* Code */
   --text-code-size: var(--font-size-sm);
@@ -423,8 +454,9 @@
   --foreground-subtle: var(--color-neutral-500);
   
   /* Border Colors */
-  --border: var(--color-neutral-800);
-  --border-strong: var(--color-neutral-700);
+  --border-subtle: var(--color-neutral-600);
+  --border: var(--color-neutral-550); /* ≥3:1 vs #020617 */
+  --border-strong: var(--color-neutral-450);
   
   /* Primary Brand - Slightly lighter for dark mode */
   --primary: var(--color-brand-500);
@@ -466,8 +498,10 @@
   
   /* Interactive Elements */
   --input: var(--color-neutral-800);
+  --input-foreground: var(--color-neutral-50);
   --ring: var(--color-brand-400);
   --ring-offset: var(--background);
+  --focus-ring-color: var(--ring);
   
   /* Card/Surface */
   --card: var(--color-neutral-900);
@@ -493,6 +527,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --motion-duration-fast: 1ms;
+    --motion-duration-base: 1ms;
+    --motion-duration-slow: 1ms;
     --duration-75: 1ms;
     --duration-100: 1ms;
     --duration-150: 1ms;

@@ -40,7 +40,9 @@ function Table({
         data-slot="table-container"
         data-sticky={stickyHeader ? "true" : undefined}
         className={cn(
-          "border-border bg-card relative w-full overflow-x-auto rounded-lg border",
+          "relative w-full overflow-x-auto rounded-xl border border-[color:var(--border-subtle)] bg-[color:var(--card)] shadow-sm",
+          "transition-[border-color,box-shadow] duration-[var(--motion-duration-base)] ease-[var(--motion-ease-standard)]",
+          "focus-within:ring-ring focus-within:ring-offset-background focus-within:ring-2 focus-within:ring-offset-2",
           stickyHeader && "overflow-y-auto",
           containerClassName
         )}
@@ -63,7 +65,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
       data-slot="table-header"
       {...props}
       className={cn(
-        "bg-muted/50 text-muted-foreground [&_tr]:border-b",
+        "bg-muted/60 text-[color:var(--foreground-muted)] [&_tr]:border-b [&_tr]:border-[color:var(--border-subtle)]",
         stickyHeader &&
           "supports-[backdrop-filter]:bg-muted/70 sticky top-0 z-10 shadow-sm backdrop-blur",
         className
@@ -88,7 +90,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
       data-slot="table-footer"
       {...props}
       className={cn(
-        "bg-muted/50 border-t font-medium [&>tr]:last:border-b-0",
+        "bg-muted/50 border-t border-[color:var(--border-subtle)] font-medium [&>tr]:last:border-b-0",
         className
       )}
     />
@@ -101,7 +103,10 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
       data-slot="table-row"
       {...props}
       className={cn(
-        "hover:bg-muted/50 data-[state=selected]:bg-muted focus-within:ring-ring focus-within:ring-offset-background border-b transition-colors last:border-0 focus-within:ring-2 focus-within:ring-offset-2",
+        "border-b border-[color:var(--border-subtle)] transition-[background-color,color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
+        "hover:bg-muted/60 data-[state=selected]:bg-[color:var(--accent)] data-[state=selected]:text-[color:var(--accent-foreground)]",
+        "focus-within:ring-ring focus-within:ring-offset-background focus-within:ring-2 focus-within:ring-offset-2 focus-within:outline-none",
+        "last:border-0",
         className
       )}
     />

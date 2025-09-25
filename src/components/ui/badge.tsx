@@ -5,23 +5,42 @@ import * as React from "react";
 import { cn } from "@/lib/utils/index";
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background whitespace-nowrap",
+  [
+    "inline-flex items-center justify-center whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-medium",
+    "transition-[background-color,color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  ].join(" "),
   {
     variants: {
       variant: {
-        default:
-          "border-transparent bg-primary text-primary-foreground shadow-sm hover:bg-primary/80",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        destructive:
-          "border-transparent bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/80",
-        outline:
-          "border-border text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground",
-        success:
-          "border-transparent bg-emerald-600 text-white shadow-sm hover:bg-emerald-700",
-        warning:
-          "border-transparent bg-amber-500 text-amber-900 shadow-sm hover:bg-amber-600",
-        info: "border-transparent bg-blue-600 text-white shadow-sm hover:bg-blue-700",
+        default: [
+          "border-transparent bg-[color:var(--primary)] text-[color:var(--primary-foreground)] shadow-sm",
+          "hover:bg-[color:var(--primary-hover)]",
+        ].join(" "),
+        secondary: [
+          "border-transparent bg-[color:var(--secondary)] text-[color:var(--secondary-foreground)] shadow-xs",
+          "hover:bg-[color:var(--secondary-hover)]",
+        ].join(" "),
+        destructive: [
+          "border-transparent bg-[color:var(--destructive)] text-[color:var(--destructive-foreground)] shadow-sm",
+          "hover:bg-[color:var(--destructive-hover)]",
+        ].join(" "),
+        outline: [
+          "border border-[color:var(--border)] bg-transparent text-[color:var(--foreground)]",
+          "hover:bg-[color:var(--background-muted)]",
+        ].join(" "),
+        success: [
+          "border-transparent bg-[color:var(--success)] text-[color:var(--success-foreground)] shadow-sm",
+          "hover:bg-[color:var(--success-hover)]",
+        ].join(" "),
+        warning: [
+          "border-transparent bg-[color:var(--warning)] text-[color:var(--warning-foreground)] shadow-sm",
+          "hover:bg-[color:var(--warning-hover)]",
+        ].join(" "),
+        info: [
+          "border-transparent bg-[color:var(--accent)] text-[color:var(--accent-foreground)] shadow-sm",
+          "hover:bg-[color:var(--accent-hover)]",
+        ].join(" "),
       },
       size: {
         default: "px-2.5 py-1 text-xs",

@@ -26,29 +26,37 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <div className={cn("flex flex-col gap-4 border-b pb-8", className)}>
+    <div
+      className={cn(
+        "flex flex-col gap-4 border-b border-[color:var(--border-subtle)] pb-6 md:gap-5 md:pb-8",
+        className
+      )}
+    >
       {/* Breadcrumbs */}
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav className="text-muted-foreground flex items-center text-sm">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center text-xs font-medium tracking-wider text-[color:var(--foreground-subtle)] uppercase"
+        >
           <ol className="flex items-center gap-2">
             {breadcrumbs.map((item, index) => (
               <Fragment key={index}>
                 <li className="flex items-center">
                   {item.href ? (
                     <Link
-                      className="text-link font-medium transition-colors"
+                      className="text-link transition-colors"
                       href={item.href}
                     >
                       {item.label}
                     </Link>
                   ) : (
-                    <span className="text-foreground font-medium">
+                    <span className="text-[color:var(--foreground-muted)]">
                       {item.label}
                     </span>
                   )}
                 </li>
                 {index < breadcrumbs.length - 1 && (
-                  <ChevronRight className="h-4 w-4 flex-shrink-0" />
+                  <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--border)]" />
                 )}
               </Fragment>
             ))}
@@ -57,7 +65,7 @@ export function PageHeader({
       )}
 
       {/* Header Content */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-2">
           <PageTitle>{title}</PageTitle>
           {description && (
@@ -67,7 +75,7 @@ export function PageHeader({
 
         {/* Action Area */}
         {children && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center">
             {children}
           </div>
         )}

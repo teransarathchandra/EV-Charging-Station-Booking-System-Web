@@ -7,25 +7,58 @@
 /* Tailwind v4 theme configuration - map design tokens to utilities */
 @theme {
   /* Colors - Override Tailwind defaults with our design tokens */
+  --color-background: var(--background);
+  --color-background-muted: var(--background-muted);
+  --color-background-subtle: var(--background-subtle);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-foreground-subtle: var(--foreground-subtle);
+
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);  
+
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-input: var(--input);
+  --color-input-foreground: var(--input-foreground);
+
+  --color-ring: var(--ring);
+  --color-ring-offset: var(--ring-offset);
+
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-success: var(--success);
+  --color-success-hover: var(--success-hover);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-foreground: var(--success-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-hover: var(--warning-hover);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-foreground: var(--warning-foreground);
 
   /* Use standard Tailwind color names with our semantic colors */
   --color-emerald-50: var(--color-success-50);
@@ -51,10 +84,15 @@
 
   --color-slate-50: var(--color-neutral-50);
   --color-slate-100: var(--color-neutral-100);
+  --color-slate-150: var(--color-neutral-150);
   --color-slate-200: var(--color-neutral-200);
+  --color-slate-250: var(--color-neutral-250);
   --color-slate-300: var(--color-neutral-300);
+  --color-slate-350: var(--color-neutral-350);
   --color-slate-400: var(--color-neutral-400);
+  --color-slate-450: var(--color-neutral-450);
   --color-slate-500: var(--color-neutral-500);
+  --color-slate-550: var(--color-neutral-550);
   --color-slate-600: var(--color-neutral-600);
   --color-slate-700: var(--color-neutral-700);
   --color-slate-800: var(--color-neutral-800);
@@ -157,13 +195,42 @@
   --radius-2xl: var(--radius-2xl);
   --radius-3xl: var(--radius-3xl);
   --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow-base);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+  --shadow-inner: var(--shadow-inner);
+
+  /* Motion & easing */
+  --duration-75: var(--duration-75);
+  --duration-100: var(--duration-100);
+  --duration-150: var(--duration-150);
+  --duration-200: var(--duration-200);
+  --duration-300: var(--duration-300);
+  --duration-500: var(--duration-500);
+  --duration-700: var(--duration-700);
+  --duration-1000: var(--duration-1000);
+  --duration-fast: var(--motion-duration-fast);
+  --duration-base: var(--motion-duration-base);
+  --duration-slow: var(--motion-duration-slow);
+
+  --ease-linear: var(--motion-ease-linear);
+  --ease-in: var(--motion-ease-standard);
+  --ease-out: var(--motion-ease-standard);
+  --ease-in-out: var(--motion-ease-standard);
+  --ease-emphasized: var(--motion-ease-emphasized);
 }
 
 @layer base {
   * {
     border-color: var(--border);
-    outline-color: var(--ring);
-    outline-offset: 2px;
+    outline-color: var(--focus-ring-color);
+    outline-width: var(--focus-ring-width);
+    outline-offset: var(--focus-ring-offset);
   }
   
   body {
@@ -174,6 +241,63 @@
     font-weight: var(--text-body-weight);
     line-height: var(--text-body-line-height);
     letter-spacing: var(--text-body-spacing);
+    font-feature-settings: "liga" 1, "kern" 1, "tnum" 0;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--foreground);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-tight);
+    margin: 0 0 0.5rem;
+  }
+
+  h1 {
+    font-size: var(--text-page-title-size);
+    line-height: var(--text-page-title-line-height);
+    letter-spacing: var(--text-page-title-spacing);
+  }
+
+  h2 {
+    font-size: var(--text-section-title-size);
+    line-height: var(--text-section-title-line-height);
+    letter-spacing: var(--text-section-title-spacing);
+  }
+
+  h3 {
+    font-size: var(--text-card-title-size);
+    line-height: var(--text-card-title-line-height);
+    letter-spacing: var(--text-card-title-spacing);
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: var(--text-label-size);
+    line-height: var(--text-label-line-height);
+    letter-spacing: var(--text-label-spacing);
+  }
+
+  p {
+    margin: 0 0 1rem;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  strong {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  small {
+    font-size: var(--text-body-sm-size);
+    line-height: var(--text-body-sm-line-height);
   }
 }
 
@@ -189,6 +313,7 @@
     line-height: var(--text-page-title-line-height);
     letter-spacing: var(--text-page-title-spacing);
     color: var(--foreground);
+    text-wrap: balance;
   }
 
   /* Section Title - Section headings */  
@@ -198,6 +323,7 @@
     line-height: var(--text-section-title-line-height);
     letter-spacing: var(--text-section-title-spacing);
     color: var(--foreground);
+    text-wrap: balance;
   }
 
   /* Card Title - Card and component headings */
@@ -207,6 +333,7 @@
     line-height: var(--text-card-title-line-height);
     letter-spacing: var(--text-card-title-spacing);
     color: var(--foreground);
+    text-wrap: pretty;
   }
 
   /* Subtitle - Supporting text for headings */
@@ -216,6 +343,7 @@
     line-height: var(--text-subtitle-line-height);
     letter-spacing: var(--text-subtitle-spacing);
     color: var(--muted-foreground);
+    text-wrap: balance;
   }
 
   /* Body Text - Default paragraph text */
@@ -244,6 +372,7 @@
     letter-spacing: var(--text-caption-spacing);
     color: var(--muted-foreground);
     text-transform: uppercase;
+    text-wrap: pretty;
   }
 
   /* Label - Form labels and UI labels */
@@ -253,6 +382,7 @@
     line-height: var(--text-label-line-height);
     letter-spacing: var(--text-label-spacing);
     color: var(--foreground);
+    text-transform: uppercase;
   }
 
   /* Code - Inline code and code blocks */
@@ -266,13 +396,14 @@
     background-color: var(--muted);
     padding: 0.125rem 0.375rem;
     border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
   }
 
   /* Link Styles */
   .text-link {
     color: var(--primary);
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-underline-offset: 3px;
     text-decoration-thickness: 1px;
     transition: var(--transition-colors);
   }
@@ -346,32 +477,61 @@
   .text-prose {
     font-size: var(--text-body-size);
     font-weight: var(--text-body-weight);
-    line-height: var(--line-height-relaxed);
+    line-height: var(--text-body-line-height);
     color: var(--foreground);
-    max-width: 65ch; /* Optimal reading width */
+    max-width: 70ch; /* Optimal reading width */
+    display: grid;
+    gap: 1.25rem;
   }
 
-  .text-prose p:not(:last-child) {
-    margin-bottom: 1rem;
+  .text-prose h1,
+  .text-prose h2,
+  .text-prose h3 {
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--text-section-title-spacing);
+    text-wrap: balance;
   }
 
-  .text-prose h1, .text-prose h2, .text-prose h3 {
-    margin-top: 1.5rem;
-    margin-bottom: 0.75rem;
+  .text-prose h1 {
+    font-size: var(--text-section-title-size);
+    line-height: var(--text-section-title-line-height);
   }
 
-  .text-prose h1:first-child,
-  .text-prose h2:first-child, 
-  .text-prose h3:first-child {
-    margin-top: 0;
+  .text-prose h2 {
+    font-size: var(--text-card-title-size);
+    line-height: var(--text-card-title-line-height);
   }
 
-  .text-prose ul, .text-prose ol {
-    margin-bottom: 1rem;
-    padding-left: 1.5rem;
+  .text-prose h3 {
+    font-size: var(--text-subtitle-size);
+    line-height: var(--text-subtitle-line-height);
   }
 
-  .text-prose li:not(:last-child) {
-    margin-bottom: 0.25rem;
+  .text-prose a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .text-prose a:hover {
+    color: var(--primary-hover);
+  }
+
+  .text-prose ul,
+  .text-prose ol {
+    padding-inline-start: 1.5rem;
+  }
+
+  .text-prose blockquote {
+    border-inline-start: 3px solid var(--border);
+    padding-inline-start: 1rem;
+    color: var(--foreground-muted);
+    font-style: italic;
+  }
+
+  .text-prose code {
+    background-color: var(--muted);
+    border-radius: var(--radius-sm);
+    padding: 0 0.35em;
   }
 }

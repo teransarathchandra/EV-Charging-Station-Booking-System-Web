@@ -77,73 +77,84 @@ interface SidebarProps {
 function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname();
 
+  const renderNavButton = (item: NavigationItem) => {
+    const isActive = pathname === item.href;
+
+    const button = (
+      <Button
+        asChild
+        data-active={isActive ? "true" : undefined}
+        size="sm"
+        variant="ghost"
+        className={cn(
+          "group relative h-11 w-full justify-start gap-3 rounded-lg px-4 text-sm font-medium",
+          "transition-[background-color,color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
+          "text-[color:var(--foreground-muted)] hover:bg-[color:var(--background-muted)] hover:text-[color:var(--foreground)]",
+          "focus-visible:ring-offset-2",
+          "before:absolute before:top-2 before:bottom-2 before:left-0 before:w-1 before:rounded-full before:bg-[color:var(--primary)] before:opacity-0 before:content-['']",
+          "data-[active=true]:bg-[color:var(--primary-subtle)] data-[active=true]:text-[color:var(--primary)] data-[active=true]:shadow-sm data-[active=true]:before:opacity-100"
+        )}
+      >
+        <Link
+          aria-current={isActive ? "page" : undefined}
+          className="flex w-full items-center gap-3"
+          href={item.href}
+        >
+          <item.icon className="h-5 w-5 transition-colors group-data-[active=true]:text-[color:var(--primary)]" />
+          <span className="truncate">{item.name}</span>
+        </Link>
+      </Button>
+    );
+
+    if (item.permission) {
+      return (
+        <PermissionGate key={item.name} permission={item.permission}>
+          {button}
+        </PermissionGate>
+      );
+    }
+
+    if (item.permissions) {
+      return (
+        <PermissionGate
+          key={item.name}
+          permissions={item.permissions}
+          requireAll={!item.requireAny}
+        >
+          {button}
+        </PermissionGate>
+      );
+    }
+
+    return <div key={item.name}>{button}</div>;
+  };
+
   return (
     <div
       className={cn(
-        "bg-background flex h-full min-h-screen flex-col",
+        "flex h-full min-h-screen flex-col bg-[color:var(--background)]",
         className
       )}
     >
       <div className="flex h-full flex-col">
+        <div className="border-b border-[color:var(--border-subtle)] px-6 py-5">
+          <Link className="flex items-center gap-3" href={ROUTES.DASHBOARD}>
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[color:var(--primary-subtle)] text-[color:var(--primary)]">
+              <Zap className="h-4 w-4" />
+            </div>
+            <div className="flex flex-col leading-tight">
+              <span className="text-sm font-semibold text-[color:var(--foreground)]">
+                EV Station Hub
+              </span>
+              <span className="text-xs text-[color:var(--foreground-subtle)]">
+                Management Console
+              </span>
+            </div>
+          </Link>
+        </div>
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-4 py-6">
-          <div className="space-y-2">
-            {navigation.map(item => {
-              // If item has permission requirements, wrap in PermissionGate
-              if (item.permission) {
-                return (
-                  <PermissionGate key={item.name} permission={item.permission}>
-                    <Link href={item.href}>
-                      <Button
-                        className="h-11 w-full justify-start px-3 font-medium"
-                        size="sm"
-                        variant={pathname === item.href ? "secondary" : "ghost"}
-                      >
-                        <item.icon className="mr-3 h-5 w-5" />
-                        {item.name}
-                      </Button>
-                    </Link>
-                  </PermissionGate>
-                );
-              }
-
-              // If item has multiple permissions with requireAny
-              if (item.permissions) {
-                return (
-                  <PermissionGate
-                    key={item.name}
-                    permissions={item.permissions}
-                    requireAll={!item.requireAny}
-                  >
-                    <Link href={item.href}>
-                      <Button
-                        className="h-11 w-full justify-start px-3 font-medium"
-                        size="sm"
-                        variant={pathname === item.href ? "secondary" : "ghost"}
-                      >
-                        <item.icon className="mr-3 h-5 w-5" />
-                        {item.name}
-                      </Button>
-                    </Link>
-                  </PermissionGate>
-                );
-              }
-
-              // Default: no permission check (Dashboard)
-              return (
-                <Link href={item.href} key={item.name}>
-                  <Button
-                    className="h-11 w-full justify-start px-3 font-medium"
-                    size="sm"
-                    variant={pathname === item.href ? "secondary" : "ghost"}
-                  >
-                    <item.icon className="mr-3 h-5 w-5" />
-                    {item.name}
-                  </Button>
-                </Link>
-              );
-            })}
-          </div>
+        <nav aria-label="Primary" className="flex-1 overflow-y-auto px-3 py-6">
+          <div className="space-y-1.5">{navigation.map(renderNavButton)}</div>
         </nav>
       </div>
     </div>
@@ -164,30 +175,29 @@ function Header({ onMenuClick }: HeaderProps) {
   };
 
   return (
-    <header className="bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40 w-full border-b backdrop-blur">
-      <div className="flex h-16 items-center justify-between px-6 lg:px-8">
+    <header className="sticky top-0 z-40 w-full border-b border-[color:var(--border-subtle)] bg-[color:var(--background)]/95 backdrop-blur supports-[backdrop-filter]:bg-[color:var(--background)]/80">
+      <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between px-6 lg:px-10">
         <div className="flex items-center gap-4">
           <Button
-            className="mr-2 px-0 text-base hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 md:hidden"
+            aria-label="Toggle navigation"
+            className="mr-1 px-0 text-base hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 md:hidden"
             variant="ghost"
             onClick={onMenuClick}
           >
             <Menu className="h-6 w-6" />
-            <span className="sr-only">Toggle Menu</span>
           </Button>
 
-          <div className="mr-4 hidden md:flex">
-            <div className="flex items-center space-x-3">
-              <div className="bg-primary flex h-8 w-8 items-center justify-center rounded-lg">
-                <Zap className="text-primary-foreground h-4 w-4" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-base font-bold">EV Station Hub</span>
-                <span className="text-muted-foreground hidden text-xs font-medium lg:block">
-                  Management Console
-                </span>
-              </div>
-            </div>
+          <div className="hidden items-center md:flex">
+            <span className="text-sm font-semibold text-[color:var(--foreground)]">
+              Dashboard
+            </span>
+            <span
+              aria-hidden
+              className="mx-3 h-2 w-2 rounded-full bg-[color:var(--border)]"
+            />
+            <span className="text-xs font-medium tracking-widest text-[color:var(--foreground-subtle)] uppercase">
+              EV Station Hub
+            </span>
           </div>
         </div>
 
@@ -204,7 +214,7 @@ function Header({ onMenuClick }: HeaderProps) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  className="ring-offset-background focus-visible:ring-ring relative h-9 w-9 rounded-full focus-visible:ring-2 focus-visible:ring-offset-2"
+                  className="relative h-9 w-9 rounded-full border border-transparent bg-transparent text-[color:var(--foreground)] transition-[background-color,color,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] hover:bg-[color:var(--background-muted)]"
                   variant="ghost"
                 >
                   <User className="h-5 w-5" />
@@ -213,14 +223,14 @@ function Header({ onMenuClick }: HeaderProps) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
                 <div className="flex items-center justify-start gap-3 p-4">
-                  <div className="bg-muted flex h-10 w-10 items-center justify-center rounded-full">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--background-muted)] text-[color:var(--foreground)]">
                     <User className="h-5 w-5" />
                   </div>
                   <div className="flex flex-col space-y-1 leading-none">
                     <p className="text-sm font-semibold">
                       {user?.name || "User"}
                     </p>
-                    <p className="text-muted-foreground text-xs">
+                    <p className="text-xs text-[color:var(--foreground-subtle)]">
                       {user?.email || "user@example.com"}
                     </p>
                     <Badge className="mt-1 w-fit text-xs" variant="secondary">
@@ -251,7 +261,7 @@ function Header({ onMenuClick }: HeaderProps) {
 }
 export function AppSidebar() {
   return (
-    <aside className="bg-muted/30 hidden border-r md:block">
+    <aside className="hidden border-r border-[color:var(--border-subtle)] bg-[color:var(--background)] md:block">
       <Sidebar className="w-64" />
     </aside>
   );
@@ -271,12 +281,15 @@ export function AppHeader() {
             Open menu
           </Button>
         </SheetTrigger>
-        <SheetContent className="w-80 pr-0 pl-0" side="left">
-          <div className="border-b px-6 py-4">
+        <SheetContent
+          className="w-80 border-r border-[color:var(--border-subtle)] bg-[color:var(--background)] px-0 py-0"
+          side="left"
+        >
+          <div className="border-b border-[color:var(--border-subtle)] px-6 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="bg-primary flex h-8 w-8 items-center justify-center rounded-lg">
-                  <Building2 className="text-primary-foreground h-4 w-4" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color:var(--primary-subtle)] text-[color:var(--primary)]">
+                  <Building2 className="h-4 w-4" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-base font-bold">EV Management</span>
