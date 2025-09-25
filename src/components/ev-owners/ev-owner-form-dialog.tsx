@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -222,7 +223,10 @@ export function EvOwnerFormDialog({
               </Button>
               <Button disabled={isPending} type="submit">
                 {isPending ? (
-                  <>{isEditing ? "Updating..." : "Creating..."}</>
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
                 ) : (
                   <>{isEditing ? "Update Owner" : "Create Owner"}</>
                 )}

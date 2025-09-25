@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Clock, Save, RotateCcw } from "lucide-react";
+import { Clock, Save, RotateCcw, Loader2 } from "lucide-react";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -274,11 +274,17 @@ export function StationScheduleDialog({
               Cancel
             </Button>
             <Button disabled={isLoading} type="submit">
-              {isLoading && (
-                <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="mr-2 h-4 w-4" />
+                  Save Schedule
+                </>
               )}
-              <Save className="mr-2 h-4 w-4" />
-              Save Schedule
             </Button>
           </div>
         </form>

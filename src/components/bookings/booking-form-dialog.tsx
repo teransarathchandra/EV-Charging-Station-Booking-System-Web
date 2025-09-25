@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarIcon, Clock, Plus } from "lucide-react";
+import { CalendarIcon, Clock, Loader2, Plus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -319,7 +319,14 @@ export function BookingFormDialog() {
                 Cancel
               </Button>
               <Button disabled={createBooking.isPending} type="submit">
-                {createBooking.isPending ? "Creating..." : "Create Booking"}
+                {createBooking.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  "Create Booking"
+                )}
               </Button>
             </div>
           </form>

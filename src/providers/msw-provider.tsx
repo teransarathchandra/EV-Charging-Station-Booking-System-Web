@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { PageLoading } from "@/components/layout/page-loading";
+
 export function MSWProvider({ children }: { children: React.ReactNode }) {
   const [isReady, setIsReady] = useState(false);
 
@@ -35,7 +37,12 @@ export function MSWProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!isReady) {
-    return <div>Loading...</div>;
+    return (
+      <PageLoading
+        description="Starting the mock service worker so development data stays consistent."
+        label="Preparing development environment"
+      />
+    );
   }
 
   return <>{children}</>;

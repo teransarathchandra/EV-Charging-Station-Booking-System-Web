@@ -488,8 +488,14 @@ export function StationFormDialog({
                 Cancel
               </Button>
               <Button disabled={isLoading} type="submit">
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditing ? "Update Station" : "Create Station"}
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>{isEditing ? "Update Station" : "Create Station"}</>
+                )}
               </Button>
             </div>
           </form>
