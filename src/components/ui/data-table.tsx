@@ -7,7 +7,7 @@ import {
   MoreHorizontalIcon,
   SearchIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import type { DataTableProps, SortConfig } from "@/types/table";
@@ -72,8 +72,19 @@ export function DataTable<T>({
   className,
   emptyMessage = "No data available",
   showHeader = true,
+
+  // Presentation
+  density,
+  stickyHeader = true,
+  tableContainerClassName,
 }: DataTableProps<T>) {
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
+
+  useEffect(() => {
+    setLocalSearchQuery(searchQuery);
+  }, [searchQuery]);
+
+  const resolvedDensity = density ?? "comfortable";
 
   const handleSearchChange = (value: string) => {
     setLocalSearchQuery(value);
@@ -89,21 +100,18 @@ export function DataTable<T>({
     if (existingSortIndex >= 0) {
       const existingSort = sorting[existingSortIndex];
       if (existingSort.direction === "asc") {
-        // Change to desc
         newSorting = [
           ...sorting.slice(0, existingSortIndex),
           { key: columnKey, direction: "desc" },
           ...sorting.slice(existingSortIndex + 1),
         ];
       } else {
-        // Remove sort
         newSorting = [
           ...sorting.slice(0, existingSortIndex),
           ...sorting.slice(existingSortIndex + 1),
         ];
       }
     } else {
-      // Add new sort
       newSorting = [{ key: columnKey, direction: "asc" }, ...sorting];
     }
 
@@ -114,31 +122,33 @@ export function DataTable<T>({
     const sortConfig = sorting.find(sort => sort.key === columnKey);
     if (!sortConfig) {
       return (
-        <ChevronsUpDownIcon className="text-muted-foreground ml-2 h-4 w-4" />
+        <ChevronsUpDownIcon
+          aria-hidden="true"
+          className="text-muted-foreground h-4 w-4"
+        />
       );
     }
     return sortConfig.direction === "asc" ? (
-      <ChevronUpIcon className="ml-2 h-4 w-4" />
+      <ChevronUpIcon aria-hidden="true" className="h-4 w-4" />
     ) : (
-      <ChevronDownIcon className="ml-2 h-4 w-4" />
+      <ChevronDownIcon aria-hidden="true" className="h-4 w-4" />
     );
   };
 
   const isSelected = (item: T) => {
     if (!selectable) return false;
-    const itemId = getItemId(item);
-    return selectedItems.some(selected => getItemId(selected) === itemId);
+
+    const id = getItemId(item);
+    return selectedItems.some(selected => getItemId(selected) === id);
   };
 
   const toggleSelection = (item: T) => {
     if (!selectable || !onSelectionChange) return;
 
-    const itemId = getItemId(item);
-    const isCurrentlySelected = isSelected(item);
-
-    if (isCurrentlySelected) {
+    const id = getItemId(item);
+    if (isSelected(item)) {
       onSelectionChange(
-        selectedItems.filter(selected => getItemId(selected) !== itemId)
+        selectedItems.filter(selected => getItemId(selected) !== id)
       );
     } else {
       onSelectionChange([...selectedItems, item]);
@@ -155,147 +165,197 @@ export function DataTable<T>({
     }
   };
 
+  const totalColumns =
+    columns.length + (selectable ? 1 : 0) + (actions.length > 0 ? 1 : 0);
+  const showToolbar = searchable || filters.length > 0;
+  const resolvedTableContainerClassName = cn(
+    stickyHeader && "max-h-[60vh]",
+    tableContainerClassName
+  );
+  const toolbarAlignmentClass = cn(
+    "flex flex-col gap-3 sm:flex-row sm:items-center",
+    searchable && filters.length > 0
+      ? "sm:justify-between"
+      : filters.length > 0
+        ? "sm:justify-end"
+        : undefined
+  );
+
   if (error) {
     return (
-      <div className="border-destructive/50 rounded-md border p-8 text-center">
-        <p className="text-destructive text-sm">Error: {error}</p>
+      <div
+        className="border-destructive/60 text-destructive flex flex-col items-center gap-2 rounded-lg border p-8 text-sm"
+        role="alert"
+      >
+        <p>Error: {error}</p>
       </div>
     );
   }
 
   return (
     <div className={cn("space-y-4", className)}>
-      {/* Search and Filters */}
-      {(searchable || filters.length > 0) && (
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {showToolbar && (
+        <div
+          aria-label="Table controls"
+          className={toolbarAlignmentClass}
+          role="toolbar"
+        >
           {searchable && (
-            <div className="relative max-w-sm flex-1">
-              <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+            <div className="relative w-full sm:max-w-sm">
+              <SearchIcon
+                aria-hidden="true"
+                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+              />
               <Input
-                className="pl-9"
+                aria-label="Search table"
+                className="min-h-[44px] pl-10"
                 placeholder={searchPlaceholder}
+                type="search"
                 value={localSearchQuery}
-                onChange={e => handleSearchChange(e.target.value)}
+                onChange={event => handleSearchChange(event.target.value)}
               />
             </div>
           )}
 
           {filters.length > 0 && (
-            <DataTableFilters
-              filterValues={filterValues}
-              filters={filters}
-              onFilterChange={onFilterChange}
-            />
+            <div className="flex justify-end">
+              <DataTableFilters
+                filterValues={filterValues}
+                filters={filters}
+                onFilterChange={onFilterChange}
+              />
+            </div>
           )}
         </div>
       )}
 
-      {/* Table */}
-      <div className="rounded-md border">
-        <Table>
-          {showHeader && (
-            <TableHeader>
-              <TableRow>
-                {selectable && (
-                  <TableHead className="w-12">
-                    <input
-                      className="rounded border-gray-300"
-                      type="checkbox"
-                      checked={
-                        selectedItems.length === data.length && data.length > 0
-                      }
-                      onChange={toggleAllSelection}
-                    />
-                  </TableHead>
-                )}
-                {columns.map((column, index) => (
+      <Table
+        containerClassName={resolvedTableContainerClassName}
+        density={resolvedDensity}
+        stickyHeader={stickyHeader}
+      >
+        {showHeader && (
+          <TableHeader>
+            <TableRow>
+              {selectable && (
+                <TableHead className="w-12">
+                  <input
+                    aria-label="Select all rows"
+                    className="border-border focus-visible:ring-ring focus-visible:ring-offset-background h-4 w-4 rounded focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                    type="checkbox"
+                    checked={
+                      selectedItems.length === data.length && data.length > 0
+                    }
+                    onChange={toggleAllSelection}
+                  />
+                </TableHead>
+              )}
+              {columns.map((column, index) => {
+                const columnKey = String(column.key);
+                const columnSort = sorting.find(sort => sort.key === columnKey);
+                const ariaSort =
+                  sortable && column.sortable !== false
+                    ? columnSort
+                      ? columnSort.direction === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                    : undefined;
+                const headAlignment =
+                  column.align === "center"
+                    ? "text-center"
+                    : column.align === "right"
+                      ? "text-right"
+                      : undefined;
+
+                return (
                   <TableHead
-                    key={`${String(column.key)}-${index}`}
-                    className={cn(
-                      column.width && `w-${column.width}`,
-                      column.align === "center" && "text-center",
-                      column.align === "right" && "text-right"
-                    )}
+                    aria-sort={ariaSort}
+                    className={headAlignment}
+                    key={`${columnKey}-${index}`}
+                    style={column.width ? { width: column.width } : undefined}
                   >
                     {sortable && column.sortable !== false ? (
                       <Button
-                        className="data-[state=open]:bg-accent -ml-3 h-8"
+                        aria-label={`Sort by ${column.label}`}
+                        className="data-[state=open]:bg-accent -ml-2 flex min-h-[36px] w-full items-center justify-between gap-2 px-2"
                         size="sm"
                         variant="ghost"
-                        onClick={() => handleSortChange(String(column.key))}
+                        onClick={() => handleSortChange(columnKey)}
                       >
-                        <span>{column.label}</span>
-                        {getSortIcon(String(column.key))}
+                        <span className="truncate text-left font-semibold">
+                          {column.label}
+                        </span>
+                        {getSortIcon(columnKey)}
                       </Button>
                     ) : (
                       column.label
                     )}
                   </TableHead>
-                ))}
-                {actions.length > 0 && (
-                  <TableHead className="text-right">Actions</TableHead>
-                )}
-              </TableRow>
-            </TableHeader>
-          )}
-          <TableBody>
-            {loading ? (
-              <TableRow>
-                <TableCell
-                  className="h-24 text-center"
-                  colSpan={
-                    columns.length +
-                    (selectable ? 1 : 0) +
-                    (actions.length > 0 ? 1 : 0)
-                  }
+                );
+              })}
+              {actions.length > 0 && (
+                <TableHead className="text-right">Actions</TableHead>
+              )}
+            </TableRow>
+          </TableHeader>
+        )}
+        <TableBody>
+          {loading ? (
+            <TableRow>
+              <TableCell className="h-28 text-center" colSpan={totalColumns}>
+                <span
+                  aria-live="polite"
+                  className="text-muted-foreground inline-flex items-center justify-center gap-2"
+                  role="status"
                 >
                   Loading...
-                </TableCell>
-              </TableRow>
-            ) : data.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  className="h-24 text-center"
-                  colSpan={
-                    columns.length +
-                    (selectable ? 1 : 0) +
-                    (actions.length > 0 ? 1 : 0)
-                  }
-                >
-                  {emptyMessage}
-                </TableCell>
-              </TableRow>
-            ) : (
-              data.map(item => (
+                </span>
+              </TableCell>
+            </TableRow>
+          ) : data.length === 0 ? (
+            <TableRow>
+              <TableCell className="h-28 text-center" colSpan={totalColumns}>
+                <span className="text-muted-foreground">{emptyMessage}</span>
+              </TableCell>
+            </TableRow>
+          ) : (
+            data.map(item => {
+              const rowIsSelected = selectable && isSelected(item);
+
+              return (
                 <TableRow
+                  className={rowIsSelected ? "bg-muted/40" : undefined}
                   key={getItemId(item)}
-                  className={cn(
-                    selectable && isSelected(item) && "bg-muted/50"
-                  )}
                 >
                   {selectable && (
                     <TableCell>
                       <input
+                        aria-label="Select row"
                         checked={isSelected(item)}
-                        className="rounded border-gray-300"
+                        className="border-border focus-visible:ring-ring focus-visible:ring-offset-background h-4 w-4 rounded focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                         type="checkbox"
                         onChange={() => toggleSelection(item)}
                       />
                     </TableCell>
                   )}
                   {columns.map((column, colIndex) => {
+                    const columnKey = column.key;
                     const value =
-                      typeof column.key === "string"
-                        ? (item as Record<string, unknown>)[column.key]
-                        : (item as Record<keyof T, unknown>)[column.key];
+                      typeof columnKey === "string"
+                        ? (item as Record<string, unknown>)[columnKey]
+                        : (item as Record<keyof T, unknown>)[columnKey];
+                    const cellAlignment =
+                      column.align === "center"
+                        ? "text-center"
+                        : column.align === "right"
+                          ? "text-right"
+                          : undefined;
 
                     return (
                       <TableCell
-                        key={`${String(column.key)}-${colIndex}`}
-                        className={cn(
-                          column.align === "center" && "text-center",
-                          column.align === "right" && "text-right"
-                        )}
+                        className={cellAlignment}
+                        key={`${String(columnKey)}-${colIndex}`}
                       >
                         {column.render
                           ? column.render(value, item)
@@ -307,9 +367,12 @@ export function DataTable<T>({
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button className="h-8 w-8 p-0" variant="ghost">
-                            <span className="sr-only">Open menu</span>
-                            <MoreHorizontalIcon className="h-4 w-4" />
+                          <Button className="h-9 w-9 p-0" variant="ghost">
+                            <span className="sr-only">Open row actions</span>
+                            <MoreHorizontalIcon
+                              aria-hidden="true"
+                              className="h-4 w-4"
+                            />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
@@ -320,7 +383,10 @@ export function DataTable<T>({
                               onClick={() => action.onClick(item)}
                             >
                               {action.icon && (
-                                <action.icon className="mr-2 h-4 w-4" />
+                                <action.icon
+                                  aria-hidden="true"
+                                  className="mr-2 h-4 w-4"
+                                />
                               )}
                               {action.label}
                             </DropdownMenuItem>
@@ -330,13 +396,12 @@ export function DataTable<T>({
                     </TableCell>
                   )}
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              );
+            })
+          )}
+        </TableBody>
+      </Table>
 
-      {/* Pagination */}
       {pagination && (
         <DataTablePagination
           pageSizeOptions={pageSizeOptions}

@@ -39,8 +39,8 @@ export function DataTableFilters({
   if (filters.length === 0) return null;
 
   return (
-    <div className="flex items-center gap-2">
-      <Button className="h-8 gap-2" size="sm" variant="outline">
+    <div className="flex flex-wrap items-center gap-2">
+      <Button className="min-h-[44px] gap-2 px-4" size="sm" variant="outline">
         <FilterIcon className="h-4 w-4" />
         Filters
         {activeFiltersCount > 0 && (
@@ -50,7 +50,7 @@ export function DataTableFilters({
         )}
       </Button>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {filters.map(filter => {
           const value = filterValues[filter.key];
 
@@ -66,7 +66,7 @@ export function DataTableFilters({
                     )
                   }
                 >
-                  <SelectTrigger className="h-8 w-[140px]">
+                  <SelectTrigger className="min-h-[44px] w-[170px]">
                     <SelectValue placeholder={filter.label} />
                   </SelectTrigger>
                   <SelectContent>
@@ -81,28 +81,33 @@ export function DataTableFilters({
               ) : filter.type === "text" ? (
                 <div className="relative">
                   <Input
-                    className="h-8 w-[150px]"
+                    className="min-h-[44px] w-[180px] pr-10"
                     placeholder={`Filter ${filter.label.toLowerCase()}...`}
                     value={(value as string) || ""}
-                    onChange={e => onFilterChange?.(filter.key, e.target.value)}
+                    onChange={event =>
+                      onFilterChange?.(filter.key, event.target.value)
+                    }
                   />
                   {value && (
                     <Button
-                      className="absolute top-0 right-0 h-8 w-8 p-0"
-                      size="sm"
+                      aria-label={`Clear ${filter.label} filter`}
+                      className="absolute top-1/2 right-2 h-8 w-8 -translate-y-1/2 p-0"
+                      size="icon"
                       variant="ghost"
                       onClick={() => onFilterChange?.(filter.key, undefined)}
                     >
-                      <XIcon className="h-3 w-3" />
+                      <XIcon className="h-3.5 w-3.5" />
                     </Button>
                   )}
                 </div>
               ) : filter.type === "date" ? (
                 <Input
-                  className="h-8 w-[150px]"
+                  className="min-h-[44px] w-[180px]"
                   type="date"
                   value={(value as string) || ""}
-                  onChange={e => onFilterChange?.(filter.key, e.target.value)}
+                  onChange={event =>
+                    onFilterChange?.(filter.key, event.target.value)
+                  }
                 />
               ) : null}
             </div>
@@ -111,7 +116,7 @@ export function DataTableFilters({
 
         {activeFiltersCount > 0 && (
           <Button
-            className="h-8 px-2"
+            className="min-h-[44px] px-3"
             size="sm"
             variant="ghost"
             onClick={clearAllFilters}

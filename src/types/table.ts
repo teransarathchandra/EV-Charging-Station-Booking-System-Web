@@ -29,6 +29,8 @@ export interface SortConfig {
   direction: "asc" | "desc";
 }
 
+export type TableDensity = "comfortable" | "compact";
+
 export interface TableState<T> {
   data: T[];
   pagination: PaginationInfo;
@@ -83,6 +85,11 @@ export interface DataTableProps<T> {
   selectedItems?: T[];
   onSelectionChange: ((items: T[]) => void) | undefined;
   getItemId?: (item: T) => string;
+
+  // Presentation
+  density?: TableDensity;
+  stickyHeader?: boolean;
+  tableContainerClassName?: string;
 
   // Styling
   className?: string;
