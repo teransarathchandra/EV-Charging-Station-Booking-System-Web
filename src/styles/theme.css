@@ -160,6 +160,26 @@
   --popover: white;
   --popover-foreground: var(--color-neutral-900);
 
+  /* Feedback States */
+  --state-surface: var(--color-neutral-100);
+  --state-border: var(--color-neutral-250);
+  --state-foreground: var(--foreground);
+  --state-muted: var(--foreground-muted);
+  --state-loading-icon: var(--primary);
+  --state-empty-surface: var(--color-neutral-100);
+  --state-empty-border: var(--color-neutral-250);
+  --state-empty-foreground: var(--foreground);
+  --state-empty-icon: var(--primary);
+  --state-error-surface: var(--destructive-subtle);
+  --state-error-border: var(--destructive);
+  --state-error-foreground: var(--color-danger-700);
+  --state-error-icon: var(--destructive);
+
+  /* Skeleton */
+  --skeleton-base: var(--color-neutral-200);
+  --skeleton-border: var(--color-neutral-250);
+  --skeleton-highlight: var(--color-neutral-150);
+
   /* -----------------------------------------------------------------------
      Token Reference (Light / Dark) - Source of truth for design decisions
      -----------------------------------------------------------------------
@@ -510,7 +530,27 @@
   /* Popover */
   --popover: var(--color-neutral-900);
   --popover-foreground: var(--color-neutral-50);
-  
+
+  /* Feedback States */
+  --state-surface: var(--color-neutral-900);
+  --state-border: var(--color-neutral-700);
+  --state-foreground: var(--foreground);
+  --state-muted: var(--foreground-muted);
+  --state-loading-icon: var(--primary);
+  --state-empty-surface: var(--color-neutral-900);
+  --state-empty-border: var(--color-neutral-700);
+  --state-empty-foreground: var(--foreground);
+  --state-empty-icon: var(--primary);
+  --state-error-surface: var(--destructive-subtle);
+  --state-error-border: var(--color-danger-500);
+  --state-error-foreground: var(--color-danger-200);
+  --state-error-icon: var(--color-danger-300);
+
+  /* Skeleton */
+  --skeleton-base: var(--color-neutral-800);
+  --skeleton-border: var(--color-neutral-700);
+  --skeleton-highlight: var(--color-neutral-700);
+
   /* Adjust shadows for dark mode */
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);

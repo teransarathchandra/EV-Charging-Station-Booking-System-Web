@@ -674,7 +674,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      color-mix(in srgb, var(--color-neutral-150) 65%, transparent),
+      color-mix(in srgb, var(--skeleton-highlight) 65%, transparent),
       transparent
     );
     transform: translateX(-100%);
@@ -686,6 +686,10 @@
   @media (prefers-reduced-motion: reduce) {
     .skeleton-shimmer::after {
       animation: none;
+    }
+
+    .state-loading-spinner {
+      animation: none !important;
     }
   }
 }
