@@ -1,4 +1,5 @@
 import { AppHeader, AppSidebar } from "@/components/layout/app-navigation";
+import { RouteTransition } from "@/components/layout/route-transition";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -11,9 +12,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="flex flex-1 overflow-hidden">
         <AppSidebar />
         <main className="flex-1 overflow-y-auto">
-          <div className="container mx-auto max-w-screen-2xl px-6 py-8">
+          <RouteTransition className="container mx-auto max-w-screen-2xl px-6 py-8">
             {children}
-          </div>
+          </RouteTransition>
         </main>
       </div>
     </div>
