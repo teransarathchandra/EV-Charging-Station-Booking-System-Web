@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 import { Input } from "./input";
+import { Skeleton } from "./skeleton";
 import {
   Table,
   TableBody,
@@ -302,17 +303,17 @@ export function DataTable<T>({
         )}
         <TableBody>
           {loading ? (
-            <TableRow>
-              <TableCell className="h-28 text-center" colSpan={totalColumns}>
-                <span
-                  aria-live="polite"
-                  className="text-muted-foreground inline-flex items-center justify-center gap-2"
-                  role="status"
-                >
-                  Loading...
-                </span>
-              </TableCell>
-            </TableRow>
+            Array.from({
+              length: Math.min(6, Math.max(3, pageSizeOptions?.[0] ?? 5)),
+            }).map((_, index) => (
+              <TableRow aria-hidden key={`skeleton-${index}`}>
+                {Array.from({ length: totalColumns }).map((__, cellIndex) => (
+                  <TableCell key={cellIndex}>
+                    <Skeleton className="h-5 w-full" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
           ) : data.length === 0 ? (
             <TableRow>
               <TableCell className="h-28 text-center" colSpan={totalColumns}>

@@ -657,4 +657,35 @@
   .interactive-fade-in:hover {
     opacity: 1;
   }
+
+  @keyframes skeleton-wave {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-neutral-150) 65%, transparent),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: skeleton-wave var(--motion-duration-slow)
+      var(--motion-ease-standard) infinite;
+    opacity: 0.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer::after {
+      animation: none;
+    }
+  }
 }
