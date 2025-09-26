@@ -8,30 +8,20 @@ import {
   Menu,
   X,
   Building2,
-  LogOut,
-  Settings,
-  User,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { PermissionGate } from "@/components/auth/permission-gate";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ROUTES } from "@/constants";
-import { useAuth } from "@/contexts/auth-context";
 import type { FeaturePermissions } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
+
+import { UserMenu } from "./user-menu";
 
 interface NavigationItem {
   name: string;
@@ -175,14 +165,6 @@ interface HeaderProps {
 }
 
 function Header({ onMenuClick }: HeaderProps) {
-  const { user, logout } = useAuth();
-  const router = useRouter();
-
-  const handleSignOut = async () => {
-    await logout();
-    router.push("/login");
-  };
-
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/40 bg-gradient-to-r from-white/80 via-white/50 to-white/10 shadow-sm backdrop-blur-xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/50">
       <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between px-6 lg:px-10">
@@ -222,50 +204,7 @@ function Header({ onMenuClick }: HeaderProps) {
               aria-hidden
               className="h-6 w-px rounded-full bg-[color:var(--border-subtle)]"
             />
-
-            {/* User Menu */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  className="relative h-9 w-9 rounded-full border border-transparent bg-transparent text-[color:var(--foreground)] transition-[background-color,color,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] hover:bg-[color:var(--background-muted)]"
-                  variant="ghost"
-                >
-                  <User className="h-5 w-5" />
-                  <span className="sr-only">Open user menu</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
-                <div className="flex items-center justify-start gap-3 p-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--background-muted)] text-[color:var(--foreground)]">
-                    <User className="h-5 w-5" />
-                  </div>
-                  <div className="flex flex-col space-y-1 leading-none">
-                    <p className="text-sm font-semibold">
-                      {user?.name || "User"}
-                    </p>
-                    <p className="text-xs text-[color:var(--foreground-subtle)]">
-                      {user?.email || "user@example.com"}
-                    </p>
-                    <Badge className="mt-1 w-fit text-xs" variant="secondary">
-                      {user?.role || "User"}
-                    </Badge>
-                  </div>
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="cursor-pointer">
-                  <Settings className="mr-2 h-4 w-4" />
-                  Settings
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="text-destructive focus:text-destructive cursor-pointer"
-                  onClick={handleSignOut}
-                >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <UserMenu />
           </div>
         </div>
       </div>
