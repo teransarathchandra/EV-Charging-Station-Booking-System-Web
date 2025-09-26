@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth-server";
 
-const publicRoutes = ["/login"];
-const authRoutes = ["/login"];
+const publicRoutes = ["/login", "/register", "/forgot-password"];
+const authRoutes = ["/login", "/register", "/forgot-password"];
 
 // Routes that require specific roles
 const roleBasedRoutes = {
