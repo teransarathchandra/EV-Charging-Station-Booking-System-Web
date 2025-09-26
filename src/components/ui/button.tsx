@@ -7,10 +7,11 @@ import { cn } from "@/lib/utils/index";
 const buttonVariants = cva(
   [
     "group inline-flex items-center justify-center gap-2 whitespace-nowrap",
-    "rounded-lg text-sm font-medium",
+    "cursor-pointer rounded-lg text-sm font-medium",
     "transition-[background-color,color,border-color,box-shadow,transform]",
     "duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
-    "disabled:pointer-events-none disabled:opacity-50",
+    "motion-reduce:transform-none motion-reduce:shadow-none motion-reduce:transition-none",
+    "disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed",
     "shrink-0 select-none",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "aria-invalid:border-destructive aria-invalid:ring-destructive/40",

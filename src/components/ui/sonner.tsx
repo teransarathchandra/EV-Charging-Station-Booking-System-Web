@@ -30,7 +30,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         duration: 5000,
         className:
-          "group rounded-xl border border-[color:var(--border)] bg-[color:var(--popover)] text-[color:var(--popover-foreground)] shadow-lg",
+          "group rounded-xl bg-[color:var(--popover)] text-[color:var(--popover-foreground)] shadow-lg",
         descriptionClassName: "text-sm text-[color:var(--foreground-muted)]",
         classNames: {
           actionButton:

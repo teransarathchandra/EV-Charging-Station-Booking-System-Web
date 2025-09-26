@@ -679,6 +679,60 @@
     opacity: 0.85;
   }
 
+  .auth-motion-card,
+  .auth-motion-content,
+  .auth-motion-content--delayed {
+    opacity: 0;
+  }
+
+  .auth-motion-card {
+    animation: auth-card-enter 0.32s var(--motion-ease-emphasized) forwards;
+  }
+
+  .auth-motion-content {
+    animation: auth-content-rise 0.34s var(--motion-ease-standard) forwards;
+    animation-delay: 0.08s;
+  }
+
+  .auth-motion-content--delayed {
+    animation: auth-content-rise 0.4s var(--motion-ease-standard) forwards;
+    animation-delay: 0.18s;
+  }
+
+  @keyframes auth-card-enter {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes auth-content-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-motion-card,
+    .auth-motion-content,
+    .auth-motion-content--delayed {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   .interactive-fade-in[data-state="open"],
   .interactive-fade-in:hover {
     opacity: 1;
