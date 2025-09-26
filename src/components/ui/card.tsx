@@ -10,7 +10,6 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
         "flex flex-col rounded-xl border border-[color:var(--border-subtle)] bg-[color:var(--card)] text-[color:var(--card-foreground)] shadow-sm",
         "transition-[border-color,box-shadow,transform] duration-[var(--motion-duration-base)] ease-[var(--motion-ease-standard)]",
         "hover:shadow-md",
-        "focus-within:ring-ring focus-within:ring-offset-background focus-within:ring-2 focus-within:ring-offset-2",
         className
       )}
       {...props}

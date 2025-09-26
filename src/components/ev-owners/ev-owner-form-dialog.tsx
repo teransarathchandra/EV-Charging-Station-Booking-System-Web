@@ -107,14 +107,14 @@ export function EvOwnerFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader className="space-y-3 border-b pb-6">
-          <DialogTitle className="flex items-center gap-3 text-xl">
-            <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
-              <UserPlus className="text-primary h-5 w-5" />
+        <DialogHeader className="space-y-3 border-b pb-4">
+          <DialogTitle className="flex items-center gap-3 text-lg">
+            <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full">
+              <UserPlus className="text-primary h-4 w-4" />
             </div>
             {isEditing ? "Edit EV Owner" : "Create New EV Owner"}
           </DialogTitle>
-          <DialogDescription className="text-base">
+          <DialogDescription className="text-sm">
             {isEditing
               ? "Update the EV owner's information. Note that NIC cannot be changed after creation."
               : "Fill in the details below to create a new EV owner account. All fields are required."}
@@ -122,19 +122,19 @@ export function EvOwnerFormDialog({
         </DialogHeader>
 
         <Form {...form}>
-          <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="grid grid-cols-2 gap-6">
+          <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="firstName"
                 render={({ field }) => (
-                  <FormItem className="space-y-3">
+                  <FormItem className="space-y-2">
                     <FormLabel className="flex items-center gap-2 text-sm font-medium">
                       <User className="text-muted-foreground h-4 w-4" />
                       First Name
                     </FormLabel>
                     <FormControl>
-                      <Input className="h-11" placeholder="John" {...field} />
+                      <Input className="h-10" placeholder="John" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -145,13 +145,13 @@ export function EvOwnerFormDialog({
                 control={form.control}
                 name="lastName"
                 render={({ field }) => (
-                  <FormItem className="space-y-3">
+                  <FormItem className="space-y-2">
                     <FormLabel className="flex items-center gap-2 text-sm font-medium">
                       <User className="text-muted-foreground h-4 w-4" />
                       Last Name
                     </FormLabel>
                     <FormControl>
-                      <Input className="h-11" placeholder="Doe" {...field} />
+                      <Input className="h-10" placeholder="Doe" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -163,14 +163,14 @@ export function EvOwnerFormDialog({
               control={form.control}
               name="nic"
               render={({ field }) => (
-                <FormItem className="space-y-3">
+                <FormItem className="space-y-2">
                   <FormLabel className="flex items-center gap-2 text-sm font-medium">
                     <CreditCard className="text-muted-foreground h-4 w-4" />
                     National Identity Card (NIC)
                   </FormLabel>
                   <FormControl>
                     <Input
-                      className="h-11"
+                      className="h-10"
                       disabled={isEditing} // NIC cannot be changed
                       placeholder="123456789V or 200012345678"
                       {...field}
@@ -190,14 +190,14 @@ export function EvOwnerFormDialog({
               control={form.control}
               name="email"
               render={({ field }) => (
-                <FormItem className="space-y-3">
+                <FormItem className="space-y-2">
                   <FormLabel className="flex items-center gap-2 text-sm font-medium">
                     <Mail className="text-muted-foreground h-4 w-4" />
                     Email Address
                   </FormLabel>
                   <FormControl>
                     <Input
-                      className="h-11"
+                      className="h-10"
                       placeholder="john.doe@example.com"
                       type="email"
                       {...field}
@@ -212,14 +212,14 @@ export function EvOwnerFormDialog({
               control={form.control}
               name="phone"
               render={({ field }) => (
-                <FormItem className="space-y-3">
+                <FormItem className="space-y-2">
                   <FormLabel className="flex items-center gap-2 text-sm font-medium">
                     <Phone className="text-muted-foreground h-4 w-4" />
                     Phone Number
                   </FormLabel>
                   <FormControl>
                     <Input
-                      className="h-11"
+                      className="h-10"
                       placeholder="+94771234567 or 0771234567"
                       type="tel"
                       {...field}
@@ -233,10 +233,10 @@ export function EvOwnerFormDialog({
               )}
             />
 
-            <DialogFooter className="mt-6 gap-3 border-t pt-6">
+            <DialogFooter className="mt-4 gap-3 border-t pt-4">
               <Button
                 disabled={isPending}
-                size="lg"
+                size="default"
                 type="button"
                 variant="outline"
                 onClick={handleCancel}
@@ -244,9 +244,9 @@ export function EvOwnerFormDialog({
                 Cancel
               </Button>
               <Button
-                className="min-w-[140px]"
+                className="min-w-[120px]"
                 disabled={isPending}
-                size="lg"
+                size="default"
                 type="submit"
               >
                 {isPending ? (
@@ -257,7 +257,7 @@ export function EvOwnerFormDialog({
                 ) : (
                   <>
                     <UserPlus className="mr-2 h-4 w-4" />
-                    {isEditing ? "Update Owner" : "Create Owner"}
+                    {isEditing ? "Update" : "Create"}
                   </>
                 )}
               </Button>

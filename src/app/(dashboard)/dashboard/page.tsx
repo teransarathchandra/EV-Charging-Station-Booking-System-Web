@@ -72,9 +72,43 @@ export default function DashboardPage() {
       <PageHeader
         description="Monitor your EV charging station operations at a glance"
         title="Dashboard"
-      >
-        <Badge variant="outline">Live Updates</Badge>
-      </PageHeader>
+      ></PageHeader>
+
+      {/* Live Updates Status Box */}
+      <Card className="relative overflow-hidden border border-green-200/60 bg-gradient-to-br from-green-50/80 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(34,197,94,0.45)] dark:border-green-800/40 dark:from-green-950/25 dark:via-slate-950/60 dark:to-slate-900/40">
+        <span className="pointer-events-none absolute top-0 bottom-0 left-0 w-1 rounded-tl-xl rounded-bl-xl bg-green-500/90 dark:opacity-90" />
+        <span className="pointer-events-none absolute top-0 -right-12 h-32 w-32 rounded-full bg-green-100/50 blur-3xl dark:bg-green-500/10" />
+
+        <CardContent className="relative p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                {/* Sonar effect rings */}
+                <span className="absolute inset-0 -m-2 animate-ping rounded-full bg-green-500/20"></span>
+                <span className="absolute inset-0 -m-1 animate-pulse rounded-full bg-green-500/15"></span>
+
+                {/* Status indicator */}
+                <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-green-500">
+                  <span className="h-3 w-3 animate-pulse rounded-full bg-white"></span>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold text-green-700 dark:text-green-300">
+                  Live Updates
+                </h3>
+                <p className="text-sm text-green-600/80 dark:text-green-400/80">
+                  Real-time data synchronization active
+                </p>
+              </div>
+            </div>
+
+            <Badge className="border-green-200 bg-green-100 text-green-700 hover:border-green-200 hover:bg-green-100 hover:text-green-700 dark:border-green-700 dark:bg-green-900/50 dark:text-green-300 dark:hover:border-green-700 dark:hover:bg-green-900/50 dark:hover:text-green-300">
+              Connected
+            </Badge>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Stats Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">

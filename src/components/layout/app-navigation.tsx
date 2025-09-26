@@ -198,7 +198,7 @@ function Header({ onMenuClick }: HeaderProps) {
             {/* Search will go here */}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <ThemeToggle />
             <span
               aria-hidden

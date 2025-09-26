@@ -125,14 +125,16 @@ export function UserMenu({ className }: { className?: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
+          size="icon"
           variant="ghost"
           className={cn(
-            "relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-transparent bg-transparent text-[color:var(--foreground)]",
-            "transition-[background-color,color,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] hover:border-[color:var(--border-subtle)] hover:bg-[color:var(--background-muted)]",
+            "relative h-9 w-9 shrink-0 overflow-hidden rounded-full border-0 bg-transparent p-0",
+            "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
+            "hover:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0",
             className
           )}
         >
-          <span className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-indigo-500/90 to-sky-500/90 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(99,102,241,0.45)]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500/90 to-sky-500/90 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(99,102,241,0.45)]">
             {initials}
           </span>
           <span className="sr-only">Open user menu</span>
