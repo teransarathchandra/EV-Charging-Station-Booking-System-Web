@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Loader2, User, CreditCard, Mail, Phone, UserPlus } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -107,28 +107,34 @@ export function EvOwnerFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>
+        <DialogHeader className="space-y-3 border-b pb-6">
+          <DialogTitle className="flex items-center gap-3 text-xl">
+            <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
+              <UserPlus className="text-primary h-5 w-5" />
+            </div>
             {isEditing ? "Edit EV Owner" : "Create New EV Owner"}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-base">
             {isEditing
-              ? "Update the EV owner's information. NIC cannot be changed."
-              : "Fill in the details to create a new EV owner account."}
+              ? "Update the EV owner's information. Note that NIC cannot be changed after creation."
+              : "Fill in the details below to create a new EV owner account. All fields are required."}
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="grid grid-cols-2 gap-4">
+          <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
+            <div className="grid grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="firstName"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>First Name</FormLabel>
+                  <FormItem className="space-y-3">
+                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                      <User className="text-muted-foreground h-4 w-4" />
+                      First Name
+                    </FormLabel>
                     <FormControl>
-                      <Input placeholder="John" {...field} />
+                      <Input className="h-11" placeholder="John" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -139,10 +145,13 @@ export function EvOwnerFormDialog({
                 control={form.control}
                 name="lastName"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Last Name</FormLabel>
+                  <FormItem className="space-y-3">
+                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                      <User className="text-muted-foreground h-4 w-4" />
+                      Last Name
+                    </FormLabel>
                     <FormControl>
-                      <Input placeholder="Doe" {...field} />
+                      <Input className="h-11" placeholder="Doe" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -154,16 +163,20 @@ export function EvOwnerFormDialog({
               control={form.control}
               name="nic"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>National Identity Card (NIC)</FormLabel>
+                <FormItem className="space-y-3">
+                  <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                    <CreditCard className="text-muted-foreground h-4 w-4" />
+                    National Identity Card (NIC)
+                  </FormLabel>
                   <FormControl>
                     <Input
+                      className="h-11"
                       disabled={isEditing} // NIC cannot be changed
                       placeholder="123456789V or 200012345678"
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     {isEditing
                       ? "NIC cannot be modified after creation"
                       : "Enter 9 digits followed by V/X or 12 digits"}
@@ -177,10 +190,14 @@ export function EvOwnerFormDialog({
               control={form.control}
               name="email"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                <FormItem className="space-y-3">
+                  <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                    <Mail className="text-muted-foreground h-4 w-4" />
+                    Email Address
+                  </FormLabel>
                   <FormControl>
                     <Input
+                      className="h-11"
                       placeholder="john.doe@example.com"
                       type="email"
                       {...field}
@@ -195,16 +212,20 @@ export function EvOwnerFormDialog({
               control={form.control}
               name="phone"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                <FormItem className="space-y-3">
+                  <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                    <Phone className="text-muted-foreground h-4 w-4" />
+                    Phone Number
+                  </FormLabel>
                   <FormControl>
                     <Input
+                      className="h-11"
                       placeholder="+94771234567 or 0771234567"
                       type="tel"
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     Sri Lankan mobile number format
                   </FormDescription>
                   <FormMessage />
@@ -212,23 +233,32 @@ export function EvOwnerFormDialog({
               )}
             />
 
-            <DialogFooter className="gap-2">
+            <DialogFooter className="mt-6 gap-3 border-t pt-6">
               <Button
                 disabled={isPending}
+                size="lg"
                 type="button"
                 variant="outline"
                 onClick={handleCancel}
               >
                 Cancel
               </Button>
-              <Button disabled={isPending} type="submit">
+              <Button
+                className="min-w-[140px]"
+                disabled={isPending}
+                size="lg"
+                type="submit"
+              >
                 {isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Saving...
                   </>
                 ) : (
-                  <>{isEditing ? "Update Owner" : "Create Owner"}</>
+                  <>
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    {isEditing ? "Update Owner" : "Create Owner"}
+                  </>
                 )}
               </Button>
             </DialogFooter>

@@ -1,7 +1,18 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarIcon, Clock, Loader2, Plus } from "lucide-react";
+import {
+  CalendarIcon,
+  Clock,
+  Loader2,
+  Plus,
+  Car,
+  MapPin,
+  Hash,
+  Timer,
+  FileText,
+  Calendar,
+} from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -107,12 +118,18 @@ export function BookingFormDialog() {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Create New Booking</DialogTitle>
-          <DialogDescription>
-            Create a new charging station booking. Bookings must be within 7
-            days.
+      <DialogContent className="max-h-[90vh] w-[95vw] max-w-2xl overflow-y-auto">
+        <DialogHeader className="space-y-3 border-b pb-6">
+          <DialogTitle className="flex items-center gap-3 text-xl">
+            <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
+              <Calendar className="text-primary h-5 w-5" />
+            </div>
+            Create New Booking
+          </DialogTitle>
+          <DialogDescription className="text-base">
+            Create a new charging station booking. Reservations must be made
+            within 7 days and can be modified up to 12 hours before the
+            scheduled time.
           </DialogDescription>
         </DialogHeader>
 
@@ -121,17 +138,20 @@ export function BookingFormDialog() {
             className="space-y-6"
             onSubmit={form.handleSubmit(handleSubmit)}
           >
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               {/* EV Owner Selection */}
               <FormField
                 control={form.control}
                 name="evOwnerId"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>EV Owner</FormLabel>
+                  <FormItem className="space-y-3">
+                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                      <Car className="text-muted-foreground h-4 w-4" />
+                      EV Owner
+                    </FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-11">
                           <SelectValue placeholder="Select EV Owner" />
                         </SelectTrigger>
                       </FormControl>
@@ -153,11 +173,14 @@ export function BookingFormDialog() {
                 control={form.control}
                 name="stationId"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Charging Station</FormLabel>
+                  <FormItem className="space-y-3">
+                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                      <MapPin className="text-muted-foreground h-4 w-4" />
+                      Charging Station
+                    </FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-11">
                           <SelectValue placeholder="Select Station" />
                         </SelectTrigger>
                       </FormControl>
@@ -175,20 +198,23 @@ export function BookingFormDialog() {
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {/* Slot Number */}
               <FormField
                 control={form.control}
                 name="slotNumber"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Slot Number</FormLabel>
+                  <FormItem className="space-y-3">
+                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                      <Hash className="text-muted-foreground h-4 w-4" />
+                      Slot Number
+                    </FormLabel>
                     <Select
                       value={field.value.toString()}
                       onValueChange={value => field.onChange(parseInt(value))}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-11">
                           <SelectValue />
                         </SelectTrigger>
                       </FormControl>
@@ -212,24 +238,27 @@ export function BookingFormDialog() {
                 control={form.control}
                 name="reservationDate"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Reservation Date</FormLabel>
+                  <FormItem className="space-y-3">
+                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                      <CalendarIcon className="text-muted-foreground h-4 w-4" />
+                      Reservation Date
+                    </FormLabel>
                     <FormControl>
-                      <div className="relative">
-                        <Input
-                          type="date"
-                          {...field}
-                          min={new Date().toISOString().split("T")[0]}
-                          max={
-                            new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-                              .toISOString()
-                              .split("T")[0]
-                          }
-                        />
-                        <CalendarIcon className="absolute top-3 right-3 h-4 w-4 opacity-50" />
-                      </div>
+                      <Input
+                        className="h-11"
+                        type="date"
+                        {...field}
+                        min={new Date().toISOString().split("T")[0]}
+                        max={
+                          new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+                            .toISOString()
+                            .split("T")[0]
+                        }
+                      />
                     </FormControl>
-                    <FormDescription>Must be within 7 days</FormDescription>
+                    <FormDescription className="text-xs">
+                      Must be within 7 days
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -240,13 +269,13 @@ export function BookingFormDialog() {
                 control={form.control}
                 name="reservationTime"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Time</FormLabel>
+                  <FormItem className="space-y-3">
+                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                      <Clock className="text-muted-foreground h-4 w-4" />
+                      Time
+                    </FormLabel>
                     <FormControl>
-                      <div className="relative">
-                        <Input type="time" {...field} />
-                        <Clock className="absolute top-3 right-3 h-4 w-4 opacity-50" />
-                      </div>
+                      <Input className="h-11" type="time" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -259,14 +288,17 @@ export function BookingFormDialog() {
               control={form.control}
               name="duration"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Duration (minutes)</FormLabel>
+                <FormItem className="space-y-3">
+                  <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                    <Timer className="text-muted-foreground h-4 w-4" />
+                    Duration (minutes)
+                  </FormLabel>
                   <Select
                     value={field.value.toString()}
                     onValueChange={value => field.onChange(parseInt(value))}
                   >
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-11">
                         <SelectValue />
                       </SelectTrigger>
                     </FormControl>
@@ -282,7 +314,9 @@ export function BookingFormDialog() {
                       <SelectItem value="480">8 hours</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FormDescription>Maximum 8 hours per booking</FormDescription>
+                  <FormDescription className="text-xs">
+                    Maximum 8 hours per booking
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -293,10 +327,14 @@ export function BookingFormDialog() {
               control={form.control}
               name="notes"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Notes (Optional)</FormLabel>
+                <FormItem className="space-y-3">
+                  <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                    <FileText className="text-muted-foreground h-4 w-4" />
+                    Notes (Optional)
+                  </FormLabel>
                   <FormControl>
                     <Textarea
+                      className="min-h-[80px]"
                       placeholder="Any special requirements or notes..."
                       {...field}
                       rows={3}
@@ -307,8 +345,9 @@ export function BookingFormDialog() {
               )}
             />
 
-            <div className="flex justify-end gap-3">
+            <div className="mt-6 flex justify-end gap-3 border-t pt-6">
               <Button
+                size="lg"
                 type="button"
                 variant="outline"
                 onClick={() => {
@@ -318,14 +357,22 @@ export function BookingFormDialog() {
               >
                 Cancel
               </Button>
-              <Button disabled={createBooking.isPending} type="submit">
+              <Button
+                className="min-w-[140px]"
+                disabled={createBooking.isPending}
+                size="lg"
+                type="submit"
+              >
                 {createBooking.isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Saving...
                   </>
                 ) : (
-                  "Create Booking"
+                  <>
+                    <Calendar className="mr-2 h-4 w-4" />
+                    Create Booking
+                  </>
                 )}
               </Button>
             </div>
