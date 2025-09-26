@@ -108,6 +108,7 @@ export default function LoginPage() {
         toast({
           title: "Login Successful",
           description: "Welcome back! Redirecting to dashboard...",
+          variant: "success",
         });
         router.push(redirectUrl);
       } else {

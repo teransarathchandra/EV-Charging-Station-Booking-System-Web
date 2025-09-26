@@ -55,6 +55,7 @@ export default function ForgotPasswordPage() {
           title: "Reset link sent",
           description:
             "Check your inbox for instructions to reset your password.",
+          variant: "success",
         });
       } else {
         const data = await response.json().catch(() => null);

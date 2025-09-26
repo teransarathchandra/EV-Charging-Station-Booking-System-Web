@@ -63,6 +63,7 @@ export default function RegisterPage() {
         toast({
           title: "Account created",
           description: "You can now sign in with your new credentials.",
+          variant: "success",
         });
         router.push("/login");
       } else {
