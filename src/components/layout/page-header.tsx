@@ -28,15 +28,18 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 border-b border-[color:var(--border-subtle)] pb-6 md:gap-5 md:pb-8",
+        "relative overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-tr from-white/90 via-white/70 to-white/40 px-6 py-6 shadow-[0_20px_60px_-40px_rgba(79,70,229,0.5)] backdrop-blur-md md:px-8 md:py-8 dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40",
         className
       )}
     >
+      <span className="pointer-events-none absolute top-1/2 -left-24 h-56 w-56 -translate-y-1/2 rounded-full bg-indigo-500/15 blur-3xl" />
+      <span className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-sky-400/20 blur-3xl dark:bg-sky-500/20" />
+      <span className="pointer-events-none absolute bottom-0 left-1/3 h-32 w-32 rounded-full bg-white/30 blur-3xl dark:bg-slate-950/50" />
       {/* Breadcrumbs */}
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center text-xs font-medium tracking-wider text-[color:var(--foreground-subtle)] uppercase"
+          className="relative flex items-center text-xs font-medium tracking-wider text-[color:var(--foreground-subtle)] uppercase"
         >
           <ol className="flex items-center gap-2">
             {breadcrumbs.map((item, index) => (
@@ -65,7 +68,7 @@ export function PageHeader({
       )}
 
       {/* Header Content */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-2">
           <PageTitle>{title}</PageTitle>
           {description && (
@@ -75,7 +78,7 @@ export function PageHeader({
 
         {/* Action Area */}
         {children && (
-          <div className="flex flex-col gap-2 md:flex-row md:items-center">
+          <div className="md:backdrop-blur-0 flex flex-col gap-2 rounded-2xl bg-white/50 p-3 shadow-sm backdrop-blur-sm md:flex-row md:items-center md:gap-3 md:bg-transparent md:p-0 md:shadow-none">
             {children}
           </div>
         )}

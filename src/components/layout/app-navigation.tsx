@@ -87,12 +87,12 @@ function Sidebar({ className }: SidebarProps) {
         size="sm"
         variant="ghost"
         className={cn(
-          "group relative h-11 w-full justify-start gap-3 rounded-lg px-4 text-sm font-medium",
+          "group relative h-11 w-full justify-start gap-3 rounded-xl px-4 text-sm font-medium",
           "transition-[background-color,color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
-          "text-[color:var(--foreground-muted)] hover:bg-[color:var(--background-muted)] hover:text-[color:var(--foreground)]",
+          "text-[color:var(--foreground-muted)] hover:bg-white/70 hover:text-[color:var(--foreground)] hover:shadow-sm dark:hover:bg-slate-900/60",
           "focus-visible:ring-offset-2",
-          "before:absolute before:top-2 before:bottom-2 before:left-0 before:w-1 before:rounded-full before:bg-[color:var(--primary)] before:opacity-0 before:content-['']",
-          "data-[active=true]:bg-[color:var(--primary-subtle)] data-[active=true]:text-[color:var(--primary)] data-[active=true]:shadow-sm data-[active=true]:before:opacity-100"
+          "before:absolute before:top-2 before:bottom-2 before:left-0 before:w-1 before:rounded-full before:bg-[color:var(--primary)] before:opacity-0 before:transition-opacity before:duration-200 before:content-['']",
+          "data-[active=true]:bg-white/90 data-[active=true]:text-[color:var(--primary)] data-[active=true]:shadow-[0_18px_30px_-18px_rgba(79,70,229,0.55)] data-[active=true]:before:opacity-100 dark:data-[active=true]:bg-slate-900/70"
         )}
       >
         <Link
@@ -132,29 +132,38 @@ function Sidebar({ className }: SidebarProps) {
   return (
     <div
       className={cn(
-        "flex h-full min-h-screen flex-col bg-[color:var(--background)]",
+        "flex h-full min-h-screen flex-col border-r border-white/40 bg-white/70 px-3 py-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl dark:border-white/5 dark:bg-slate-950/55",
         className
       )}
     >
       <div className="flex h-full flex-col">
-        <div className="border-b border-[color:var(--border-subtle)] px-6 py-5">
-          <Link className="flex items-center gap-3" href={ROUTES.DASHBOARD}>
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[color:var(--primary-subtle)] text-[color:var(--primary)]">
-              <Zap className="h-4 w-4" />
-            </div>
-            <div className="flex flex-col leading-tight">
-              <span className="text-sm font-semibold text-[color:var(--foreground)]">
-                EV Station Hub
-              </span>
-              <span className="text-xs text-[color:var(--foreground-subtle)]">
-                Management Console
-              </span>
+        <div className="px-2">
+          <Link
+            className="group relative block overflow-hidden rounded-2xl border border-white/60 bg-gradient-to-r from-white/80 via-white/60 to-white/30 p-5 text-sm shadow-md transition-shadow hover:shadow-lg dark:border-white/10 dark:from-slate-950/70 dark:via-slate-950/60 dark:to-slate-900/40"
+            href={ROUTES.DASHBOARD}
+          >
+            <span className="absolute -top-16 -right-12 h-28 w-28 rounded-full bg-indigo-500/20 blur-3xl transition-transform group-hover:translate-x-4 group-hover:translate-y-2 dark:bg-indigo-500/30" />
+            <span className="absolute -bottom-14 -left-16 h-24 w-24 rounded-full bg-sky-400/20 blur-3xl transition-transform group-hover:translate-x-4 group-hover:-translate-y-2 dark:bg-sky-300/30" />
+            <div className="relative flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/80 text-indigo-600 shadow-sm backdrop-blur-sm dark:bg-slate-900/70 dark:text-indigo-300">
+                <Zap className="h-4 w-4" />
+              </div>
+              <div className="flex flex-col leading-tight">
+                <span className="text-sm font-semibold text-[color:var(--foreground)]">
+                  EV Station Hub
+                </span>
+                <span className="text-xs text-[color:var(--foreground-subtle)]">
+                  Management Console
+                </span>
+              </div>
             </div>
           </Link>
         </div>
         {/* Navigation */}
-        <nav aria-label="Primary" className="flex-1 overflow-y-auto px-3 py-6">
-          <div className="space-y-1.5">{navigation.map(renderNavButton)}</div>
+        <nav aria-label="Primary" className="flex-1 overflow-y-auto px-1 py-6">
+          <div className="space-y-1.5 rounded-3xl border border-white/40 bg-white/60 p-3 shadow-sm dark:border-white/10 dark:bg-slate-950/40">
+            {navigation.map(renderNavButton)}
+          </div>
         </nav>
       </div>
     </div>
@@ -175,7 +184,7 @@ function Header({ onMenuClick }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[color:var(--border-subtle)] bg-[color:var(--background)]/95 backdrop-blur supports-[backdrop-filter]:bg-[color:var(--background)]/80">
+    <header className="sticky top-0 z-40 w-full border-b border-white/40 bg-gradient-to-r from-white/80 via-white/50 to-white/10 shadow-sm backdrop-blur-xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/50">
       <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between px-6 lg:px-10">
         <div className="flex items-center gap-4">
           <Button

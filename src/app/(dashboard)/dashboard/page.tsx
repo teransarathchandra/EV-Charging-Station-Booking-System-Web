@@ -14,6 +14,7 @@ import {
   SuccessText,
   MutedText,
 } from "@/components/ui";
+import { cn } from "@/lib/utils";
 
 const stats = [
   {
@@ -22,6 +23,10 @@ const stats = [
     change: "+12%",
     changeType: "positive" as const,
     icon: Users,
+    cardClass:
+      "bg-gradient-to-br from-indigo-500/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(79,70,229,0.55)] dark:from-indigo-600/25 dark:via-slate-950/60 dark:to-slate-900/40",
+    iconClass:
+      "bg-gradient-to-br from-indigo-500/35 to-indigo-400/20 text-indigo-600 dark:text-indigo-300",
   },
   {
     title: "Active Stations",
@@ -29,6 +34,10 @@ const stats = [
     change: "+3",
     changeType: "positive" as const,
     icon: Zap,
+    cardClass:
+      "bg-gradient-to-br from-emerald-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(16,185,129,0.45)] dark:from-emerald-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
+    iconClass:
+      "bg-gradient-to-br from-emerald-400/30 to-emerald-300/20 text-emerald-600 dark:text-emerald-300",
   },
   {
     title: "Today's Bookings",
@@ -36,6 +45,10 @@ const stats = [
     change: "+8%",
     changeType: "positive" as const,
     icon: Calendar,
+    cardClass:
+      "bg-gradient-to-br from-sky-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(14,165,233,0.45)] dark:from-sky-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
+    iconClass:
+      "bg-gradient-to-br from-sky-400/30 to-sky-300/15 text-sky-600 dark:text-sky-300",
   },
   {
     title: "Revenue This Month",
@@ -43,6 +56,10 @@ const stats = [
     change: "+15%",
     changeType: "positive" as const,
     icon: TrendingUp,
+    cardClass:
+      "bg-gradient-to-br from-amber-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(245,158,11,0.45)] dark:from-amber-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
+    iconClass:
+      "bg-gradient-to-br from-amber-400/30 to-amber-300/20 text-amber-600 dark:text-amber-300",
   },
 ];
 
@@ -62,24 +79,38 @@ export default function DashboardPage() {
           const Icon = stat.icon;
           return (
             <Card
-              className="transition-shadow hover:shadow-md"
               key={stat.title}
+              className={cn(
+                "relative overflow-hidden border border-white/60 transition-transform duration-300 ease-out hover:-translate-y-1 hover:shadow-2xl dark:border-white/10",
+                stat.cardClass
+              )}
             >
+              <span className="pointer-events-none absolute top-0 -right-12 h-32 w-32 rounded-full bg-white/25 blur-3xl dark:bg-white/10" />
+              <span className="pointer-events-none absolute -bottom-16 left-1/2 h-36 w-36 -translate-x-1/2 rounded-full bg-white/20 blur-3xl dark:bg-white/5" />
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
                 <CardTitle className="text-muted-foreground text-sm font-medium">
                   {stat.title}
                 </CardTitle>
-                <div className="bg-primary/10 rounded-lg p-2">
-                  <Icon className="text-primary h-5 w-5" />
+                <div
+                  className={cn(
+                    "rounded-xl p-2.5 ring-1 ring-white/40 backdrop-blur-sm dark:ring-white/10",
+                    stat.iconClass
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stat.value}</div>
-                <BodySmall className="mt-1 flex items-center gap-1">
-                  <SuccessText className="font-medium">
+                <div className="text-2xl font-semibold text-[color:var(--foreground)]">
+                  {stat.value}
+                </div>
+                <BodySmall className="mt-2 flex items-center gap-2 text-[color:var(--foreground-muted)]">
+                  <SuccessText className="rounded-full bg-white/60 px-2 py-0.5 leading-none font-medium shadow-sm dark:bg-emerald-500/10">
                     {stat.change}
                   </SuccessText>
-                  from last month
+                  <span className="text-xs tracking-wide uppercase">
+                    vs last month
+                  </span>
                 </BodySmall>
               </CardContent>
             </Card>
@@ -92,16 +123,20 @@ export default function DashboardPage() {
 
       {/* Dashboard Content Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4 transition-shadow hover:shadow-md">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-xl">Overview</CardTitle>
+        <Card className="relative col-span-4 overflow-hidden border border-white/60 bg-gradient-to-br from-white/85 via-white/70 to-white/50 shadow-[0_32px_60px_-40px_rgba(15,23,42,0.35)] transition-transform hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40">
+          <span className="pointer-events-none absolute -top-16 -right-24 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl dark:bg-indigo-500/25" />
+          <span className="pointer-events-none absolute bottom-0 -left-20 h-52 w-52 rounded-full bg-sky-400/15 blur-3xl dark:bg-sky-500/20" />
+          <CardHeader className="relative pb-4">
+            <CardTitle className="text-xl font-semibold text-[color:var(--foreground)]">
+              Overview
+            </CardTitle>
             <CardDescription>System performance and trends</CardDescription>
           </CardHeader>
-          <CardContent className="pl-2">
+          <CardContent className="relative pl-2">
             <div className="text-muted-foreground flex h-[240px] items-center justify-center">
               <div className="flex flex-col items-center space-y-3">
-                <div className="bg-muted rounded-full p-4">
-                  <BarChart3 className="h-8 w-8" />
+                <div className="rounded-full bg-white/70 p-4 shadow-inner backdrop-blur-sm dark:bg-slate-900/60">
+                  <BarChart3 className="h-8 w-8 text-indigo-500 dark:text-indigo-300" />
                 </div>
                 <div className="text-center">
                   <BodyText className="font-medium">
@@ -114,16 +149,20 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="col-span-3 transition-shadow hover:shadow-md">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-xl">Recent Activity</CardTitle>
+        <Card className="relative col-span-3 overflow-hidden border border-white/60 bg-gradient-to-br from-white/85 via-white/70 to-white/50 shadow-[0_32px_60px_-40px_rgba(79,70,229,0.35)] transition-transform hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40">
+          <span className="pointer-events-none absolute top-10 -right-24 h-52 w-52 rounded-full bg-amber-400/15 blur-3xl dark:bg-amber-500/20" />
+          <span className="pointer-events-none absolute -top-10 -left-10 h-48 w-48 rounded-full bg-emerald-400/15 blur-3xl dark:bg-emerald-500/20" />
+          <CardHeader className="relative pb-4">
+            <CardTitle className="text-xl font-semibold text-[color:var(--foreground)]">
+              Recent Activity
+            </CardTitle>
             <CardDescription>Latest system events and updates</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="relative">
             <div className="space-y-6">
               <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/20">
-                  <Users className="h-5 w-5 text-green-600 dark:text-green-400" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400/25 to-emerald-400/10 shadow-inner">
+                  <Users className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
                 </div>
                 <div className="flex-1 space-y-1">
                   <p className="text-sm leading-none font-medium">
@@ -139,8 +178,8 @@ export default function DashboardPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/20">
-                  <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-400/25 to-sky-400/15 shadow-inner">
+                  <Zap className="h-5 w-5 text-indigo-500 dark:text-indigo-300" />
                 </div>
                 <div className="flex-1 space-y-1">
                   <p className="text-sm leading-none font-medium">
@@ -156,8 +195,8 @@ export default function DashboardPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-900/20">
-                  <Calendar className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-400/25 to-purple-400/15 shadow-inner">
+                  <Calendar className="h-5 w-5 text-purple-500 dark:text-purple-300" />
                 </div>
                 <div className="flex-1 space-y-1">
                   <p className="text-sm leading-none font-medium">
