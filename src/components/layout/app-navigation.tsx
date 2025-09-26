@@ -218,6 +218,10 @@ function Header({ onMenuClick }: HeaderProps) {
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
+            <span
+              aria-hidden
+              className="h-6 w-px rounded-full bg-[color:var(--border-subtle)]"
+            />
 
             {/* User Menu */}
             <DropdownMenu>
