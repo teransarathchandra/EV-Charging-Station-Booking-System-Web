@@ -1,5 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, MapPin, Zap, Clock, DollarSign } from "lucide-react";
+import {
+  Loader2,
+  MapPin,
+  Zap,
+  Clock,
+  DollarSign,
+  Building2,
+  Hash,
+} from "lucide-react";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -30,6 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCreateStation, useUpdateStation } from "@/hooks/use-stations";
 import {
@@ -130,26 +139,43 @@ export function StationFormDialog({
   return (
     <Dialog open={dialogOpen} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <MapPin className="h-5 w-5" />
+      <DialogContent className="max-h-[95vh] w-[95vw] max-w-5xl overflow-y-auto">
+        <DialogHeader className="space-y-3 border-b pb-6">
+          <DialogTitle className="flex items-center gap-3 text-xl">
+            <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
+              <MapPin className="text-primary h-5 w-5" />
+            </div>
             {isEditing ? "Edit Station" : "Create New Station"}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-base">
             {isEditing
-              ? "Update the charging station information."
-              : "Create a new charging station with location and scheduling details."}
+              ? "Update the charging station information below. Changes will be reflected across the system."
+              : "Set up a new charging station with location details and operating schedule. All fields marked with an asterisk (*) are required."}
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
+          <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
             <Tabs className="w-full" defaultValue="basic">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                <TabsTrigger value="location">Location</TabsTrigger>
-                <TabsTrigger value="schedule">Schedule</TabsTrigger>
+              <TabsList className="mb-8 grid w-full grid-cols-3">
+                <TabsTrigger className="flex items-center gap-2" value="basic">
+                  <Zap className="h-4 w-4" />
+                  Basic Info
+                </TabsTrigger>
+                <TabsTrigger
+                  className="flex items-center gap-2"
+                  value="location"
+                >
+                  <MapPin className="h-4 w-4" />
+                  Location
+                </TabsTrigger>
+                <TabsTrigger
+                  className="flex items-center gap-2"
+                  value="schedule"
+                >
+                  <Clock className="h-4 w-4" />
+                  Schedule
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent className="space-y-4" value="basic">
@@ -161,15 +187,19 @@ export function StationFormDialog({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                       <FormField
                         control={form.control}
                         name="name"
                         render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Station Name</FormLabel>
+                          <FormItem className="space-y-3">
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Building2 className="text-muted-foreground h-4 w-4" />
+                              Station Name
+                            </FormLabel>
                             <FormControl>
                               <Input
+                                className="h-11"
                                 placeholder="e.g., Downtown Charging Hub"
                                 {...field}
                               />
@@ -183,14 +213,17 @@ export function StationFormDialog({
                         control={form.control}
                         name="type"
                         render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Charging Type</FormLabel>
+                          <FormItem className="space-y-3">
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Zap className="text-muted-foreground h-4 w-4" />
+                              Charging Type
+                            </FormLabel>
                             <Select
                               value={field.value || ""}
                               onValueChange={field.onChange}
                             >
                               <FormControl>
-                                <SelectTrigger>
+                                <SelectTrigger className="h-11">
                                   <SelectValue placeholder="Select charging type" />
                                 </SelectTrigger>
                               </FormControl>
@@ -213,10 +246,14 @@ export function StationFormDialog({
                         control={form.control}
                         name="totalSlots"
                         render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Total Charging Slots</FormLabel>
+                          <FormItem className="space-y-3">
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Hash className="text-muted-foreground h-4 w-4" />
+                              Total Charging Slots
+                            </FormLabel>
                             <FormControl>
                               <Input
+                                className="h-11"
                                 max={50}
                                 min={1}
                                 placeholder="4"
@@ -236,13 +273,14 @@ export function StationFormDialog({
                         control={form.control}
                         name="pricePerHour"
                         render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-1">
-                              <DollarSign className="h-3 w-3" />
+                          <FormItem className="space-y-3">
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <DollarSign className="text-muted-foreground h-4 w-4" />
                               Price per Hour (LKR)
                             </FormLabel>
                             <FormControl>
                               <Input
+                                className="h-11"
                                 min={0}
                                 placeholder="250.00"
                                 step={0.01}
@@ -262,14 +300,16 @@ export function StationFormDialog({
                         control={form.control}
                         name="status"
                         render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Status</FormLabel>
+                          <FormItem className="space-y-3">
+                            <FormLabel className="text-sm font-medium">
+                              Status
+                            </FormLabel>
                             <Select
                               value={field.value || ""}
                               onValueChange={field.onChange}
                             >
                               <FormControl>
-                                <SelectTrigger>
+                                <SelectTrigger className="h-11">
                                   <SelectValue placeholder="Select status" />
                                 </SelectTrigger>
                               </FormControl>
@@ -287,25 +327,6 @@ export function StationFormDialog({
                           </FormItem>
                         )}
                       />
-
-                      <FormField
-                        control={form.control}
-                        name="operatorId"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>
-                              Station Operator ID (Optional)
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="Assigned operator ID"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
                     </div>
                   </CardContent>
                 </Card>
@@ -319,15 +340,19 @@ export function StationFormDialog({
                       Location Details
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="space-y-6">
                     <FormField
                       control={form.control}
                       name="location.address"
                       render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Street Address</FormLabel>
+                        <FormItem className="space-y-3">
+                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                            <Building2 className="text-muted-foreground h-4 w-4" />
+                            Street Address
+                          </FormLabel>
                           <FormControl>
                             <Input
+                              className="h-11"
                               placeholder="123 Main Street, Building A"
                               {...field}
                             />
@@ -341,25 +366,35 @@ export function StationFormDialog({
                       control={form.control}
                       name="location.city"
                       render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>City</FormLabel>
+                        <FormItem className="space-y-3">
+                          <FormLabel className="text-sm font-medium">
+                            City
+                          </FormLabel>
                           <FormControl>
-                            <Input placeholder="Colombo" {...field} />
+                            <Input
+                              className="h-11"
+                              placeholder="Colombo"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
 
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                       <FormField
                         control={form.control}
                         name="location.latitude"
                         render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Latitude</FormLabel>
+                          <FormItem className="space-y-3">
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <MapPin className="text-muted-foreground h-4 w-4" />
+                              Latitude
+                            </FormLabel>
                             <FormControl>
                               <Input
+                                className="h-11"
                                 placeholder="6.9271"
                                 step="any"
                                 type="number"
@@ -378,10 +413,14 @@ export function StationFormDialog({
                         control={form.control}
                         name="location.longitude"
                         render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Longitude</FormLabel>
+                          <FormItem className="space-y-3">
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <MapPin className="text-muted-foreground h-4 w-4" />
+                              Longitude
+                            </FormLabel>
                             <FormControl>
                               <Input
+                                className="h-11"
                                 placeholder="79.8612"
                                 step="any"
                                 type="number"
@@ -408,69 +447,115 @@ export function StationFormDialog({
                       Operating Schedule
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="space-y-4">
                     <div className="space-y-4">
                       {form.watch("schedule")?.map((daySchedule, index) => (
-                        <div
-                          className="flex items-center gap-4 rounded-lg border p-4"
+                        <Card
+                          className="border-muted-foreground/20 bg-muted/20 hover:border-muted-foreground/40 border-2 border-dashed transition-all"
                           key={daySchedule.dayOfWeek}
                         >
-                          <div className="w-24">
-                            <span className="font-medium">
-                              {DAY_OF_WEEK_LABELS[daySchedule.dayOfWeek]}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <input
-                              checked={daySchedule.isOpen}
-                              className="rounded"
-                              type="checkbox"
-                              onChange={e => {
-                                const schedule = form.getValues("schedule");
-                                if (schedule) {
-                                  schedule[index].isOpen = e.target.checked;
-                                  form.setValue("schedule", [...schedule]);
-                                }
-                              }}
-                            />
-                            <span className="text-sm">Open</span>
-                          </div>
-                          {daySchedule.isOpen && daySchedule.timeSlots && (
-                            <div className="flex items-center gap-2">
-                              <Input
-                                className="w-32"
-                                type="time"
-                                value={
-                                  daySchedule.timeSlots[0]?.startTime || "00:00"
-                                }
-                                onChange={e => {
-                                  const schedule = form.getValues("schedule");
-                                  if (schedule && schedule[index].timeSlots) {
-                                    schedule[index].timeSlots![0].startTime =
-                                      e.target.value;
-                                    form.setValue("schedule", [...schedule]);
-                                  }
-                                }}
-                              />
-                              <span className="text-sm">to</span>
-                              <Input
-                                className="w-32"
-                                type="time"
-                                value={
-                                  daySchedule.timeSlots[0]?.endTime || "23:59"
-                                }
-                                onChange={e => {
-                                  const schedule = form.getValues("schedule");
-                                  if (schedule && schedule[index].timeSlots) {
-                                    schedule[index].timeSlots![0].endTime =
-                                      e.target.value;
-                                    form.setValue("schedule", [...schedule]);
-                                  }
-                                }}
-                              />
+                          <CardContent className="p-4">
+                            <div className="space-y-3">
+                              <div className="flex items-center justify-between">
+                                <h4 className="text-sm leading-none font-semibold">
+                                  {DAY_OF_WEEK_LABELS[daySchedule.dayOfWeek]}
+                                </h4>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-muted-foreground text-xs font-medium">
+                                    {daySchedule.isOpen ? "Open" : "Closed"}
+                                  </span>
+                                  <Switch
+                                    checked={daySchedule.isOpen}
+                                    id={`switch-${daySchedule.dayOfWeek}`}
+                                    onCheckedChange={checked => {
+                                      const schedule =
+                                        form.getValues("schedule");
+                                      if (schedule) {
+                                        schedule[index].isOpen = checked;
+                                        form.setValue("schedule", [
+                                          ...schedule,
+                                        ]);
+                                      }
+                                    }}
+                                  />
+                                </div>
+                              </div>
+
+                              {daySchedule.isOpen && daySchedule.timeSlots && (
+                                <div className="space-y-2">
+                                  <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                      <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                        Start Time
+                                      </label>
+                                      <Input
+                                        className="h-9 text-center font-mono text-sm"
+                                        type="time"
+                                        value={
+                                          daySchedule.timeSlots[0]?.startTime ||
+                                          "00:00"
+                                        }
+                                        onChange={e => {
+                                          const schedule =
+                                            form.getValues("schedule");
+                                          if (
+                                            schedule &&
+                                            schedule[index].timeSlots
+                                          ) {
+                                            schedule[
+                                              index
+                                            ].timeSlots![0].startTime =
+                                              e.target.value;
+                                            form.setValue("schedule", [
+                                              ...schedule,
+                                            ]);
+                                          }
+                                        }}
+                                      />
+                                    </div>
+                                    <div>
+                                      <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                        End Time
+                                      </label>
+                                      <Input
+                                        className="h-9 text-center font-mono text-sm"
+                                        type="time"
+                                        value={
+                                          daySchedule.timeSlots[0]?.endTime ||
+                                          "23:59"
+                                        }
+                                        onChange={e => {
+                                          const schedule =
+                                            form.getValues("schedule");
+                                          if (
+                                            schedule &&
+                                            schedule[index].timeSlots
+                                          ) {
+                                            schedule[
+                                              index
+                                            ].timeSlots![0].endTime =
+                                              e.target.value;
+                                            form.setValue("schedule", [
+                                              ...schedule,
+                                            ]);
+                                          }
+                                        }}
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+
+                              {!daySchedule.isOpen && (
+                                <div className="py-4 text-center">
+                                  <div className="text-muted-foreground text-xs">
+                                    Station closed on this day
+                                  </div>
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
+                          </CardContent>
+                        </Card>
                       ))}
                     </div>
                   </CardContent>
@@ -478,23 +563,32 @@ export function StationFormDialog({
               </TabsContent>
             </Tabs>
 
-            <div className="flex justify-end gap-2">
+            <div className="mt-6 flex justify-end gap-3 border-t pt-6">
               <Button
                 disabled={isLoading}
+                size="lg"
                 type="button"
                 variant="outline"
                 onClick={() => handleOpenChange(false)}
               >
                 Cancel
               </Button>
-              <Button disabled={isLoading} type="submit">
+              <Button
+                className="min-w-[140px]"
+                disabled={isLoading}
+                size="lg"
+                type="submit"
+              >
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Saving...
                   </>
                 ) : (
-                  <>{isEditing ? "Update Station" : "Create Station"}</>
+                  <>
+                    <Zap className="mr-2 h-4 w-4" />
+                    {isEditing ? "Update Station" : "Create Station"}
+                  </>
                 )}
               </Button>
             </div>
