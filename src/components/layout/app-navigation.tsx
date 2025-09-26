@@ -87,7 +87,7 @@ function Sidebar({ className }: SidebarProps) {
         size="sm"
         variant="ghost"
         className={cn(
-          "group relative h-11 w-full justify-start gap-3 rounded-xl px-4 text-sm font-medium",
+          "group relative h-11 w-full justify-start gap-3 rounded-lg px-4 text-sm font-medium",
           "transition-[background-color,color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
           "text-[color:var(--foreground-muted)] hover:bg-white/70 hover:text-[color:var(--foreground)] hover:shadow-sm dark:hover:bg-slate-900/60",
           "focus-visible:ring-offset-2",
@@ -139,7 +139,7 @@ function Sidebar({ className }: SidebarProps) {
       <div className="flex h-full flex-col">
         <div className="px-2">
           <Link
-            className="group relative block overflow-hidden rounded-2xl border border-white/60 bg-gradient-to-r from-white/80 via-white/60 to-white/30 p-5 text-sm shadow-md transition-shadow hover:shadow-lg dark:border-white/10 dark:from-slate-950/70 dark:via-slate-950/60 dark:to-slate-900/40"
+            className="group relative block overflow-hidden rounded-xl border border-white/60 bg-gradient-to-r from-white/80 via-white/60 to-white/30 p-5 text-sm shadow-md transition-shadow hover:shadow-lg dark:border-white/10 dark:from-slate-950/70 dark:via-slate-950/60 dark:to-slate-900/40"
             href={ROUTES.DASHBOARD}
           >
             <span className="absolute -top-16 -right-12 h-28 w-28 rounded-full bg-indigo-500/20 blur-3xl transition-transform group-hover:translate-x-4 group-hover:translate-y-2 dark:bg-indigo-500/30" />
@@ -161,7 +161,7 @@ function Sidebar({ className }: SidebarProps) {
         </div>
         {/* Navigation */}
         <nav aria-label="Primary" className="flex-1 overflow-y-auto px-1 py-6">
-          <div className="space-y-1.5 rounded-3xl border border-white/40 bg-white/60 p-3 shadow-sm dark:border-white/10 dark:bg-slate-950/40">
+          <div className="space-y-1.5 rounded-xl border border-white/40 bg-white/60 p-3 shadow-sm dark:border-white/10 dark:bg-slate-950/40">
             {navigation.map(renderNavButton)}
           </div>
         </nav>

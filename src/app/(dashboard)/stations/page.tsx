@@ -30,6 +30,7 @@ import {
 import { DataTable } from "@/components/ui/data-table";
 import { useTableColumns } from "@/hooks/use-data-table";
 import { useStations, useDeactivateStation } from "@/hooks/use-stations";
+import { cn } from "@/lib/utils";
 import { StationStatus, StationType } from "@/types/enums";
 import {
   STATION_STATUS_LABELS,
@@ -265,6 +266,61 @@ export default function StationsPage() {
   const stations = stationsResponse?.data || [];
   const pagination = stationsResponse?.pagination;
 
+  const totalStations = pagination?.total ?? stations.length;
+  const activeStations = stations.filter(
+    (station: ChargingStation) => station.status === StationStatus.ACTIVE
+  ).length;
+  const dcFastStations = stations.filter(
+    (station: ChargingStation) => station.type === StationType.DC
+  ).length;
+  const availableSlots = stations.reduce(
+    (sum: number, station: ChargingStation) => sum + station.availableSlots,
+    0
+  );
+
+  const stationStats = [
+    {
+      title: "Total Stations",
+      value: totalStations,
+      icon: MapPin,
+      accentClass: "bg-orange-500/90 dark:bg-orange-400/90",
+      cardClass:
+        "bg-gradient-to-br from-orange-400/15 via-white/80 to-white/55 shadow-[0_28px_48px_-30px_rgba(249,115,22,0.45)] dark:from-orange-500/20 dark:via-slate-950/65 dark:to-slate-900/45",
+      iconClass:
+        "bg-gradient-to-br from-orange-500/20 to-amber-400/25 text-orange-500 dark:text-orange-200",
+    },
+    {
+      title: "Active Stations",
+      value: activeStations,
+      icon: Power,
+      accentClass: "bg-emerald-500/90 dark:bg-emerald-400/90",
+      cardClass:
+        "bg-gradient-to-br from-emerald-400/15 via-white/80 to-white/55 shadow-[0_28px_48px_-30px_rgba(16,185,129,0.45)] dark:from-emerald-500/20 dark:via-slate-950/65 dark:to-slate-900/45",
+      iconClass:
+        "bg-gradient-to-br from-emerald-400/25 to-teal-300/20 text-emerald-500 dark:text-emerald-200",
+    },
+    {
+      title: "DC Fast Charging",
+      value: dcFastStations,
+      icon: Zap,
+      accentClass: "bg-sky-500/90 dark:bg-sky-400/90",
+      cardClass:
+        "bg-gradient-to-br from-sky-400/15 via-white/80 to-white/55 shadow-[0_28px_48px_-30px_rgba(14,165,233,0.45)] dark:from-sky-500/20 dark:via-slate-950/65 dark:to-slate-900/45",
+      iconClass:
+        "bg-gradient-to-br from-sky-400/25 to-indigo-400/20 text-sky-500 dark:text-sky-200",
+    },
+    {
+      title: "Available Slots",
+      value: availableSlots,
+      icon: Settings,
+      accentClass: "bg-fuchsia-500/90 dark:bg-fuchsia-400/90",
+      cardClass:
+        "bg-gradient-to-br from-fuchsia-400/15 via-white/80 to-white/55 shadow-[0_28px_48px_-30px_rgba(217,70,239,0.45)] dark:from-fuchsia-500/20 dark:via-slate-950/65 dark:to-slate-900/45",
+      iconClass:
+        "bg-gradient-to-br from-fuchsia-400/25 to-purple-400/25 text-fuchsia-500 dark:text-fuchsia-200",
+    },
+  ];
+
   return (
     <div className="flex-1 space-y-8">
       {/* Page Header */}
@@ -284,75 +340,41 @@ export default function StationsPage() {
 
       {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Stations
-            </CardTitle>
-            <div className="bg-primary/10 rounded-lg p-2">
-              <MapPin className="text-primary h-5 w-5" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{pagination?.total || 0}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Active Stations
-            </CardTitle>
-            <div className="bg-primary/10 rounded-lg p-2">
-              <Power className="text-primary h-5 w-5" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {
-                stations.filter(
-                  (s: ChargingStation) => s.status === StationStatus.ACTIVE
-                ).length
-              }
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              DC Fast Charging
-            </CardTitle>
-            <div className="bg-primary/10 rounded-lg p-2">
-              <Zap className="text-primary h-5 w-5" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {
-                stations.filter(
-                  (s: ChargingStation) => s.type === StationType.DC
-                ).length
-              }
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Available Slots
-            </CardTitle>
-            <div className="bg-primary/10 rounded-lg p-2">
-              <Settings className="text-primary h-5 w-5" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {stations.reduce(
-                (sum: number, s: ChargingStation) => sum + s.availableSlots,
-                0
+        {stationStats.map(stat => {
+          const Icon = stat.icon;
+          return (
+            <Card
+              key={stat.title}
+              className={cn(
+                "relative overflow-hidden border border-white/60 transition-transform duration-300 ease-out hover:-translate-y-1 hover:shadow-2xl dark:border-white/10",
+                stat.cardClass
               )}
-            </div>
-          </CardContent>
-        </Card>
+            >
+              <span
+                aria-hidden
+                className={`pointer-events-none absolute top-0 bottom-0 left-0 w-1 rounded-tl-xl rounded-bl-xl dark:opacity-90 ${stat.accentClass}`}
+              />
+              <span className="pointer-events-none absolute top-0 -right-12 h-28 w-28 rounded-full bg-white/20 blur-3xl dark:bg-white/10" />
+              <span className="pointer-events-none absolute -bottom-14 left-1/2 h-28 w-28 -translate-x-1/2 rounded-full bg-white/25 blur-3xl dark:bg-white/5" />
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  {stat.title}
+                </CardTitle>
+                <div
+                  className={cn(
+                    "rounded-xl p-2.5 ring-1 ring-white/40 backdrop-blur-sm dark:ring-white/10",
+                    stat.iconClass
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{stat.value}</div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Main Content - DataTable */}

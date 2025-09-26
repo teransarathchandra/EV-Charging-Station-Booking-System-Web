@@ -118,6 +118,7 @@ export function LoadingState({
   titleTag,
   className,
   children,
+  role,
   ...props
 }: LoadingStateProps) {
   const iconNode = icon ?? (
@@ -131,6 +132,9 @@ export function LoadingState({
     />
   );
 
+  const resolvedOrientation = orientation ?? "vertical";
+  const resolvedTitleTag = titleTag ?? "h3";
+
   return (
     <FeedbackStateShell
       ariaBusy
@@ -139,10 +143,10 @@ export function LoadingState({
       className={className}
       description={description}
       icon={iconNode}
-      orientation={orientation}
-      role="status"
+      orientation={resolvedOrientation}
+      role={role ?? "status"}
       title={title}
-      titleTag={titleTag}
+      titleTag={resolvedTitleTag}
       variant="loading"
       {...props}
     >
@@ -151,7 +155,7 @@ export function LoadingState({
   );
 }
 
-export interface ErrorStateProps extends BaseStateProps {
+export interface ErrorStateProps extends Omit<BaseStateProps, "title"> {
   title?: string;
   retryAction?: ReactNode;
   critical?: boolean;
@@ -168,6 +172,7 @@ export function ErrorState({
   className,
   children,
   critical,
+  role,
   ...props
 }: ErrorStateProps) {
   const iconNode = icon ?? (
@@ -178,6 +183,9 @@ export function ErrorState({
     />
   );
 
+  const resolvedOrientation = orientation ?? "vertical";
+  const resolvedTitleTag = titleTag ?? "h3";
+
   return (
     <FeedbackStateShell
       action={action ?? retryAction}
@@ -185,10 +193,10 @@ export function ErrorState({
       className={className}
       description={description}
       icon={iconNode}
-      orientation={orientation}
-      role="alert"
+      orientation={resolvedOrientation}
+      role={role ?? "alert"}
       title={title}
-      titleTag={titleTag}
+      titleTag={resolvedTitleTag}
       variant="error"
       {...props}
     >
@@ -197,7 +205,7 @@ export function ErrorState({
   );
 }
 
-export interface EmptyStateProps extends BaseStateProps {
+export interface EmptyStateProps extends Omit<BaseStateProps, "title"> {
   title?: string;
 }
 
@@ -210,6 +218,7 @@ export function EmptyState({
   titleTag,
   className,
   children,
+  role,
   ...props
 }: EmptyStateProps) {
   const iconNode = icon ?? (
@@ -220,6 +229,9 @@ export function EmptyState({
     />
   );
 
+  const resolvedOrientation = orientation ?? "vertical";
+  const resolvedTitleTag = titleTag ?? "h3";
+
   return (
     <FeedbackStateShell
       action={action}
@@ -227,10 +239,10 @@ export function EmptyState({
       className={className}
       description={description}
       icon={iconNode}
-      orientation={orientation}
-      role="status"
+      orientation={resolvedOrientation}
+      role={role ?? "status"}
       title={title}
-      titleTag={titleTag}
+      titleTag={resolvedTitleTag}
       variant="empty"
       {...props}
     >

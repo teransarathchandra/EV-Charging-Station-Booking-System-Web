@@ -1,5 +1,6 @@
-import { BarChart3, Users, Zap, Calendar, TrendingUp } from "lucide-react";
+import { Users, Zap, Calendar, TrendingUp } from "lucide-react";
 
+import { OverviewPerformanceChart } from "@/components/charts/overview-performance-chart";
 import { DataLayerTest } from "@/components/data-layer-test";
 import { PageHeader } from "@/components/layout/page-header";
 import {
@@ -9,10 +10,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  BodyText,
   BodySmall,
   SuccessText,
-  MutedText,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +22,7 @@ const stats = [
     change: "+12%",
     changeType: "positive" as const,
     icon: Users,
+    accentClass: "bg-indigo-500/90 dark:bg-indigo-400/90",
     cardClass:
       "bg-gradient-to-br from-indigo-500/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(79,70,229,0.55)] dark:from-indigo-600/25 dark:via-slate-950/60 dark:to-slate-900/40",
     iconClass:
@@ -34,6 +34,7 @@ const stats = [
     change: "+3",
     changeType: "positive" as const,
     icon: Zap,
+    accentClass: "bg-emerald-500/90 dark:bg-emerald-400/90",
     cardClass:
       "bg-gradient-to-br from-emerald-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(16,185,129,0.45)] dark:from-emerald-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
     iconClass:
@@ -45,6 +46,7 @@ const stats = [
     change: "+8%",
     changeType: "positive" as const,
     icon: Calendar,
+    accentClass: "bg-sky-500/90 dark:bg-sky-400/90",
     cardClass:
       "bg-gradient-to-br from-sky-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(14,165,233,0.45)] dark:from-sky-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
     iconClass:
@@ -56,6 +58,7 @@ const stats = [
     change: "+15%",
     changeType: "positive" as const,
     icon: TrendingUp,
+    accentClass: "bg-amber-500/90 dark:bg-amber-400/90",
     cardClass:
       "bg-gradient-to-br from-amber-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(245,158,11,0.45)] dark:from-amber-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
     iconClass:
@@ -85,6 +88,14 @@ export default function DashboardPage() {
                 stat.cardClass
               )}
             >
+              <span
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute top-0 bottom-0 left-0 w-1 rounded-tl-xl rounded-bl-xl",
+                  stat.accentClass,
+                  "dark:opacity-90"
+                )}
+              />
               <span className="pointer-events-none absolute top-0 -right-12 h-32 w-32 rounded-full bg-white/25 blur-3xl dark:bg-white/10" />
               <span className="pointer-events-none absolute -bottom-16 left-1/2 h-36 w-36 -translate-x-1/2 rounded-full bg-white/20 blur-3xl dark:bg-white/5" />
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
@@ -133,19 +144,7 @@ export default function DashboardPage() {
             <CardDescription>System performance and trends</CardDescription>
           </CardHeader>
           <CardContent className="relative pl-2">
-            <div className="text-muted-foreground flex h-[240px] items-center justify-center">
-              <div className="flex flex-col items-center space-y-3">
-                <div className="rounded-full bg-white/70 p-4 shadow-inner backdrop-blur-sm dark:bg-slate-900/60">
-                  <BarChart3 className="h-8 w-8 text-indigo-500 dark:text-indigo-300" />
-                </div>
-                <div className="text-center">
-                  <BodyText className="font-medium">
-                    Chart Component Placeholder
-                  </BodyText>
-                  <MutedText>Analytics will be displayed here</MutedText>
-                </div>
-              </div>
-            </div>
+            <OverviewPerformanceChart />
           </CardContent>
         </Card>
 
