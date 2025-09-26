@@ -3,6 +3,8 @@
 import { CalendarIcon, Clock, MapPin, User, Zap } from "lucide-react";
 import { useState } from "react";
 
+import { PermissionGate } from "@/components/auth/permission-gate";
+import { BookingFormDialog } from "@/components/bookings";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,6 +38,7 @@ import {
   useApproveBooking,
   useRejectBooking,
 } from "@/hooks";
+import { hasPermission } from "@/lib/permissions";
 import { BookingStatus, type Booking } from "@/types";
 
 const BOOKING_STATUS_LABELS = {
@@ -81,6 +84,9 @@ export default function BookingsPage() {
   const cancelBooking = useCancelBooking();
   const approveBooking = useApproveBooking();
   const rejectBooking = useRejectBooking();
+
+  const canApproveOrReject = hasPermission(user, "canEditBookings");
+  const canCancelBookings = hasPermission(user, "canCancelBookings");
 
   const bookings = bookingsResponse?.data || [];
   const pagination = bookingsResponse?.pagination;
@@ -160,13 +166,9 @@ export default function BookingsPage() {
           { label: "Bookings" },
         ]}
       >
-        {/* TODO: Add create booking functionality */}
-        {user && (
-          <Button disabled>
-            <CalendarIcon className="mr-2 h-4 w-4" />
-            Add Booking (Coming Soon)
-          </Button>
-        )}
+        <PermissionGate permission="canCreateBookings">
+          <BookingFormDialog />
+        </PermissionGate>
       </PageHeader>
 
       {/* Filters */}
@@ -314,59 +316,52 @@ export default function BookingsPage() {
 
                       <TableCell>
                         <div className="flex gap-2">
-                          {/* Backoffice actions */}
-                          {/* TODO: Fix role comparison - user?.role === UserRole.BACKOFFICE */}
-                          {user && (
-                            <>
-                              {booking.status === BookingStatus.PENDING && (
-                                <>
-                                  <Button
-                                    disabled={approveBooking.isPending}
-                                    size="sm"
-                                    variant="default"
-                                    onClick={() => handleApprove(booking)}
-                                  >
-                                    Approve
-                                  </Button>
-                                  <Button
-                                    disabled={rejectBooking.isPending}
-                                    size="sm"
-                                    variant="destructive"
-                                    onClick={() => handleReject(booking)}
-                                  >
-                                    Reject
-                                  </Button>
-                                </>
-                              )}
-                            </>
-                          )}
+                          {canApproveOrReject &&
+                            booking.status === BookingStatus.PENDING && (
+                              <>
+                                <Button
+                                  disabled={approveBooking.isPending}
+                                  size="sm"
+                                  variant="default"
+                                  onClick={() => handleApprove(booking)}
+                                >
+                                  Approve
+                                </Button>
+                                <Button
+                                  disabled={rejectBooking.isPending}
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => handleReject(booking)}
+                                >
+                                  Reject
+                                </Button>
+                              </>
+                            )}
 
-                          {/* Cancel action (both roles, with conditions) */}
-                          {(booking.status === BookingStatus.PENDING ||
-                            booking.status === BookingStatus.APPROVED) && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={
-                                cancelBooking.isPending ||
-                                /* TODO: Fix role comparison - (user?.role !== UserRole.BACKOFFICE && */ !canModifyBooking(
-                                  booking
-                                ) /* ) */
-                              }
-                              onClick={() => handleCancel(booking)}
-                            >
-                              Cancel
-                            </Button>
-                          )}
+                          {canCancelBookings &&
+                            (booking.status === BookingStatus.PENDING ||
+                              booking.status === BookingStatus.APPROVED) && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={
+                                  cancelBooking.isPending ||
+                                  !canModifyBooking(booking)
+                                }
+                                onClick={() => handleCancel(booking)}
+                              >
+                                Cancel
+                              </Button>
+                            )}
                         </div>
 
                         {/* Show modification deadline warning */}
                         {!canModifyBooking(booking) &&
                           (booking.status === BookingStatus.PENDING ||
-                            booking.status === BookingStatus.APPROVED) &&
-                          /* TODO: Fix role comparison - user?.role !== UserRole.BACKOFFICE && */ true && (
+                            booking.status === BookingStatus.APPROVED) && (
                             <div className="mt-1 text-xs text-amber-600">
-                              Modification deadline passed
+                              Cannot modify within 12 hours of the reservation
+                              time
                             </div>
                           )}
                       </TableCell>
