@@ -17,6 +17,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { DatePicker, TimePicker } from "@/components/ui/date-time-picker";
 import {
   Dialog,
   DialogContent,
@@ -34,7 +35,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -244,15 +244,11 @@ export function BookingFormDialog() {
                       Reservation Date
                     </FormLabel>
                     <FormControl>
-                      <Input
-                        className="h-11"
-                        type="date"
-                        {...field}
-                        min={new Date().toISOString().split("T")[0]}
-                        max={
-                          new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-                            .toISOString()
-                            .split("T")[0]
+                      <DatePicker
+                        placeholder="Select date"
+                        value={field.value ? new Date(field.value) : undefined}
+                        onChange={date =>
+                          field.onChange(date?.toISOString().split("T")[0])
                         }
                       />
                     </FormControl>
@@ -275,7 +271,11 @@ export function BookingFormDialog() {
                       Time
                     </FormLabel>
                     <FormControl>
-                      <Input className="h-11" type="time" {...field} />
+                      <TimePicker
+                        placeholder="Select time"
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

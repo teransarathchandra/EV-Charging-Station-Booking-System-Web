@@ -8,6 +8,7 @@ import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { TimePicker } from "@/components/ui/date-time-picker";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { useUpdateStationSchedule } from "@/hooks/use-stations";
 import {
   type ChargingStation,
@@ -200,23 +200,21 @@ export function StationScheduleDialog({
                       daySchedule.timeSlots &&
                       daySchedule.timeSlots[0] && (
                         <div className="flex items-center gap-2">
-                          <Input
+                          <TimePicker
                             className="w-32"
-                            type="time"
                             value={daySchedule.timeSlots[0].startTime}
-                            onChange={e =>
-                              updateTimeSlot(index, "startTime", e.target.value)
+                            onChange={value =>
+                              updateTimeSlot(index, "startTime", value)
                             }
                           />
                           <span className="text-muted-foreground text-sm">
                             to
                           </span>
-                          <Input
+                          <TimePicker
                             className="w-32"
-                            type="time"
                             value={daySchedule.timeSlots[0].endTime}
-                            onChange={e =>
-                              updateTimeSlot(index, "endTime", e.target.value)
+                            onChange={value =>
+                              updateTimeSlot(index, "endTime", value)
                             }
                           />
                         </div>

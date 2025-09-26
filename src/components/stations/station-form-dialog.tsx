@@ -14,6 +14,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TimePicker } from "@/components/ui/date-time-picker";
 import {
   Dialog,
   DialogContent,
@@ -488,14 +489,13 @@ export function StationFormDialog({
                                       <label className="text-muted-foreground mb-1 block text-xs font-medium">
                                         Start Time
                                       </label>
-                                      <Input
+                                      <TimePicker
                                         className="h-9 text-center font-mono text-sm"
-                                        type="time"
                                         value={
                                           daySchedule.timeSlots[0]?.startTime ||
                                           "00:00"
                                         }
-                                        onChange={e => {
+                                        onChange={value => {
                                           const schedule =
                                             form.getValues("schedule");
                                           if (
@@ -505,7 +505,7 @@ export function StationFormDialog({
                                             schedule[
                                               index
                                             ].timeSlots![0].startTime =
-                                              e.target.value;
+                                              value || "00:00";
                                             form.setValue("schedule", [
                                               ...schedule,
                                             ]);
@@ -517,14 +517,13 @@ export function StationFormDialog({
                                       <label className="text-muted-foreground mb-1 block text-xs font-medium">
                                         End Time
                                       </label>
-                                      <Input
+                                      <TimePicker
                                         className="h-9 text-center font-mono text-sm"
-                                        type="time"
                                         value={
                                           daySchedule.timeSlots[0]?.endTime ||
                                           "23:59"
                                         }
-                                        onChange={e => {
+                                        onChange={value => {
                                           const schedule =
                                             form.getValues("schedule");
                                           if (
@@ -534,7 +533,7 @@ export function StationFormDialog({
                                             schedule[
                                               index
                                             ].timeSlots![0].endTime =
-                                              e.target.value;
+                                              value || "23:59";
                                             form.setValue("schedule", [
                                               ...schedule,
                                             ]);
