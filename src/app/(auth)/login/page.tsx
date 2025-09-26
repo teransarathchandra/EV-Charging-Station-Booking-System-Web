@@ -229,7 +229,7 @@ export default function LoginPage() {
           <div className="space-y-3 pt-1">
             <Button
               aria-busy={isLoading}
-              className="from-primary via-primary/90 relative w-full overflow-hidden rounded-2xl bg-gradient-to-br to-indigo-500 text-white shadow-[0_18px_35px_-18px_rgba(99,102,241,0.9)] transition-all hover:-translate-y-[1.5px] hover:shadow-[0_24px_50px_-20px_rgba(99,102,241,0.85)] active:translate-y-[1px] active:shadow-[0_16px_32px_-22px_rgba(67,56,202,0.8)] disabled:translate-y-0 disabled:shadow-[0_12px_28px_-22px_rgba(99,102,241,0.55)] motion-reduce:translate-y-0 motion-reduce:hover:shadow-[0_18px_35px_-18px_rgba(99,102,241,0.9)] dark:from-indigo-400 dark:via-indigo-500/85 dark:to-violet-500"
+              className="from-primary via-primary/90 relative w-full overflow-hidden rounded-md bg-gradient-to-br to-indigo-500 text-white shadow-[0_18px_35px_-18px_rgba(99,102,241,0.9)] transition-all hover:-translate-y-[1.5px] hover:shadow-[0_24px_50px_-20px_rgba(99,102,241,0.85)] active:translate-y-[1px] active:shadow-[0_16px_32px_-22px_rgba(67,56,202,0.8)] disabled:translate-y-0 disabled:shadow-[0_12px_28px_-22px_rgba(99,102,241,0.55)] motion-reduce:translate-y-0 motion-reduce:hover:shadow-[0_18px_35px_-18px_rgba(99,102,241,0.9)] dark:from-indigo-400 dark:via-indigo-500/85 dark:to-violet-500"
               disabled={isLoading}
               size="lg"
               type="submit"
@@ -258,7 +258,7 @@ export default function LoginPage() {
                     return (
                       <Button
                         aria-label={provider.label}
-                        className="text-foreground h-12 w-full rounded-xl border border-white/60 bg-white/70 px-4 text-sm font-medium shadow-[0_12px_28px_-22px_rgba(15,23,42,0.42)] transition-all hover:-translate-y-[1px] hover:border-white/70 hover:bg-white/90 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.55)] active:translate-y-[1px] active:shadow-[0_14px_30px_-26px_rgba(15,23,42,0.5)] motion-reduce:translate-y-0 dark:border-white/10 dark:bg-slate-900/50 dark:hover:bg-slate-900/70"
+                        className="text-foreground h-12 w-full rounded-md border border-white/60 bg-white/70 px-4 text-sm font-medium shadow-[0_12px_28px_-22px_rgba(15,23,42,0.42)] transition-all hover:-translate-y-[1px] hover:border-white/70 hover:bg-white/90 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.55)] active:translate-y-[1px] active:shadow-[0_14px_30px_-26px_rgba(15,23,42,0.5)] motion-reduce:translate-y-0 dark:border-white/10 dark:bg-slate-900/50 dark:hover:bg-slate-900/70"
                         key={provider.id}
                         size="lg"
                         type="button"

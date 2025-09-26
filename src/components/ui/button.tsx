@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils/index";
 const buttonVariants = cva(
   [
     "group inline-flex items-center justify-center gap-2 whitespace-nowrap",
-    "cursor-pointer rounded-lg text-sm font-medium",
+    "cursor-pointer rounded-md text-sm font-medium",
     "transition-[background-color,color,border-color,box-shadow,transform]",
     "duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
     "motion-reduce:transform-none motion-reduce:shadow-none motion-reduce:transition-none",
@@ -65,10 +65,10 @@ const buttonVariants = cva(
       size: {
         default: "h-10 px-4 py-2 min-w-20",
         sm: "h-8 rounded-md px-3 text-xs min-w-16",
-        lg: "h-11 rounded-lg px-6 text-base min-w-24",
-        icon: "h-10 w-10 rounded-lg",
+        lg: "h-11 rounded-md px-6 text-base min-w-24",
+        icon: "h-10 w-10 rounded-md",
         "icon-sm": "h-8 w-8 rounded-md",
-        "icon-lg": "h-11 w-11 rounded-lg",
+        "icon-lg": "h-11 w-11 rounded-md",
       },
     },
     defaultVariants: {

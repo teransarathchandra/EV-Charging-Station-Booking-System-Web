@@ -8,7 +8,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       data-slot="input"
       type={type}
       className={cn(
-        "flex h-11 w-full rounded-xl border border-[color:var(--border)] bg-[color:var(--background)] px-3.5 py-2 text-sm text-[color:var(--foreground)] shadow-[0_1px_2px_rgba(15,23,42,0.08)] dark:shadow-[0_1px_2px_rgba(15,23,42,0.32)]",
+        "flex h-11 w-full rounded-md border border-[color:var(--border)] bg-[color:var(--background)] px-3.5 py-2 text-sm text-[color:var(--foreground)] shadow-[0_1px_2px_rgba(15,23,42,0.08)] dark:shadow-[0_1px_2px_rgba(15,23,42,0.32)]",
         "placeholder:text-[color:var(--foreground-subtle)]",
         "transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
         "file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-[color:var(--foreground)]",
