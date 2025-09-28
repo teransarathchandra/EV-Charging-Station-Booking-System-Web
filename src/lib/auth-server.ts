@@ -31,16 +31,37 @@ export function decodeJwtToken(token: string): JwtPayload | null {
   }
 }
 export function jwtPayloadToUser(payload: JwtPayload): User | null {
-  if (!payload.sub || !payload.email || !payload.role) {
+  const microsoftRoleClaim =
+    "http://schemas.microsoft.com/ws/2008/06/identity/claims/role";
+  const microsoftNameIdentifierClaim =
+    "http://schemas.microsoft.com/ws/2008/06/identity/claims/nameidentifier";
+  const microsoftEmailClaim =
+    "http://schemas.microsoft.com/ws/2008/06/identity/claims/emailaddress";
+  const microsoftGivenNameClaim =
+    "http://schemas.microsoft.com/ws/2008/06/identity/claims/givenname";
+  const microsoftSurnameClaim =
+    "http://schemas.microsoft.com/ws/2008/06/identity/claims/surname";
+
+  const userId =
+    payload.sub ||
+    payload[microsoftNameIdentifierClaim] ||
+    payload.jti ||
+    "unknown-user-id";
+  const email =
+    payload.email || payload[microsoftEmailClaim] || "unknown@email.com";
+  const role = payload.role || payload[microsoftRoleClaim];
+  const firstName = payload.firstName || payload[microsoftGivenNameClaim] || "";
+  const lastName = payload.lastName || payload[microsoftSurnameClaim] || "";
+
+  if (!role) {
     return null;
   }
+
   return {
-    id: payload.sub,
-    email: payload.email,
-    name:
-      `${payload.firstName || ""} ${payload.lastName || ""}`.trim() ||
-      payload.email,
-    role: payload.role as "Backoffice" | "StationOperator",
+    id: userId,
+    email: email,
+    name: `${firstName} ${lastName}`.trim() || email,
+    role: role as "Backoffice" | "StationOperator",
     permissions: (payload.permissions as string[]) || [],
     createdAt: new Date(
       payload.iat ? payload.iat * 1000 : Date.now()

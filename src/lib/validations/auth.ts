@@ -62,10 +62,19 @@ export interface AuthResponse {
 export interface JwtPayload {
   sub?: string;
   email?: string;
+  firstName?: string;
+  lastName?: string;
   role?: string;
+  permissions?: string[];
   exp?: number;
   iat?: number;
   iss?: string;
   aud?: string;
+  jti?: string;
+  "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"?: string;
+  "http://schemas.microsoft.com/ws/2008/06/identity/claims/nameidentifier"?: string;
+  "http://schemas.microsoft.com/ws/2008/06/identity/claims/emailaddress"?: string;
+  "http://schemas.microsoft.com/ws/2008/06/identity/claims/givenname"?: string;
+  "http://schemas.microsoft.com/ws/2008/06/identity/claims/surname"?: string;
   [key: string]: unknown;
 }

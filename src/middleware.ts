@@ -11,9 +11,15 @@ const roleBasedRoutes = {
 const sharedRoutes = ["/dashboard"];
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith("/api/auth") || pathname.startsWith("/api/test")) {
+    return NextResponse.next();
+  }
+
   if (publicRoutes.includes(pathname)) {
     return NextResponse.next();
   }
+
   const user = await getCurrentUser();
   if (!user) {
     const loginUrl = new URL("/login", request.url);
@@ -43,6 +49,6 @@ export async function middleware(request: NextRequest) {
 }
 export const config = {
   matcher: [
-    "/((?!api/auth|_next/static|_next/image|favicon.ico|mockServiceWorker.js).*)",
+    "/((?!api/auth|api/test|_next/static|_next/image|favicon.ico|mockServiceWorker.js).*)",
   ],
 };
