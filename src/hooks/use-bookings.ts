@@ -9,7 +9,6 @@ import type {
   UpdateBookingFormData,
   BookingStatus,
 } from "@/types";
-
 interface BookingQueryParams {
   page?: number;
   limit?: number;
@@ -20,8 +19,6 @@ interface BookingQueryParams {
   dateFrom?: string;
   dateTo?: string;
 }
-
-// Query keys
 const bookingKeys = {
   all: ["bookings"] as const,
   lists: () => [...bookingKeys.all, "list"] as const,
@@ -30,14 +27,11 @@ const bookingKeys = {
   details: () => [...bookingKeys.all, "detail"] as const,
   detail: (id: string) => [...bookingKeys.details(), id] as const,
 };
-
-// Get bookings list with filters and pagination
 export function useBookings(params: BookingQueryParams = {}) {
   return useQuery({
     queryKey: bookingKeys.list(params),
     queryFn: async (): Promise<PaginatedResponse<Booking>> => {
       const searchParams = new URLSearchParams();
-
       if (params.page) searchParams.set("page", params.page.toString());
       if (params.limit) searchParams.set("limit", params.limit.toString());
       if (params.search) searchParams.set("search", params.search);
@@ -46,18 +40,27 @@ export function useBookings(params: BookingQueryParams = {}) {
       if (params.evOwnerId) searchParams.set("evOwnerId", params.evOwnerId);
       if (params.dateFrom) searchParams.set("dateFrom", params.dateFrom);
       if (params.dateTo) searchParams.set("dateTo", params.dateTo);
-
       const response = await apiClient.get<{
         success: boolean;
         data: PaginatedResponse<Booking>;
       }>(`/bookings?${searchParams.toString()}`);
-
-      // Handle the MSW response structure: {success: boolean, data: PaginatedResponse}
-      if (response.success && response.data) {
-        return response.data;
+      if (
+        response &&
+        typeof response === "object" &&
+        "success" in response &&
+        response.success &&
+        response.data
+      ) {
+        return response.data as PaginatedResponse<Booking>;
       }
-
-      // Fallback for empty response
+      if (
+        response &&
+        typeof response === "object" &&
+        "data" in response &&
+        "pagination" in response
+      ) {
+        return response as unknown as PaginatedResponse<Booking>;
+      }
       return {
         data: [],
         pagination: {
@@ -70,11 +73,9 @@ export function useBookings(params: BookingQueryParams = {}) {
         },
       };
     },
-    staleTime: 30000, // 30 seconds
+    staleTime: 30000,
   });
 }
-
-// Get single booking by ID
 export function useBooking(id: string, enabled = true) {
   return useQuery({
     queryKey: bookingKeys.detail(id),
@@ -82,39 +83,29 @@ export function useBooking(id: string, enabled = true) {
       const response = await apiClient.get<{ success: boolean; data: Booking }>(
         `/bookings/${id}`
       );
-
-      // Handle the MSW response structure: {success: boolean, data: Booking}
       if (response.success && response.data) {
         return response.data;
       }
-
       throw new Error("Booking not found");
     },
     enabled: enabled && !!id,
   });
 }
-
-// Create booking mutation
 export function useCreateBooking() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: async (data: CreateBookingFormData): Promise<Booking> => {
       const response = await apiClient.post<{
         success: boolean;
         data: Booking;
       }>("/bookings", data);
-
       if (response.success && response.data) {
         return response.data;
       }
-
       throw new Error("Failed to create booking");
     },
     onSuccess: () => {
-      // Invalidate all booking lists
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
-
       toast.success("Booking created successfully");
     },
     onError: (error: Error) => {
@@ -122,11 +113,8 @@ export function useCreateBooking() {
     },
   });
 }
-
-// Update booking mutation
 export function useUpdateBooking() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: async (params: {
       id: string;
@@ -136,20 +124,16 @@ export function useUpdateBooking() {
         `/bookings/${params.id}`,
         params.data
       );
-
       if (response.success && response.data) {
         return response.data;
       }
-
       throw new Error("Failed to update booking");
     },
     onSuccess: updatedBooking => {
-      // Invalidate booking lists and specific booking detail
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
       queryClient.invalidateQueries({
         queryKey: bookingKeys.detail(updatedBooking.id),
       });
-
       toast.success("Booking updated successfully");
     },
     onError: (error: Error) => {
@@ -157,31 +141,24 @@ export function useUpdateBooking() {
     },
   });
 }
-
-// Cancel booking mutation
 export function useCancelBooking() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: async (id: string): Promise<Booking> => {
       const response = await apiClient.delete<{
         success: boolean;
         data: Booking;
       }>(`/bookings/${id}`);
-
       if (response.success && response.data) {
         return response.data;
       }
-
       throw new Error("Failed to cancel booking");
     },
     onSuccess: cancelledBooking => {
-      // Invalidate booking lists and specific booking detail
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
       queryClient.invalidateQueries({
         queryKey: bookingKeys.detail(cancelledBooking.id),
       });
-
       toast.success("Booking cancelled successfully");
     },
     onError: (error: Error) => {
@@ -189,31 +166,24 @@ export function useCancelBooking() {
     },
   });
 }
-
-// Approve booking mutation (Backoffice only)
 export function useApproveBooking() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: async (id: string): Promise<Booking> => {
       const response = await apiClient.post<{
         success: boolean;
         data: Booking;
       }>(`/bookings/${id}/approve`);
-
       if (response.success && response.data) {
         return response.data;
       }
-
       throw new Error("Failed to approve booking");
     },
     onSuccess: approvedBooking => {
-      // Invalidate booking lists and specific booking detail
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
       queryClient.invalidateQueries({
         queryKey: bookingKeys.detail(approvedBooking.id),
       });
-
       toast.success("Booking approved successfully");
     },
     onError: (error: Error) => {
@@ -221,31 +191,24 @@ export function useApproveBooking() {
     },
   });
 }
-
-// Reject booking mutation (Backoffice only)
 export function useRejectBooking() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: async (id: string): Promise<Booking> => {
       const response = await apiClient.post<{
         success: boolean;
         data: Booking;
       }>(`/bookings/${id}/reject`);
-
       if (response.success && response.data) {
         return response.data;
       }
-
       throw new Error("Failed to reject booking");
     },
     onSuccess: rejectedBooking => {
-      // Invalidate booking lists and specific booking detail
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
       queryClient.invalidateQueries({
         queryKey: bookingKeys.detail(rejectedBooking.id),
       });
-
       toast.success("Booking rejected successfully");
     },
     onError: (error: Error) => {
@@ -253,21 +216,15 @@ export function useRejectBooking() {
     },
   });
 }
-
-// Business rule validation utilities
 export const bookingValidation = {
-  // Check if a date is within 7 days from today
   isWithinSevenDays: (date: string): boolean => {
     const targetDate = new Date(date);
     const today = new Date();
     const sevenDaysFromNow = new Date(
       today.getTime() + 7 * 24 * 60 * 60 * 1000
     );
-
     return targetDate <= sevenDaysFromNow && targetDate >= today;
   },
-
-  // Check if booking can be modified (≥12 hours before reservation)
   canModifyBooking: (
     reservationDate: string,
     reservationTime: string
@@ -277,11 +234,8 @@ export const bookingValidation = {
     );
     const now = new Date();
     const twelveHoursFromNow = new Date(now.getTime() + 12 * 60 * 60 * 1000);
-
     return reservationDateTime > twelveHoursFromNow;
   },
-
-  // Get formatted time until modification deadline
   getModificationDeadline: (
     reservationDate: string,
     reservationTime: string
@@ -292,7 +246,6 @@ export const bookingValidation = {
     const deadline = new Date(
       reservationDateTime.getTime() - 12 * 60 * 60 * 1000
     );
-
     return deadline.toLocaleString();
   },
 };

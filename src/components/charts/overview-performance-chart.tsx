@@ -1,5 +1,4 @@
 "use client";
-
 import {
   Chart as ChartJS,
   ArcElement,
@@ -13,16 +12,13 @@ import { useMemo } from "react";
 import { Doughnut } from "react-chartjs-2";
 
 import { BodySmall, MutedText } from "@/components/ui";
-
 ChartJS.register(ArcElement, Tooltip, Legend);
-
 const SEGMENTS = [
   { label: "Peak usage", value: 38, color: "#6366F1" },
   { label: "Off-peak", value: 27, color: "#22D3EE" },
   { label: "Available", value: 23, color: "#34D399" },
   { label: "Maintenance", value: 12, color: "#FBBF24" },
 ] as const;
-
 const OPTIONS: ChartOptions<"doughnut"> = {
   responsive: true,
   maintainAspectRatio: false,
@@ -39,7 +35,6 @@ const OPTIONS: ChartOptions<"doughnut"> = {
     legend: { display: false },
   },
 };
-
 export function OverviewPerformanceChart() {
   const data = useMemo<ChartData<"doughnut">>(() => {
     return {
@@ -55,15 +50,12 @@ export function OverviewPerformanceChart() {
       ],
     };
   }, []);
-
   const total = useMemo(
     () => SEGMENTS.reduce((sum, segment) => sum + segment.value, 0),
     []
   );
-
   const maintenance = SEGMENTS.find(segment => segment.label === "Maintenance");
   const uptime = Math.max(0, 100 - (maintenance?.value ?? 0));
-
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
       <div className="relative mx-auto flex h-56 w-56 items-center justify-center lg:mx-0">
@@ -78,7 +70,6 @@ export function OverviewPerformanceChart() {
           <MutedText className="text-[11px]">System uptime</MutedText>
         </div>
       </div>
-
       <div className="grid w-full gap-3 sm:grid-cols-2">
         {SEGMENTS.map(segment => (
           <div

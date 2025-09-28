@@ -7,19 +7,15 @@ import { AuthProvider } from "@/contexts/auth-context";
 import { getCurrentUser } from "@/lib/auth-server";
 import { MSWProvider } from "@/providers/msw-provider";
 import { QueryProvider } from "@/providers/query-provider";
-
 import "./globals.css";
-
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
-
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
 export const metadata: Metadata = {
   title: "EV Charging Station Management",
   description:
@@ -33,20 +29,16 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "EV Management System Team" }],
 };
-
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
 };
-
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Get the current user from server-side cookies
   const initialUser = await getCurrentUser();
-
   return (
     <html suppressHydrationWarning lang="en">
       <body

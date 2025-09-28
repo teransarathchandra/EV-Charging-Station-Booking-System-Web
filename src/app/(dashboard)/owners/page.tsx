@@ -1,5 +1,4 @@
 "use client";
-
 import {
   Edit,
   Eye,
@@ -47,14 +46,11 @@ import {
   type TableFilter,
   type TableColumn,
 } from "@/types";
-
 function StatusBadge({ status }: { status: EvOwnerStatus }) {
   const variant = getEvOwnerStatusVariant(status);
   const text = getEvOwnerStatusText(status);
-
   return <Badge variant={variant}>{text}</Badge>;
 }
-
 export default function EvOwnersPage() {
   const [searchParams, setSearchParams] = useState<EvOwnerSearchParams>({
     page: 1,
@@ -64,26 +60,19 @@ export default function EvOwnersPage() {
     sortBy: "firstName",
     sortOrder: "asc",
   });
-
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
     ownerId?: string;
     ownerName?: string;
   }>({ open: false });
-
   const [formDialog, setFormDialog] = useState<{
     open: boolean;
     owner?: EvOwner;
   }>({ open: false });
-
   const { data, isLoading, error, refetch } = useEvOwners(searchParams);
   const changeStatusMutation = useChangeEvOwnerStatus();
   const deleteMutation = useDeleteEvOwner();
-
-  // Table setup - not using the hook since we have server-side pagination
   const { createColumn, createStatusColumn } = useTableColumns<EvOwner>();
-
-  // Column definitions
   const columns: TableColumn<EvOwner>[] = [
     createColumn("nic", "NIC", { width: "120px" }),
     createColumn("firstName", "First Name", { width: "150px" }),
@@ -101,10 +90,7 @@ export default function EvOwnersPage() {
     createStatusColumn("status", "Status", value => (
       <StatusBadge status={value as EvOwnerStatus} />
     )),
-    // Removed individual action buttons - using only dropdown menu for cleaner UX
   ];
-
-  // Table filters
   const filters: TableFilter[] = [
     {
       key: "status",
@@ -118,12 +104,9 @@ export default function EvOwnersPage() {
       ],
     },
   ];
-
-  // Action handlers
   const handleSearch = (value: string) => {
     setSearchParams(prev => ({ ...prev, search: value, page: 1 }));
   };
-
   const handleFilterChange = (
     key: string,
     value: string | number | boolean | undefined
@@ -134,15 +117,12 @@ export default function EvOwnersPage() {
       page: 1,
     }));
   };
-
   const handlePageChange = (page: number) => {
     setSearchParams(prev => ({ ...prev, page }));
   };
-
   const handlePageSizeChange = (pageSize: number) => {
     setSearchParams(prev => ({ ...prev, limit: pageSize, page: 1 }));
   };
-
   const handleStatusChange = async (
     ownerId: string,
     newStatus: EvOwnerStatus
@@ -157,10 +137,8 @@ export default function EvOwnersPage() {
       console.error("Failed to change status:", error);
     }
   };
-
   const handleDelete = async () => {
     if (!deleteDialog.ownerId) return;
-
     try {
       await deleteMutation.mutateAsync(deleteDialog.ownerId);
       setDeleteDialog({ open: false });
@@ -168,7 +146,6 @@ export default function EvOwnersPage() {
       console.error("Failed to delete owner:", error);
     }
   };
-
   const getNextStatus = (
     currentStatus: EvOwnerStatus
   ): EvOwnerStatus | null => {
@@ -185,8 +162,6 @@ export default function EvOwnersPage() {
         return null;
     }
   };
-
-  // Table actions (for dropdown)
   const actions = [
     {
       label: "View Details",
@@ -221,7 +196,6 @@ export default function EvOwnersPage() {
       variant: "destructive" as const,
     },
   ];
-
   if (error) {
     return (
       <div className="flex-1 space-y-8">
@@ -250,10 +224,9 @@ export default function EvOwnersPage() {
       </div>
     );
   }
-
   return (
     <div className="flex-1 space-y-8">
-      {/* Page Header */}
+      {}
       <PageHeader
         description="Manage electric vehicle owners and their account status"
         title="EV Owners"
@@ -269,8 +242,7 @@ export default function EvOwnersPage() {
           </Button>
         </PermissionGate>
       </PageHeader>
-
-      {/* Main Content */}
+      {}
       <Card>
         <CardHeader>
           <CardTitle>EV Owner Management</CardTitle>
@@ -302,20 +274,18 @@ export default function EvOwnersPage() {
             onPageChange={handlePageChange}
             onPageSizeChange={handlePageSizeChange}
             onSearchChange={handleSearch}
-            onSelectionChange={() => {}} // Not using selection for now
-            onSortChange={() => {}} // Server-side sorting handled elsewhere
+            onSelectionChange={() => {}}
+            onSortChange={() => {}}
           />
         </CardContent>
       </Card>
-
-      {/* Create/Edit Dialog */}
+      {}
       <EvOwnerFormDialog
         open={formDialog.open}
         owner={formDialog.owner}
         onOpenChange={open => setFormDialog({ ...formDialog, open })}
       />
-
-      {/* Delete Confirmation Dialog */}
+      {}
       <Dialog
         open={deleteDialog.open}
         onOpenChange={open => setDeleteDialog({ ...deleteDialog, open })}

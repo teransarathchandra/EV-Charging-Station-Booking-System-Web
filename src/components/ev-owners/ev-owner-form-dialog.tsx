@@ -1,5 +1,4 @@
 "use client";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, User, CreditCard, Mail, Phone, UserPlus } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -31,14 +30,12 @@ import {
   type UpdateEvOwnerInput,
   type EvOwner,
 } from "@/types";
-
 interface EvOwnerFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   owner?: EvOwner | undefined;
   onSuccess?: () => void;
 }
-
 export function EvOwnerFormDialog({
   open,
   onOpenChange,
@@ -48,7 +45,6 @@ export function EvOwnerFormDialog({
   const isEditing = !!owner;
   const createMutation = useCreateEvOwner();
   const updateMutation = useUpdateEvOwner();
-
   const form = useForm<CreateEvOwnerInput | UpdateEvOwnerInput>({
     resolver: zodResolver(
       isEditing ? updateEvOwnerSchema : createEvOwnerSchema
@@ -70,7 +66,6 @@ export function EvOwnerFormDialog({
           phone: "",
         },
   });
-
   const onSubmit = async (data: CreateEvOwnerInput | UpdateEvOwnerInput) => {
     try {
       if (isEditing) {
@@ -78,13 +73,11 @@ export function EvOwnerFormDialog({
       } else {
         await createMutation.mutateAsync(data as CreateEvOwnerInput);
       }
-
       form.reset();
       onOpenChange(false);
       onSuccess?.();
     } catch (error) {
       console.error("Form submission error:", error);
-      // Handle specific validation errors
       if (
         error instanceof Error &&
         error.message.includes("NIC_ALREADY_EXISTS")
@@ -96,14 +89,11 @@ export function EvOwnerFormDialog({
       }
     }
   };
-
   const handleCancel = () => {
     form.reset();
     onOpenChange(false);
   };
-
   const isPending = createMutation.isPending || updateMutation.isPending;
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
@@ -120,7 +110,6 @@ export function EvOwnerFormDialog({
               : "Fill in the details below to create a new EV owner account. All fields are required."}
           </DialogDescription>
         </DialogHeader>
-
         <Form {...form}>
           <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
             <div className="grid grid-cols-2 gap-4">
@@ -140,7 +129,6 @@ export function EvOwnerFormDialog({
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="lastName"
@@ -158,7 +146,6 @@ export function EvOwnerFormDialog({
                 )}
               />
             </div>
-
             <FormField
               control={form.control}
               name="nic"
@@ -171,7 +158,7 @@ export function EvOwnerFormDialog({
                   <FormControl>
                     <Input
                       className="h-10"
-                      disabled={isEditing} // NIC cannot be changed
+                      disabled={isEditing}
                       placeholder="123456789V or 200012345678"
                       {...field}
                     />
@@ -185,7 +172,6 @@ export function EvOwnerFormDialog({
                 </FormItem>
               )}
             />
-
             <FormField
               control={form.control}
               name="email"
@@ -207,7 +193,6 @@ export function EvOwnerFormDialog({
                 </FormItem>
               )}
             />
-
             <FormField
               control={form.control}
               name="phone"
@@ -232,7 +217,6 @@ export function EvOwnerFormDialog({
                 </FormItem>
               )}
             />
-
             <DialogFooter className="mt-4 gap-3 border-t pt-4">
               <Button
                 disabled={isPending}

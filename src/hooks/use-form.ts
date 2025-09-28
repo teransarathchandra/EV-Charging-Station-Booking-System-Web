@@ -11,8 +11,6 @@ import {
   updateBookingSchema,
   loginSchema,
 } from "@/lib/validations";
-
-// EV Owner form hooks
 export function useCreateEvOwnerForm() {
   return useForm({
     resolver: zodResolver(createEvOwnerSchema),
@@ -25,7 +23,6 @@ export function useCreateEvOwnerForm() {
     },
   });
 }
-
 export function useUpdateEvOwnerForm() {
   return useForm({
     resolver: zodResolver(updateEvOwnerSchema),
@@ -40,8 +37,6 @@ export function useUpdateEvOwnerForm() {
     },
   });
 }
-
-// Station form hooks
 export function useCreateStationForm() {
   return useForm({
     resolver: zodResolver(createStationSchema),
@@ -59,7 +54,6 @@ export function useCreateStationForm() {
     },
   });
 }
-
 export function useUpdateStationForm() {
   return useForm({
     resolver: zodResolver(updateStationSchema),
@@ -79,8 +73,6 @@ export function useUpdateStationForm() {
     },
   });
 }
-
-// Booking form hooks
 export function useCreateBookingForm() {
   return useForm({
     resolver: zodResolver(createBookingSchema),
@@ -93,7 +85,6 @@ export function useCreateBookingForm() {
     },
   });
 }
-
 export function useUpdateBookingForm() {
   return useForm({
     resolver: zodResolver(updateBookingSchema),
@@ -108,8 +99,6 @@ export function useUpdateBookingForm() {
     },
   });
 }
-
-// Auth form hooks
 export function useLoginForm() {
   return useForm({
     resolver: zodResolver(loginSchema),
@@ -120,35 +109,28 @@ export function useLoginForm() {
     },
   });
 }
-
-// Hook for form state with loading and error handling
 export function useFormState() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-
   const clearMessages = useCallback(() => {
     setError(null);
     setSuccess(null);
   }, []);
-
   const handleError = useCallback((errorMessage: string) => {
     setError(errorMessage);
     setSuccess(null);
     setIsLoading(false);
   }, []);
-
   const handleSuccess = useCallback((successMessage?: string) => {
     setSuccess(successMessage || "Operation completed successfully");
     setError(null);
     setIsLoading(false);
   }, []);
-
   const startLoading = useCallback(() => {
     setIsLoading(true);
     clearMessages();
   }, [clearMessages]);
-
   return {
     isLoading,
     error,

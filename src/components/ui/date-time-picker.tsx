@@ -1,5 +1,4 @@
 "use client";
-
 import { format } from "date-fns";
 import { Calendar as CalendarIcon, Clock } from "lucide-react";
 import * as React from "react";
@@ -19,7 +18,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-
 interface DateTimePickerProps {
   value?: Date | undefined;
   onChange?: (date: Date | undefined) => void;
@@ -28,7 +26,6 @@ interface DateTimePickerProps {
   className?: string;
   showTimeSelect?: boolean;
 }
-
 interface DatePickerProps {
   value?: Date | undefined;
   onChange?: (date: Date | undefined) => void;
@@ -36,7 +33,6 @@ interface DatePickerProps {
   disabled?: boolean;
   className?: string;
 }
-
 interface TimePickerProps {
   value?: string;
   onChange?: (time: string) => void;
@@ -44,7 +40,6 @@ interface TimePickerProps {
   disabled?: boolean;
   className?: string;
 }
-
 export function DateTimePicker({
   value,
   onChange,
@@ -58,32 +53,27 @@ export function DateTimePicker({
     value
   );
   const [timeValue, setTimeValue] = React.useState<string>("");
-
   React.useEffect(() => {
     setSelectedDate(value);
     if (value) {
       setTimeValue(format(value, "HH:mm"));
     }
   }, [value]);
-
   const handleDateSelect = (date: Date | undefined) => {
     if (!date) {
       setSelectedDate(undefined);
       onChange?.(undefined);
       return;
     }
-
     let newDate = date;
     if (showTimeSelect && timeValue) {
       const [hours, minutes] = timeValue.split(":").map(Number);
       newDate = new Date(date);
       newDate.setHours(hours, minutes);
     }
-
     setSelectedDate(newDate);
     onChange?.(newDate);
   };
-
   const handleTimeChange = (time: string) => {
     setTimeValue(time);
     if (selectedDate && time) {
@@ -94,7 +84,6 @@ export function DateTimePicker({
       onChange?.(newDate);
     }
   };
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -185,7 +174,6 @@ export function DateTimePicker({
     </Popover>
   );
 }
-
 export function DatePicker({
   value,
   onChange,
@@ -194,7 +182,6 @@ export function DatePicker({
   className,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -222,7 +209,6 @@ export function DatePicker({
     </Popover>
   );
 }
-
 export function TimePicker({
   value = "",
   onChange,
@@ -231,37 +217,27 @@ export function TimePicker({
   className,
 }: TimePickerProps) {
   const [open, setOpen] = React.useState(false);
-
-  // Parse the current time value
   const [hours, minutes] = value ? value.split(":") : ["", ""];
-
   const handleTimeChange = (newHours: string, newMinutes: string) => {
     if (newHours && newMinutes) {
       const timeString = `${newHours.padStart(2, "0")}:${newMinutes.padStart(2, "0")}`;
       onChange?.(timeString);
     }
   };
-
   const handleHourChange = (newHours: string) => {
     handleTimeChange(newHours, minutes || "00");
   };
-
   const handleMinuteChange = (newMinutes: string) => {
     handleTimeChange(hours || "00", newMinutes);
   };
-
-  // Generate hour options (0-23)
   const hourOptions = Array.from({ length: 24 }, (_, i) => ({
     value: i.toString(),
     label: i.toString().padStart(2, "0"),
   }));
-
-  // Generate minute options (0-59)
   const minuteOptions = Array.from({ length: 60 }, (_, i) => ({
     value: i.toString(),
     label: i.toString().padStart(2, "0"),
   }));
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>

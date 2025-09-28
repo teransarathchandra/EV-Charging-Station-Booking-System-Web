@@ -3,7 +3,6 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { cn } from "@/lib/utils/index";
-
 const buttonVariants = cva(
   [
     "group inline-flex items-center justify-center gap-2 whitespace-nowrap",
@@ -77,7 +76,6 @@ const buttonVariants = cva(
     },
   }
 );
-
 function Button({
   className,
   variant,
@@ -89,7 +87,6 @@ function Button({
     asChild?: boolean;
   }) {
   const Comp = asChild ? Slot : "button";
-
   return (
     <Comp
       className={cn(buttonVariants({ variant, size, className }))}
@@ -98,5 +95,4 @@ function Button({
     />
   );
 }
-
 export { Button, buttonVariants };

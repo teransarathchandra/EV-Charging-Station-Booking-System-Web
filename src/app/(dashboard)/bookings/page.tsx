@@ -1,5 +1,4 @@
 "use client";
-
 import { CalendarIcon, Clock, MapPin, User, Zap } from "lucide-react";
 import { useState } from "react";
 
@@ -40,7 +39,6 @@ import {
 } from "@/hooks";
 import { hasPermission } from "@/lib/permissions";
 import { BookingStatus, type Booking } from "@/types";
-
 const BOOKING_STATUS_LABELS = {
   [BookingStatus.PENDING]: { label: "Pending", variant: "secondary" as const },
   [BookingStatus.APPROVED]: { label: "Approved", variant: "default" as const },
@@ -61,7 +59,6 @@ const BOOKING_STATUS_LABELS = {
     variant: "destructive" as const,
   },
 };
-
 export default function BookingsPage() {
   const { user } = useAuth();
   const [page, setPage] = useState(1);
@@ -69,7 +66,6 @@ export default function BookingsPage() {
   const [statusFilter, setStatusFilter] = useState<BookingStatus | "all">(
     "all"
   );
-
   const {
     data: bookingsResponse,
     isLoading,
@@ -80,69 +76,55 @@ export default function BookingsPage() {
     ...(search && { search }),
     ...(statusFilter !== "all" && { status: statusFilter }),
   });
-
   const cancelBooking = useCancelBooking();
   const approveBooking = useApproveBooking();
   const rejectBooking = useRejectBooking();
-
   const canApproveOrReject = hasPermission(user, "canEditBookings");
   const canCancelBookings = hasPermission(user, "canCancelBookings");
-
   const bookings = bookingsResponse?.data || [];
   const pagination = bookingsResponse?.pagination;
-
   const handleCancel = async (booking: Booking) => {
     if (!window.confirm("Are you sure you want to cancel this booking?"))
       return;
-
     try {
       await cancelBooking.mutateAsync(booking.id);
     } catch (error) {
       console.error("Failed to cancel booking:", error);
     }
   };
-
   const handleApprove = async (booking: Booking) => {
     if (!window.confirm("Are you sure you want to approve this booking?"))
       return;
-
     try {
       await approveBooking.mutateAsync(booking.id);
     } catch (error) {
       console.error("Failed to approve booking:", error);
     }
   };
-
   const handleReject = async (booking: Booking) => {
     if (!window.confirm("Are you sure you want to reject this booking?"))
       return;
-
     try {
       await rejectBooking.mutateAsync(booking.id);
     } catch (error) {
       console.error("Failed to reject booking:", error);
     }
   };
-
   const canModifyBooking = (booking: Booking): boolean => {
     const reservationDateTime = new Date(
       `${booking.reservationDate}T${booking.reservationTime}`
     );
     const now = new Date();
     const twelveHoursFromNow = new Date(now.getTime() + 12 * 60 * 60 * 1000);
-
     return reservationDateTime > twelveHoursFromNow;
   };
-
   const formatDuration = (minutes: number): string => {
     const hours = Math.floor(minutes / 60);
     const remainingMinutes = minutes % 60;
-
     if (hours === 0) return `${remainingMinutes}m`;
     if (remainingMinutes === 0) return `${hours}h`;
     return `${hours}h ${remainingMinutes}m`;
   };
-
   if (error) {
     return (
       <Card>
@@ -154,10 +136,9 @@ export default function BookingsPage() {
       </Card>
     );
   }
-
   return (
     <div className="flex-1 space-y-8">
-      {/* Page Header */}
+      {}
       <PageHeader
         description="Manage EV charging station bookings and reservations"
         title="Booking Management"
@@ -170,8 +151,7 @@ export default function BookingsPage() {
           <BookingFormDialog />
         </PermissionGate>
       </PageHeader>
-
-      {/* Filters */}
+      {}
       <Card>
         <CardHeader>
           <CardTitle>Search & Filters</CardTitle>
@@ -209,8 +189,7 @@ export default function BookingsPage() {
           </div>
         </CardContent>
       </Card>
-
-      {/* Bookings Table */}
+      {}
       <Card>
         <CardHeader>
           <CardTitle>Bookings</CardTitle>
@@ -259,7 +238,6 @@ export default function BookingsPage() {
                           )}
                         </div>
                       </TableCell>
-
                       <TableCell>
                         <div className="space-y-1">
                           <div className="flex items-center gap-1">
@@ -273,7 +251,6 @@ export default function BookingsPage() {
                           </div>
                         </div>
                       </TableCell>
-
                       <TableCell>
                         <div className="space-y-1">
                           <div className="flex items-center gap-1">
@@ -288,7 +265,6 @@ export default function BookingsPage() {
                           </div>
                         </div>
                       </TableCell>
-
                       <TableCell>
                         <div className="space-y-1">
                           <div className="flex items-center gap-1">
@@ -303,7 +279,6 @@ export default function BookingsPage() {
                           </div>
                         </div>
                       </TableCell>
-
                       <TableCell>
                         <Badge
                           variant={
@@ -313,7 +288,6 @@ export default function BookingsPage() {
                           {BOOKING_STATUS_LABELS[booking.status].label}
                         </Badge>
                       </TableCell>
-
                       <TableCell>
                         <div className="flex gap-2">
                           {canApproveOrReject &&
@@ -337,7 +311,6 @@ export default function BookingsPage() {
                                 </Button>
                               </>
                             )}
-
                           {canCancelBookings &&
                             (booking.status === BookingStatus.PENDING ||
                               booking.status === BookingStatus.APPROVED) && (
@@ -354,8 +327,7 @@ export default function BookingsPage() {
                               </Button>
                             )}
                         </div>
-
-                        {/* Show modification deadline warning */}
+                        {}
                         {!canModifyBooking(booking) &&
                           (booking.status === BookingStatus.PENDING ||
                             booking.status === BookingStatus.APPROVED) && (
@@ -369,8 +341,7 @@ export default function BookingsPage() {
                   ))}
                 </TableBody>
               </Table>
-
-              {/* Pagination */}
+              {}
               {pagination && pagination.totalPages > 1 && (
                 <div className="flex items-center justify-between">
                   <div className="text-muted-foreground text-sm">

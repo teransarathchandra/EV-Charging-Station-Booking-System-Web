@@ -1,5 +1,4 @@
 "use client";
-
 import { AlertTriangle, ArrowLeft, Home } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -14,7 +13,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-
 interface UnauthorizedAccessProps {
   title?: string;
   message?: string;
@@ -22,10 +20,6 @@ interface UnauthorizedAccessProps {
   autoRedirect?: boolean;
   redirectDelay?: number;
 }
-
-/**
- * Component to display when user doesn't have permission to access a resource
- */
 export function UnauthorizedAccess({
   title = "Access Denied",
   message = "You don't have permission to access this resource.",
@@ -37,9 +31,7 @@ export function UnauthorizedAccess({
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
-
   useEffect(() => {
-    // Show toast notification if redirected due to unauthorized access
     if (error === "unauthorized") {
       toast({
         title: "Access Denied",
@@ -47,29 +39,21 @@ export function UnauthorizedAccess({
         variant: "destructive",
       });
     }
-
-    // Auto redirect to dashboard after delay
     if (autoRedirect) {
       const timer = setTimeout(() => {
         router.push("/dashboard");
       }, redirectDelay);
-
       return () => clearTimeout(timer);
     }
-
-    // Return cleanup function for consistency
     return () => {};
   }, [error, autoRedirect, redirectDelay, router, toast]);
-
   const handleGoBack = () => {
-    // Try to go back, fallback to dashboard if no history
     if (window.history.length > 1) {
       router.back();
     } else {
       router.push("/dashboard");
     }
   };
-
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-4">
       <Card className="w-full max-w-md">

@@ -1,10 +1,8 @@
 import { AppHeader, AppSidebar } from "@/components/layout/app-navigation";
 import { RouteTransition } from "@/components/layout/route-transition";
-
 interface DashboardLayoutProps {
   children: React.ReactNode;
 }
-
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <div className="bg-background relative flex min-h-screen flex-col overflow-hidden">

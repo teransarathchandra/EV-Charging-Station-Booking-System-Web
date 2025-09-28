@@ -2,11 +2,8 @@ import { CircleAlert, Inbox, Loader2 } from "lucide-react";
 import { type AriaRole, type HTMLAttributes, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-
 type Orientation = "vertical" | "horizontal";
-
 type TitleTag = "h2" | "h3" | "h4" | "p";
-
 interface BaseStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   title: string;
   description?: string;
@@ -15,14 +12,12 @@ interface BaseStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   orientation?: Orientation;
   titleTag?: TitleTag;
 }
-
 interface FeedbackStateProps extends BaseStateProps {
   role?: AriaRole;
   ariaLive?: "off" | "polite" | "assertive";
   ariaBusy?: boolean;
   variant: "loading" | "error" | "empty";
 }
-
 const variantTokens = {
   loading: {
     surface:
@@ -43,7 +38,6 @@ const variantTokens = {
     descriptionColor: "text-[color:var(--state-muted)]",
   },
 } satisfies Record<FeedbackStateProps["variant"], Record<string, string>>;
-
 function FeedbackStateShell({
   title,
   description,
@@ -63,11 +57,8 @@ function FeedbackStateShell({
     orientation === "horizontal"
       ? "sm:flex-row sm:items-center sm:gap-6 sm:text-left"
       : "text-center";
-
   const TitleComponent = TitleTag;
-
   const { surface, iconColor, descriptionColor } = variantTokens[variant];
-
   return (
     <div
       aria-busy={ariaBusy}
@@ -87,28 +78,22 @@ function FeedbackStateShell({
           {icon}
         </div>
       ) : null}
-
       <TitleComponent className="text-lg leading-tight font-semibold text-balance">
         {title}
       </TitleComponent>
-
       {description ? (
         <p className={cn("text-base leading-relaxed", descriptionColor)}>
           {description}
         </p>
       ) : null}
-
       {action ? <div className="mt-2 flex gap-3">{action}</div> : null}
-
       {children}
     </div>
   );
 }
-
 export interface LoadingStateProps extends Omit<BaseStateProps, "title"> {
   title?: string;
 }
-
 export function LoadingState({
   title = "Loading data",
   description = "We're getting everything ready for you.",
@@ -131,10 +116,8 @@ export function LoadingState({
       )}
     />
   );
-
   const resolvedOrientation = orientation ?? "vertical";
   const resolvedTitleTag = titleTag ?? "h3";
-
   return (
     <FeedbackStateShell
       ariaBusy
@@ -154,13 +137,11 @@ export function LoadingState({
     </FeedbackStateShell>
   );
 }
-
 export interface ErrorStateProps extends Omit<BaseStateProps, "title"> {
   title?: string;
   retryAction?: ReactNode;
   critical?: boolean;
 }
-
 export function ErrorState({
   title = "Something went wrong",
   description = "Try again in a moment or contact support if the issue persists.",
@@ -182,10 +163,8 @@ export function ErrorState({
       role="presentation"
     />
   );
-
   const resolvedOrientation = orientation ?? "vertical";
   const resolvedTitleTag = titleTag ?? "h3";
-
   return (
     <FeedbackStateShell
       action={action ?? retryAction}
@@ -204,11 +183,9 @@ export function ErrorState({
     </FeedbackStateShell>
   );
 }
-
 export interface EmptyStateProps extends Omit<BaseStateProps, "title"> {
   title?: string;
 }
-
 export function EmptyState({
   title = "Nothing to show yet",
   description = "Add new data or adjust your filters to get started.",
@@ -228,10 +205,8 @@ export function EmptyState({
       role="presentation"
     />
   );
-
   const resolvedOrientation = orientation ?? "vertical";
   const resolvedTitleTag = titleTag ?? "h3";
-
   return (
     <FeedbackStateShell
       action={action}

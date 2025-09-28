@@ -1,5 +1,4 @@
 "use client";
-
 import { FilterIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { TableFilter } from "@/types/table";
-
 interface DataTableFiltersProps {
   filters: TableFilter[];
   filterValues: Record<string, string | number | boolean | undefined>;
@@ -20,7 +18,6 @@ interface DataTableFiltersProps {
     | ((key: string, value: string | number | boolean | undefined) => void)
     | undefined;
 }
-
 export function DataTableFilters({
   filters,
   filterValues,
@@ -29,15 +26,12 @@ export function DataTableFilters({
   const activeFiltersCount = Object.values(filterValues).filter(
     value => value !== undefined && value !== ""
   ).length;
-
   const clearAllFilters = () => {
     filters.forEach(filter => {
       onFilterChange?.(filter.key, undefined);
     });
   };
-
   if (filters.length === 0) return null;
-
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button className="min-h-[44px] gap-2 px-4" size="sm" variant="outline">
@@ -49,11 +43,9 @@ export function DataTableFilters({
           </span>
         )}
       </Button>
-
       <div className="flex flex-wrap items-center gap-2">
         {filters.map(filter => {
           const value = filterValues[filter.key];
-
           return (
             <div className="flex items-center gap-1" key={filter.key}>
               {filter.type === "select" && filter.options ? (
@@ -113,7 +105,6 @@ export function DataTableFilters({
             </div>
           );
         })}
-
         {activeFiltersCount > 0 && (
           <Button
             className="min-h-[44px] px-3"

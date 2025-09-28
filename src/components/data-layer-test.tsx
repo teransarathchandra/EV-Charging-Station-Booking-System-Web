@@ -1,5 +1,4 @@
 "use client";
-
 import { Mail, Users } from "lucide-react";
 
 import {
@@ -13,7 +12,6 @@ import {
   MutedText,
 } from "@/components/ui";
 import { useEvOwners } from "@/hooks/use-ev-owners";
-
 const statusStyles: Record<string, string> = {
   active:
     "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300",
@@ -24,22 +22,18 @@ const statusStyles: Record<string, string> = {
   reactivated:
     "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-200",
 };
-
 function toTitleCase(value: string) {
   return value
     .split("_")
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
-
 function getInitials(firstName: string, lastName: string) {
   const initials = `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`;
   return initials.toUpperCase() || "EV";
 }
-
 export function DataLayerTest() {
   const { data, isLoading, error } = useEvOwners({ page: 1, limit: 5 });
-
   if (isLoading) {
     return (
       <Card className="relative overflow-hidden border border-white/50 bg-gradient-to-br from-white/95 via-white/80 to-white/60 shadow-[0_32px_60px_-44px_rgba(79,70,229,0.45)] dark:border-white/10 dark:from-slate-950/85 dark:via-slate-950/65 dark:to-slate-900/45">
@@ -59,7 +53,6 @@ export function DataLayerTest() {
       </Card>
     );
   }
-
   if (error) {
     return (
       <Card className="border border-rose-500/30 bg-rose-500/5 text-rose-600 dark:border-rose-400/30 dark:bg-rose-950/40 dark:text-rose-200">
@@ -75,7 +68,6 @@ export function DataLayerTest() {
       </Card>
     );
   }
-
   const owners = data?.data ?? [];
   const totalOwners = data?.pagination?.total ?? owners.length;
   const page = data?.pagination?.page ?? 1;
@@ -86,7 +78,6 @@ export function DataLayerTest() {
   const normalizedUtilization = Math.min(100, Math.max(0, utilization));
   const totalFormatted = new Intl.NumberFormat("en-US").format(totalOwners);
   const hasOwners = owners.length > 0;
-
   return (
     <Card className="relative overflow-hidden border border-white/60 bg-gradient-to-br from-white/90 via-white/75 to-white/55 shadow-[0_32px_60px_-44px_rgba(79,70,229,0.35)] dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/45">
       <span className="pointer-events-none absolute -top-20 -right-28 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl dark:bg-indigo-500/30" />
@@ -143,7 +134,6 @@ export function DataLayerTest() {
             </span>
           </div>
         </div>
-
         {hasOwners && (
           <div className="space-y-3">
             {owners.map(owner => {
@@ -180,7 +170,6 @@ export function DataLayerTest() {
             })}
           </div>
         )}
-
         {!hasOwners && (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/50 bg-white/40 px-6 py-10 text-center backdrop-blur-sm dark:border-white/10 dark:bg-slate-950/30">
             <Users className="mb-3 h-8 w-8 text-indigo-500 dark:text-indigo-300" />

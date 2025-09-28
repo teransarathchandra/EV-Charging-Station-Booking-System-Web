@@ -1,5 +1,4 @@
 "use client";
-
 import { Building2, Eye, EyeOff, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-
 export default function RegisterPage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -19,20 +17,16 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
   const router = useRouter();
   const { toast } = useToast();
-
   const quietActionClassName = cn(
     "relative inline-flex items-center justify-center rounded-full px-3 py-1 text-sm font-medium text-muted-foreground transition-colors",
     "hover:text-foreground",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]",
     "motion-reduce:transition-none"
   );
-
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     if (!firstName || !lastName || !email || !password) {
       toast({
         title: "Missing information",
@@ -41,9 +35,7 @@ export default function RegisterPage() {
       });
       return;
     }
-
     setIsLoading(true);
-
     try {
       const response = await fetch("/api/auth/register", {
         method: "POST",
@@ -58,7 +50,6 @@ export default function RegisterPage() {
           password,
         }),
       });
-
       if (response.ok) {
         toast({
           title: "Account created",
@@ -86,7 +77,6 @@ export default function RegisterPage() {
       setIsLoading(false);
     }
   };
-
   return (
     <div className="flex flex-col gap-10">
       <div className="auth-motion-content flex flex-col gap-6">
@@ -106,12 +96,10 @@ export default function RegisterPage() {
           </div>
           <ThemeToggle />
         </div>
-
         <h1 className="text-foreground text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           Create your account
         </h1>
       </div>
-
       <div className="auth-motion-content--delayed space-y-8">
         <form noValidate className="grid gap-6" onSubmit={handleSubmit}>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -142,7 +130,6 @@ export default function RegisterPage() {
               />
             </div>
           </div>
-
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -157,7 +144,6 @@ export default function RegisterPage() {
               onChange={event => setEmail(event.target.value)}
             />
           </div>
-
           <div className="grid gap-2">
             <Label htmlFor="password">Password</Label>
             <div className="relative">
@@ -196,7 +182,6 @@ export default function RegisterPage() {
               Use at least 8 characters, combining letters and numbers.
             </p>
           </div>
-
           <Button
             aria-busy={isLoading}
             className="from-primary via-primary/90 relative w-full overflow-hidden rounded-md bg-gradient-to-br to-indigo-500 text-white shadow-[0_18px_35px_-18px_rgba(99,102,241,0.9)] transition-all hover:-translate-y-[1.5px] hover:shadow-[0_24px_50px_-20px_rgba(99,102,241,0.85)] active:translate-y-[1px] active:shadow-[0_16px_32px_-22px_rgba(67,56,202,0.8)] disabled:translate-y-0 disabled:shadow-[0_12px_28px_-22px_rgga(99,102,241,0.55)] motion-reduce:translate-y-0 motion-reduce:hover:shadow-[0_18px_35px_-18px_rgba(99,102,241,0.9)] dark:from-indigo-400 dark:via-indigo-500/85 dark:to-violet-500"
@@ -216,7 +201,6 @@ export default function RegisterPage() {
               "Sign Up"
             )}
           </Button>
-
           <div className="text-muted-foreground flex flex-col items-center justify-center gap-2 text-center text-sm sm:flex-row sm:gap-4">
             <span>Already have an account?</span>
             <Link className={quietActionClassName} href="/login">

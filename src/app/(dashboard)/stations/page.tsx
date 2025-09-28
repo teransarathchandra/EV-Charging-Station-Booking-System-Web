@@ -1,5 +1,4 @@
 "use client";
-
 import {
   Plus,
   Edit,
@@ -38,7 +37,6 @@ import {
   type ChargingStation,
 } from "@/types/station";
 import type { TableColumn, TableFilter } from "@/types/table";
-
 export default function StationsPage() {
   const [searchParams, setSearchParams] = useState({
     page: 1,
@@ -49,7 +47,6 @@ export default function StationsPage() {
     sortBy: "name" as const,
     sortOrder: "asc" as const,
   });
-
   const [editingStation, setEditingStation] = useState<
     ChargingStation | undefined
   >();
@@ -57,7 +54,6 @@ export default function StationsPage() {
     ChargingStation | undefined
   >();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-
   const queryParams = React.useMemo(() => {
     const params: Record<string, unknown> = {
       page: searchParams.page,
@@ -68,15 +64,10 @@ export default function StationsPage() {
     if (searchParams.type) params.type = searchParams.type;
     return params;
   }, [searchParams]);
-
   const { data: stationsResponse, isLoading, error } = useStations(queryParams);
   const deactivateStationMutation = useDeactivateStation();
-
-  // Table setup
   const { createColumn, createStatusColumn } =
     useTableColumns<ChargingStation>();
-
-  // Status badge component
   function StationStatusBadge({ status }: { status: StationStatus }) {
     const getVariant = (status: StationStatus) => {
       switch (status) {
@@ -90,15 +81,12 @@ export default function StationsPage() {
           return "outline";
       }
     };
-
     return (
       <Badge variant={getVariant(status)}>
         {STATION_STATUS_LABELS[status]}
       </Badge>
     );
   }
-
-  // Type badge component
   function StationTypeBadge({ type }: { type: StationType }) {
     return (
       <Badge variant={type === StationType.DC ? "default" : "secondary"}>
@@ -106,8 +94,6 @@ export default function StationsPage() {
       </Badge>
     );
   }
-
-  // Column definitions
   const columns: TableColumn<ChargingStation>[] = [
     createColumn("name", "Station Name", { width: "200px" }),
     createColumn("location", "Location", {
@@ -150,8 +136,6 @@ export default function StationsPage() {
       <StationStatusBadge status={value as StationStatus} />
     )),
   ];
-
-  // Table filters
   const filters: TableFilter[] = [
     {
       key: "status",
@@ -172,12 +156,9 @@ export default function StationsPage() {
       })),
     },
   ];
-
-  // Action handlers
   const handleSearch = (value: string) => {
     setSearchParams(prev => ({ ...prev, search: value, page: 1 }));
   };
-
   const handleFilterChange = (
     key: string,
     value: string | number | boolean | undefined
@@ -188,20 +169,16 @@ export default function StationsPage() {
       page: 1,
     }));
   };
-
   const handlePageChange = (page: number) => {
     setSearchParams(prev => ({ ...prev, page }));
   };
-
   const handlePageSizeChange = (pageSize: number) => {
     setSearchParams(prev => ({ ...prev, limit: pageSize, page: 1 }));
   };
-
   const handleDeactivate = async (id: string, name: string) => {
     if (!confirm(`Are you sure you want to deactivate "${name}"?`)) {
       return;
     }
-
     try {
       await deactivateStationMutation.mutateAsync(id);
       toast.success("Station deactivated successfully");
@@ -211,8 +188,6 @@ export default function StationsPage() {
       );
     }
   };
-
-  // Table actions (for dropdown)
   const actions = [
     {
       label: "View Details",
@@ -237,7 +212,6 @@ export default function StationsPage() {
       variant: "destructive" as const,
     },
   ];
-
   if (error) {
     return (
       <div className="flex-1 space-y-8">
@@ -262,10 +236,8 @@ export default function StationsPage() {
       </div>
     );
   }
-
   const stations = stationsResponse?.data || [];
   const pagination = stationsResponse?.pagination;
-
   const totalStations = pagination?.total ?? stations.length;
   const activeStations = stations.filter(
     (station: ChargingStation) => station.status === StationStatus.ACTIVE
@@ -277,7 +249,6 @@ export default function StationsPage() {
     (sum: number, station: ChargingStation) => sum + station.availableSlots,
     0
   );
-
   const stationStats = [
     {
       title: "Total Stations",
@@ -320,10 +291,9 @@ export default function StationsPage() {
         "bg-gradient-to-br from-fuchsia-400/25 to-purple-400/25 text-fuchsia-500 dark:text-fuchsia-200",
     },
   ];
-
   return (
     <div className="flex-1 space-y-8">
-      {/* Page Header */}
+      {}
       <PageHeader
         description="Manage charging stations, schedules, and availability"
         title="Charging Stations"
@@ -337,8 +307,7 @@ export default function StationsPage() {
           Add Station
         </Button>
       </PageHeader>
-
-      {/* Stats Cards */}
+      {}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {stationStats.map(stat => {
           const Icon = stat.icon;
@@ -376,8 +345,7 @@ export default function StationsPage() {
           );
         })}
       </div>
-
-      {/* Main Content - DataTable */}
+      {}
       <Card>
         <CardHeader>
           <CardTitle>Station Management</CardTitle>
@@ -412,19 +380,17 @@ export default function StationsPage() {
             onPageChange={handlePageChange}
             onPageSizeChange={handlePageSizeChange}
             onSearchChange={handleSearch}
-            onSelectionChange={() => {}} // Not using selection
-            onSortChange={() => {}} // Server-side sorting handled elsewhere
+            onSelectionChange={() => {}}
+            onSortChange={() => {}}
           />
         </CardContent>
       </Card>
-
-      {/* Create Dialog */}
+      {}
       <StationFormDialog
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
       />
-
-      {/* Edit Station Dialog */}
+      {}
       {editingStation && (
         <StationFormDialog
           open={!!editingStation}
@@ -434,8 +400,7 @@ export default function StationsPage() {
           }}
         />
       )}
-
-      {/* Schedule Dialog */}
+      {}
       {scheduleStation && (
         <StationScheduleDialog
           open={!!scheduleStation}

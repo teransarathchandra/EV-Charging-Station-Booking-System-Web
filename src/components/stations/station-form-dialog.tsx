@@ -55,14 +55,12 @@ import {
   DEFAULT_SCHEDULE,
   DAY_OF_WEEK_LABELS,
 } from "@/types";
-
 interface StationFormDialogProps {
   station?: ChargingStation;
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
-
 export function StationFormDialog({
   station,
   trigger,
@@ -72,14 +70,10 @@ export function StationFormDialog({
   const [isOpen, setIsOpen] = React.useState(false);
   const createMutation = useCreateStation();
   const updateMutation = useUpdateStation();
-
   const isEditing = !!station;
   const isLoading = createMutation.isPending || updateMutation.isPending;
-
-  // Use controlled open state if provided, otherwise use internal state
   const dialogOpen = open !== undefined ? open : isOpen;
   const setDialogOpen = onOpenChange || setIsOpen;
-
   const form = useForm<CreateStationInput | UpdateStationInput>({
     resolver: zodResolver(
       isEditing ? UpdateStationSchema : CreateStationSchema
@@ -111,7 +105,6 @@ export function StationFormDialog({
           schedule: DEFAULT_SCHEDULE,
         },
   });
-
   const onSubmit = async (data: CreateStationInput | UpdateStationInput) => {
     try {
       if (isEditing) {
@@ -129,14 +122,12 @@ export function StationFormDialog({
       );
     }
   };
-
   const handleOpenChange = (newOpen: boolean) => {
     if (!newOpen && !isLoading) {
       form.reset();
     }
     setDialogOpen(newOpen);
   };
-
   return (
     <Dialog open={dialogOpen} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
@@ -154,7 +145,6 @@ export function StationFormDialog({
               : "Set up a new charging station with location details and operating schedule. All fields marked with an asterisk (*) are required."}
           </DialogDescription>
         </DialogHeader>
-
         <Form {...form}>
           <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
             <Tabs className="w-full" defaultValue="basic">
@@ -178,7 +168,6 @@ export function StationFormDialog({
                   Schedule
                 </TabsTrigger>
               </TabsList>
-
               <TabsContent className="space-y-4" value="basic">
                 <Card>
                   <CardHeader>
@@ -209,7 +198,6 @@ export function StationFormDialog({
                           </FormItem>
                         )}
                       />
-
                       <FormField
                         control={form.control}
                         name="type"
@@ -242,7 +230,6 @@ export function StationFormDialog({
                           </FormItem>
                         )}
                       />
-
                       <FormField
                         control={form.control}
                         name="totalSlots"
@@ -269,7 +256,6 @@ export function StationFormDialog({
                           </FormItem>
                         )}
                       />
-
                       <FormField
                         control={form.control}
                         name="pricePerHour"
@@ -296,7 +282,6 @@ export function StationFormDialog({
                           </FormItem>
                         )}
                       />
-
                       <FormField
                         control={form.control}
                         name="status"
@@ -332,7 +317,6 @@ export function StationFormDialog({
                   </CardContent>
                 </Card>
               </TabsContent>
-
               <TabsContent className="space-y-4" value="location">
                 <Card>
                   <CardHeader>
@@ -362,7 +346,6 @@ export function StationFormDialog({
                         </FormItem>
                       )}
                     />
-
                     <FormField
                       control={form.control}
                       name="location.city"
@@ -382,7 +365,6 @@ export function StationFormDialog({
                         </FormItem>
                       )}
                     />
-
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                       <FormField
                         control={form.control}
@@ -409,7 +391,6 @@ export function StationFormDialog({
                           </FormItem>
                         )}
                       />
-
                       <FormField
                         control={form.control}
                         name="location.longitude"
@@ -439,7 +420,6 @@ export function StationFormDialog({
                   </CardContent>
                 </Card>
               </TabsContent>
-
               <TabsContent className="space-y-4" value="schedule">
                 <Card>
                   <CardHeader>
@@ -481,7 +461,6 @@ export function StationFormDialog({
                                   />
                                 </div>
                               </div>
-
                               {daySchedule.isOpen && daySchedule.timeSlots && (
                                 <div className="space-y-2">
                                   <div className="grid grid-cols-2 gap-3">
@@ -544,7 +523,6 @@ export function StationFormDialog({
                                   </div>
                                 </div>
                               )}
-
                               {!daySchedule.isOpen && (
                                 <div className="py-4 text-center">
                                   <div className="text-muted-foreground text-xs">
@@ -561,7 +539,6 @@ export function StationFormDialog({
                 </Card>
               </TabsContent>
             </Tabs>
-
             <div className="mt-6 flex justify-end gap-3 border-t pt-6">
               <Button
                 disabled={isLoading}

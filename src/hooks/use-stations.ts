@@ -8,8 +8,6 @@ import type {
   DailySchedule,
   PaginatedResponse,
 } from "@/types";
-
-// ListParams interface for station queries
 interface StationListParams {
   page?: number;
   limit?: number;
@@ -19,21 +17,17 @@ interface StationListParams {
   sortBy?: string;
   sortOrder?: "asc" | "desc";
 }
-
-// API functions
 const stationsApi = {
   getStations: async (
     params: StationListParams = {}
   ): Promise<PaginatedResponse<ChargingStation>> => {
     const searchParams = new URLSearchParams();
-
     if (params.page) searchParams.set("page", params.page.toString());
     if (params.limit) searchParams.set("limit", params.limit.toString());
     if (params.search) searchParams.set("search", params.search);
     if (params.status) searchParams.set("status", params.status);
     if (params.sortBy) searchParams.set("sortBy", params.sortBy);
     if (params.sortOrder) searchParams.set("sortOrder", params.sortOrder);
-
     const response = await fetch(`/api/stations?${searchParams}`);
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -50,7 +44,6 @@ const stationsApi = {
     }
     return result.data;
   },
-
   getStation: async (id: string): Promise<ChargingStation> => {
     const response = await fetch(`/api/stations/${id}`);
     if (!response.ok) {
@@ -62,7 +55,6 @@ const stationsApi = {
     }
     return result.data;
   },
-
   createStation: async (
     station: CreateStationInput
   ): Promise<ChargingStation> => {
@@ -73,21 +65,18 @@ const stationsApi = {
       },
       body: JSON.stringify(station),
     });
-
     if (!response.ok) {
       const error = await response.json();
       throw new Error(
         error.message || `HTTP error! status: ${response.status}`
       );
     }
-
     const result: ApiResponse<ChargingStation> = await response.json();
     if (!result.data) {
       throw new Error("Failed to create station");
     }
     return result.data;
   },
-
   updateStation: async (
     station: UpdateStationInput
   ): Promise<ChargingStation> => {
@@ -98,40 +87,34 @@ const stationsApi = {
       },
       body: JSON.stringify(station),
     });
-
     if (!response.ok) {
       const error = await response.json();
       throw new Error(
         error.message || `HTTP error! status: ${response.status}`
       );
     }
-
     const result: ApiResponse<ChargingStation> = await response.json();
     if (!result.data) {
       throw new Error("Failed to update station");
     }
     return result.data;
   },
-
   deactivateStation: async (id: string): Promise<ChargingStation> => {
     const response = await fetch(`/api/stations/${id}`, {
       method: "DELETE",
     });
-
     if (!response.ok) {
       const error = await response.json();
       throw new Error(
         error.message || `HTTP error! status: ${response.status}`
       );
     }
-
     const result: ApiResponse<ChargingStation> = await response.json();
     if (!result.data) {
       throw new Error("Failed to deactivate station");
     }
     return result.data;
   },
-
   updateSchedule: async (
     id: string,
     schedule: DailySchedule[]
@@ -143,21 +126,18 @@ const stationsApi = {
       },
       body: JSON.stringify({ schedule }),
     });
-
     if (!response.ok) {
       const error = await response.json();
       throw new Error(
         error.message || `HTTP error! status: ${response.status}`
       );
     }
-
     const result: ApiResponse<ChargingStation> = await response.json();
     if (!result.data) {
       throw new Error("Failed to update schedule");
     }
     return result.data;
   },
-
   updateSlots: async (
     id: string,
     availableSlots: number
@@ -169,14 +149,12 @@ const stationsApi = {
       },
       body: JSON.stringify({ availableSlots }),
     });
-
     if (!response.ok) {
       const error = await response.json();
       throw new Error(
         error.message || `HTTP error! status: ${response.status}`
       );
     }
-
     const result: ApiResponse<ChargingStation> = await response.json();
     if (!result.data) {
       throw new Error("Failed to update slots");
@@ -184,8 +162,6 @@ const stationsApi = {
     return result.data;
   },
 };
-
-// Query keys
 export const stationKeys = {
   all: ["stations"] as const,
   lists: () => [...stationKeys.all, "list"] as const,
@@ -194,28 +170,23 @@ export const stationKeys = {
   details: () => [...stationKeys.all, "detail"] as const,
   detail: (id: string) => [...stationKeys.details(), id] as const,
 };
-
-// Hooks
 export function useStations(params: StationListParams = {}) {
   return useQuery({
     queryKey: stationKeys.list(params),
     queryFn: () => stationsApi.getStations(params),
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 5 * 60 * 1000,
   });
 }
-
 export function useStation(id: string) {
   return useQuery({
     queryKey: stationKeys.detail(id),
     queryFn: () => stationsApi.getStation(id),
     enabled: !!id,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 5 * 60 * 1000,
   });
 }
-
 export function useCreateStation() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: stationsApi.createStation,
     onSuccess: () => {
@@ -223,10 +194,8 @@ export function useCreateStation() {
     },
   });
 }
-
 export function useUpdateStation() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: stationsApi.updateStation,
     onSuccess: data => {
@@ -235,10 +204,8 @@ export function useUpdateStation() {
     },
   });
 }
-
 export function useDeactivateStation() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: stationsApi.deactivateStation,
     onSuccess: data => {
@@ -247,10 +214,8 @@ export function useDeactivateStation() {
     },
   });
 }
-
 export function useUpdateStationSchedule() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: ({ id, schedule }: { id: string; schedule: DailySchedule[] }) =>
       stationsApi.updateSchedule(id, schedule),
@@ -260,10 +225,8 @@ export function useUpdateStationSchedule() {
     },
   });
 }
-
 export function useUpdateStationSlots() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: ({
       id,

@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 export enum BookingStatus {
   PENDING = "PENDING",
   APPROVED = "APPROVED",
@@ -7,7 +6,6 @@ export enum BookingStatus {
   COMPLETED = "COMPLETED",
   CANCELLED = "CANCELLED",
 }
-
 export interface Booking {
   id: string;
   evOwnerId: string;
@@ -17,16 +15,15 @@ export interface Booking {
   stationName: string;
   stationLocation: string;
   slotNumber: number;
-  reservationDate: string; // ISO date string
-  reservationTime: string; // HH:mm format
-  duration: number; // minutes
+  reservationDate: string;
+  reservationTime: string;
+  duration: number;
   status: BookingStatus;
-  createdAt: string; // ISO date string
-  updatedAt: string; // ISO date string
-  qrCode?: string; // For approved bookings
+  createdAt: string;
+  updatedAt: string;
+  qrCode?: string;
   notes?: string;
 }
-
 export interface CreateBookingRequest {
   evOwnerId: string;
   stationId: string;
@@ -36,14 +33,12 @@ export interface CreateBookingRequest {
   duration: number;
   notes?: string;
 }
-
 export interface UpdateBookingRequest {
   reservationDate?: string;
   reservationTime?: string;
   duration?: number;
   notes?: string;
 }
-
 export interface BookingFilters {
   status?: BookingStatus;
   evOwnerId?: string;
@@ -51,8 +46,6 @@ export interface BookingFilters {
   dateFrom?: string;
   dateTo?: string;
 }
-
-// Zod schemas for validation
 export const createBookingSchema = z.object({
   evOwnerId: z.string().min(1, "EV Owner is required"),
   stationId: z.string().min(1, "Station is required"),
@@ -67,7 +60,6 @@ export const createBookingSchema = z.object({
     .max(480, "Maximum duration is 8 hours"),
   notes: z.string().optional(),
 });
-
 export const updateBookingSchema = z.object({
   reservationDate: z.string().optional(),
   reservationTime: z
@@ -81,6 +73,5 @@ export const updateBookingSchema = z.object({
     .optional(),
   notes: z.string().optional(),
 });
-
 export type CreateBookingFormData = z.infer<typeof createBookingSchema>;
 export type UpdateBookingFormData = z.infer<typeof updateBookingSchema>;

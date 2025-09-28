@@ -1,5 +1,4 @@
 "use client";
-
 import {
   LifeBuoy,
   LogOut,
@@ -24,16 +23,13 @@ import { ROUTES, USER_ROLE_LABELS } from "@/constants";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 import { UserRole } from "@/types";
-
 type MenuAction = {
   icon: ComponentType<{ className?: string }>;
   title: string;
   description?: string;
   onSelect: () => void;
 };
-
 const SUPPORT_EMAIL = "support@chargehere.io";
-
 const formatLastLogin = (lastLogin?: string) => {
   if (!lastLogin) return null;
   try {
@@ -48,7 +44,6 @@ const formatLastLogin = (lastLogin?: string) => {
     return null;
   }
 };
-
 const getInitials = (name?: string) => {
   if (!name) return "U";
   const parts = name.trim().split(/\s+/);
@@ -57,25 +52,21 @@ const getInitials = (name?: string) => {
   }
   return `${parts[0]!.charAt(0)}${parts[parts.length - 1]!.charAt(0)}`.toUpperCase();
 };
-
 export function UserMenu({ className }: { className?: string }) {
   const { user, logout } = useAuth();
   const router = useRouter();
-
   const roleMap: Record<string, UserRole> = {
     [UserRole.BACKOFFICE]: UserRole.BACKOFFICE,
     [UserRole.STATION_OPERATOR]: UserRole.STATION_OPERATOR,
     Backoffice: UserRole.BACKOFFICE,
     StationOperator: UserRole.STATION_OPERATOR,
   };
-
   const normalizedRole = user?.role ? roleMap[user.role] : undefined;
   const roleLabel = normalizedRole
     ? USER_ROLE_LABELS[normalizedRole]
     : (user?.role ?? null);
   const lastLogin = formatLastLogin(user?.lastLogin);
   const initials = useMemo(() => getInitials(user?.name), [user?.name]);
-
   const actions: MenuAction[] = [
     {
       icon: UserRound,
@@ -96,7 +87,6 @@ export function UserMenu({ className }: { className?: string }) {
       onSelect: () => router.push(`${ROUTES.PROFILE}#permissions`),
     },
   ];
-
   const supportActions: MenuAction[] = [
     {
       icon: LifeBuoy,
@@ -115,12 +105,10 @@ export function UserMenu({ className }: { className?: string }) {
       onSelect: () => router.push(`${ROUTES.SETTINGS}#team`),
     },
   ];
-
   const handleSignOut = async () => {
     await logout();
     router.push(ROUTES.LOGIN);
   };
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -162,13 +150,11 @@ export function UserMenu({ className }: { className?: string }) {
             ) : null}
           </div>
         </div>
-
         {lastLogin ? (
           <div className="border-b border-white/40 px-4 py-2 text-xs text-[color:var(--foreground-muted)] dark:border-white/10">
             Last active {lastLogin}
           </div>
         ) : null}
-
         <div className="flex flex-col gap-1 p-1">
           {actions.map(action => (
             <DropdownMenuItem
@@ -193,9 +179,7 @@ export function UserMenu({ className }: { className?: string }) {
             </DropdownMenuItem>
           ))}
         </div>
-
         <DropdownMenuSeparator className="bg-white/40 dark:bg-white/10" />
-
         <div className="flex flex-col gap-1 p-1">
           {supportActions.map(action => (
             <DropdownMenuItem
@@ -220,9 +204,7 @@ export function UserMenu({ className }: { className?: string }) {
             </DropdownMenuItem>
           ))}
         </div>
-
         <DropdownMenuSeparator className="bg-white/40 dark:bg-white/10" />
-
         <DropdownMenuItem
           className="text-destructive hover:text-destructive focus:text-destructive flex items-center gap-3 rounded-none px-4 py-3 text-sm font-medium"
           onSelect={event => {

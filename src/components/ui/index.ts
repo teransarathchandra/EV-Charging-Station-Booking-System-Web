@@ -1,4 +1,3 @@
-// shadcn/ui components - auto-generated exports
 export { Badge, badgeVariants } from "./badge";
 export { Button, buttonVariants } from "./button";
 export {
@@ -84,13 +83,9 @@ export {
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 export { Skeleton } from "./skeleton";
 export { LoadingState, ErrorState, EmptyState } from "./states";
-
-// Data table components
 export { DataTable } from "./data-table";
 export { DataTablePagination } from "./data-table-pagination";
 export { DataTableFilters } from "./data-table-filters";
-
-// Typography components
 export {
   PageTitle,
   SectionTitle,

@@ -1,5 +1,4 @@
 "use client";
-
 import { Building2, Mail, RefreshCcw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -10,24 +9,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestSent, setRequestSent] = useState(false);
-
   const { toast } = useToast();
-
   const quietActionClassName = cn(
     "relative inline-flex items-center justify-center rounded-full px-3 py-1 text-sm font-medium text-muted-foreground transition-colors",
     "hover:text-foreground",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]",
     "motion-reduce:transition-none"
   );
-
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     if (!email) {
       toast({
         title: "Email required",
@@ -36,9 +30,7 @@ export default function ForgotPasswordPage() {
       });
       return;
     }
-
     setIsSubmitting(true);
-
     try {
       const response = await fetch("/api/auth/forgot-password", {
         method: "POST",
@@ -48,7 +40,6 @@ export default function ForgotPasswordPage() {
         credentials: "include",
         body: JSON.stringify({ email }),
       });
-
       if (response.ok) {
         setRequestSent(true);
         toast({
@@ -78,7 +69,6 @@ export default function ForgotPasswordPage() {
       setIsSubmitting(false);
     }
   };
-
   return (
     <div className="flex flex-col gap-6">
       <div className="auth-motion-content flex flex-col gap-3">
@@ -98,7 +88,6 @@ export default function ForgotPasswordPage() {
           </div>
           <ThemeToggle />
         </div>
-
         <h1 className="text-foreground text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           Forgot password
         </h1>
@@ -107,7 +96,6 @@ export default function ForgotPasswordPage() {
           password.
         </p>
       </div>
-
       <div className="auth-motion-content--delayed space-y-5">
         <form noValidate className="grid gap-4" onSubmit={handleSubmit}>
           <div className="grid gap-2">
@@ -123,7 +111,6 @@ export default function ForgotPasswordPage() {
               onChange={event => setEmail(event.target.value)}
             />
           </div>
-
           <Button
             aria-busy={isSubmitting}
             className="from-primary via-primary/90 relative w-full overflow-hidden rounded-md bg-gradient-to-br to-indigo-500 text-white shadow-[0_18px_35px_-18px_rgba(99,102,241,0.9)] transition-all hover:-translate-y-[1.5px] hover:shadow-[0_24px_50px_-20px_rgba(99,102,241,0.85)] active:translate-y-[1px] active:shadow-[0_16px_32px_-22px_rgba(67,56,202,0.8)] disabled:translate-y-0 disabled:cursor-not-allowed disabled:shadow-[0_12px_28px_-22px_rgba(99,102,241,0.35)] motion-reduce:translate-y-0 motion-reduce:hover:shadow-[0_18px_35px_-18px_rgba(99,102,241,0.9)] dark:from-indigo-400 dark:via-indigo-500/85 dark:to-violet-500"
@@ -143,7 +130,6 @@ export default function ForgotPasswordPage() {
               "Send reset link"
             )}
           </Button>
-
           {requestSent ? (
             <div className="bg-muted/60 text-muted-foreground flex items-center gap-3 rounded-lg px-4 py-3 text-sm">
               <Mail aria-hidden="true" className="h-4 w-4" />
@@ -154,7 +140,6 @@ export default function ForgotPasswordPage() {
               </span>
             </div>
           ) : null}
-
           <div className="text-muted-foreground flex flex-col items-center justify-center gap-2 pt-2 text-center text-sm sm:flex-row sm:gap-4">
             <span>Remembered your password?</span>
             <Link className={quietActionClassName} href="/login">
@@ -163,7 +148,6 @@ export default function ForgotPasswordPage() {
           </div>
         </form>
       </div>
-
       <div className="auth-motion-content--delayed text-muted-foreground flex flex-col items-center gap-1.5 text-center text-xs">
         <p>
           Need help?{" "}

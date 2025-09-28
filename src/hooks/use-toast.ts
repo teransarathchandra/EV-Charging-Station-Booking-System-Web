@@ -1,14 +1,11 @@
 import type { ReactNode } from "react";
 import { toast as sonnerToast, type ExternalToast } from "sonner";
-
 type ToastVariant = "default" | "destructive" | "success" | "info" | "warning";
-
 type ToastOptions = {
   title?: ReactNode;
   description?: ReactNode;
   variant?: ToastVariant;
 } & Omit<ExternalToast, "description">;
-
 export const useToast = () => {
   const toast = ({
     title,
@@ -20,7 +17,6 @@ export const useToast = () => {
       ...props,
       description,
     };
-
     switch (variant) {
       case "destructive":
         sonnerToast.error(title ?? "Error", payload);
@@ -39,6 +35,5 @@ export const useToast = () => {
         break;
     }
   };
-
   return { toast };
 };

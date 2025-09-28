@@ -1,5 +1,4 @@
 "use client";
-
 import { Building2, CreditCard, Globe2, LockKeyhole, Save } from "lucide-react";
 import { useState } from "react";
 
@@ -17,7 +16,6 @@ import {
 } from "@/components/ui";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
-
 const notificationOptions = [
   {
     id: "activity",
@@ -36,22 +34,18 @@ const notificationOptions = [
     description: "Send invoices, receipts, and payment reminders to my inbox.",
   },
 ];
-
 export default function SettingsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
-
   const [timezone, setTimezone] = useState("America/New_York");
   const [notifications, setNotifications] = useState<Record<string, boolean>>({
     activity: true,
     bookings: true,
     billing: false,
   });
-
   const handleNotificationToggle = (id: string) => {
     setNotifications(prev => ({ ...prev, [id]: !prev[id] }));
   };
-
   const handleSave = () => {
     toast({
       title: "Settings updated",
@@ -59,7 +53,6 @@ export default function SettingsPage() {
       variant: "success",
     });
   };
-
   return (
     <div className="flex-1 space-y-8">
       <PageHeader
@@ -75,7 +68,6 @@ export default function SettingsPage() {
           Save all changes
         </Button>
       </PageHeader>
-
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="border border-white/60 shadow-[0_32px_60px_-40px_rgba(15,23,42,0.35)] lg:col-span-2 dark:border-white/10">
           <CardHeader className="space-y-1">
@@ -127,7 +119,6 @@ export default function SettingsPage() {
             </div>
           </CardContent>
         </Card>
-
         <Card className="border border-white/60 shadow-[0_28px_48px_-30px_rgba(79,70,229,0.4)] dark:border-white/10">
           <CardHeader className="space-y-1">
             <CardTitle>Workspace owner</CardTitle>
@@ -157,7 +148,6 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
       </div>
-
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="border border-white/60 shadow-[0_32px_60px_-40px_rgba(79,70,229,0.45)] lg:col-span-2 dark:border-white/10">
           <CardHeader className="space-y-1">
@@ -197,7 +187,6 @@ export default function SettingsPage() {
             ))}
           </CardContent>
         </Card>
-
         <Card className="border border-white/60 shadow-[0_28px_48px_-30px_rgba(15,23,42,0.4)] dark:border-white/10">
           <CardHeader className="space-y-1">
             <CardTitle>Security controls</CardTitle>

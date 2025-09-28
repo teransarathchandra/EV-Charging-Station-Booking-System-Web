@@ -1,7 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-
 const rowCount = 5;
-
 export default function StationsLoading() {
   return (
     <div className="space-y-6">
@@ -15,7 +13,6 @@ export default function StationsLoading() {
           <Skeleton className="h-10 w-28" />
         </div>
       </div>
-
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => (
           <div
@@ -27,7 +24,6 @@ export default function StationsLoading() {
           </div>
         ))}
       </div>
-
       <div className="rounded-xl border border-[color:var(--border-subtle)] bg-[color:var(--card)] p-4 shadow-sm">
         <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <Skeleton className="h-10 w-full max-w-xs" />
@@ -36,7 +32,6 @@ export default function StationsLoading() {
             <Skeleton className="h-10 w-24" />
           </div>
         </div>
-
         <div className="space-y-3">
           {Array.from({ length: rowCount }).map((_, index) => (
             <div

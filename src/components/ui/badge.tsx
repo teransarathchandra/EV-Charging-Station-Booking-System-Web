@@ -3,7 +3,6 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { cn } from "@/lib/utils/index";
-
 const badgeVariants = cva(
   [
     "inline-flex items-center justify-center whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-medium",
@@ -54,7 +53,6 @@ const badgeVariants = cva(
     },
   }
 );
-
 function Badge({
   className,
   variant,
@@ -64,7 +62,6 @@ function Badge({
 }: React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot : "span";
-
   return (
     <Comp
       className={cn(badgeVariants({ variant, size }), className)}
@@ -73,5 +70,4 @@ function Badge({
     />
   );
 }
-
 export { Badge, badgeVariants };

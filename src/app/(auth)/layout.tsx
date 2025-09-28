@@ -1,13 +1,10 @@
 "use client";
-
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { SectionTransition } from "@/components/layout/route-transition";
-
 export default function AuthLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-
   return (
     <div className="bg-background relative isolate min-h-screen overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">

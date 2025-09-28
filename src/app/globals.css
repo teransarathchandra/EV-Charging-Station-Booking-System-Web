@@ -1,87 +1,67 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "../styles/theme.css";
-
 @custom-variant dark (&:is(.dark *));
-
-/* Tailwind v4 theme configuration - map design tokens to utilities */
 @theme {
-  /* Colors - Override Tailwind defaults with our design tokens */
   --color-background: var(--background);
   --color-background-muted: var(--background-muted);
   --color-background-subtle: var(--background-subtle);
   --color-foreground: var(--foreground);
   --color-foreground-muted: var(--foreground-muted);
   --color-foreground-subtle: var(--foreground-subtle);
-
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-foreground: var(--primary-foreground);
-
   --color-secondary: var(--secondary);
   --color-secondary-hover: var(--secondary-hover);
   --color-secondary-foreground: var(--secondary-foreground);
-
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
-
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-
   --color-border-subtle: var(--border-subtle);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
-
   --color-input: var(--input);
   --color-input-foreground: var(--input-foreground);
-
   --color-ring: var(--ring);
   --color-ring-offset: var(--ring-offset);
-
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-
   --color-destructive: var(--destructive);
   --color-destructive-hover: var(--destructive-hover);
   --color-destructive-subtle: var(--destructive-subtle);
   --color-destructive-foreground: var(--destructive-foreground);
-
   --color-success: var(--success);
   --color-success-hover: var(--success-hover);
   --color-success-subtle: var(--success-subtle);
   --color-success-foreground: var(--success-foreground);
-
   --color-warning: var(--warning);
   --color-warning-hover: var(--warning-hover);
   --color-warning-subtle: var(--warning-subtle);
   --color-warning-foreground: var(--warning-foreground);
-
-  /* Use standard Tailwind color names with our semantic colors */
   --color-emerald-50: var(--color-success-50);
   --color-emerald-100: var(--color-success-100);
   --color-emerald-500: var(--color-success-500);
   --color-emerald-600: var(--color-success-600);
   --color-emerald-700: var(--color-success-700);
   --color-emerald-900: var(--color-success-900);
-
   --color-amber-50: var(--color-warning-50);
   --color-amber-100: var(--color-warning-100);
   --color-amber-500: var(--color-warning-500);
   --color-amber-600: var(--color-warning-600);
   --color-amber-700: var(--color-warning-700);
   --color-amber-900: var(--color-warning-900);
-
   --color-rose-50: var(--color-danger-50);
   --color-rose-100: var(--color-danger-100);
   --color-rose-500: var(--color-danger-500);
   --color-rose-600: var(--color-danger-600);
   --color-rose-700: var(--color-danger-700);
   --color-rose-900: var(--color-danger-900);
-
   --color-slate-50: var(--color-neutral-50);
   --color-slate-100: var(--color-neutral-100);
   --color-slate-150: var(--color-neutral-150);
@@ -98,7 +78,6 @@
   --color-slate-800: var(--color-neutral-800);
   --color-slate-900: var(--color-neutral-900);
   --color-slate-950: var(--color-neutral-950);
-
   --color-indigo-50: var(--color-brand-50);
   --color-indigo-100: var(--color-brand-100);
   --color-indigo-200: var(--color-brand-200);
@@ -110,12 +89,8 @@
   --color-indigo-800: var(--color-brand-800);
   --color-indigo-900: var(--color-brand-900);
   --color-indigo-950: var(--color-brand-950);
-
-  /* Font families */
   --font-family-sans: var(--font-sans);
   --font-family-mono: var(--font-mono);
-
-  /* Typography - Font Sizes */
   --font-size-xs: var(--font-size-xs);
   --font-size-sm: var(--font-size-sm);
   --font-size-base: var(--font-size-base);
@@ -129,24 +104,18 @@
   --font-size-7xl: var(--font-size-7xl);
   --font-size-8xl: var(--font-size-8xl);
   --font-size-9xl: var(--font-size-9xl);
-
-  /* Line Heights */
   --line-height-none: var(--line-height-none);
   --line-height-tight: var(--line-height-tight);
   --line-height-snug: var(--line-height-snug);
   --line-height-normal: var(--line-height-normal);
   --line-height-relaxed: var(--line-height-relaxed);
   --line-height-loose: var(--line-height-loose);
-
-  /* Letter Spacing */
   --letter-spacing-tighter: var(--letter-spacing-tighter);
   --letter-spacing-tight: var(--letter-spacing-tight);
   --letter-spacing-normal: var(--letter-spacing-normal);
   --letter-spacing-wide: var(--letter-spacing-wide);
   --letter-spacing-wider: var(--letter-spacing-wider);
   --letter-spacing-widest: var(--letter-spacing-widest);
-
-  /* Font Weights */
   --font-weight-thin: var(--font-weight-thin);
   --font-weight-light: var(--font-weight-light);
   --font-weight-normal: var(--font-weight-normal);
@@ -155,8 +124,6 @@
   --font-weight-bold: var(--font-weight-bold);
   --font-weight-extrabold: var(--font-weight-extrabold);
   --font-weight-black: var(--font-weight-black);
-
-  /* Spacing - Map to standard Tailwind scale */
   --spacing-px: 1px;
   --spacing-0: 0px;
   --spacing-0_5: var(--spacing-0-5);
@@ -184,8 +151,6 @@
   --spacing-48: var(--spacing-48);
   --spacing-56: var(--spacing-56);
   --spacing-64: var(--spacing-64);
-
-  /* Border radius using standard Tailwind names */
   --radius-none: 0px;
   --radius-sm: var(--radius-sm);
   --radius-DEFAULT: var(--radius-base);
@@ -195,8 +160,6 @@
   --radius-2xl: var(--radius-2xl);
   --radius-3xl: var(--radius-3xl);
   --radius-full: 9999px;
-
-  /* Shadows */
   --shadow-sm: var(--shadow-sm);
   --shadow: var(--shadow-base);
   --shadow-md: var(--shadow-md);
@@ -204,8 +167,6 @@
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
   --shadow-inner: var(--shadow-inner);
-
-  /* Motion & easing */
   --duration-75: var(--duration-75);
   --duration-100: var(--duration-100);
   --duration-150: var(--duration-150);
@@ -217,14 +178,12 @@
   --duration-fast: var(--motion-duration-fast);
   --duration-base: var(--motion-duration-base);
   --duration-slow: var(--motion-duration-slow);
-
   --ease-linear: var(--motion-ease-linear);
   --ease-in: var(--motion-ease-standard);
   --ease-out: var(--motion-ease-standard);
   --ease-in-out: var(--motion-ease-standard);
   --ease-emphasized: var(--motion-ease-emphasized);
 }
-
 @layer base {
   * {
     border-color: var(--border);
@@ -232,7 +191,6 @@
     outline-width: var(--focus-ring-width);
     outline-offset: var(--focus-ring-offset);
   }
-  
   body {
     background-color: var(--background);
     color: var(--foreground);
@@ -241,10 +199,12 @@
     font-weight: var(--text-body-weight);
     line-height: var(--text-body-line-height);
     letter-spacing: var(--text-body-spacing);
-    font-feature-settings: "liga" 1, "kern" 1, "tnum" 0;
+    font-feature-settings:
+      "liga" 1,
+      "kern" 1,
+      "tnum" 0;
     text-rendering: optimizeLegibility;
   }
-
   h1,
   h2,
   h3,
@@ -256,25 +216,21 @@
     letter-spacing: var(--letter-spacing-tight);
     margin: 0 0 0.5rem;
   }
-
   h1 {
     font-size: var(--text-page-title-size);
     line-height: var(--text-page-title-line-height);
     letter-spacing: var(--text-page-title-spacing);
   }
-
   h2 {
     font-size: var(--text-section-title-size);
     line-height: var(--text-section-title-line-height);
     letter-spacing: var(--text-section-title-spacing);
   }
-
   h3 {
     font-size: var(--text-card-title-size);
     line-height: var(--text-card-title-line-height);
     letter-spacing: var(--text-card-title-spacing);
   }
-
   h4,
   h5,
   h6 {
@@ -282,31 +238,21 @@
     line-height: var(--text-label-line-height);
     letter-spacing: var(--text-label-spacing);
   }
-
   p {
     margin: 0 0 1rem;
   }
-
   p:last-child {
     margin-bottom: 0;
   }
-
   strong {
     font-weight: var(--font-weight-semibold);
   }
-
   small {
     font-size: var(--text-body-sm-size);
     line-height: var(--text-body-sm-line-height);
   }
 }
-
-/* ==========================================================================
-   TYPOGRAPHY UTILITY CLASSES - Semantic Text Styles
-   ========================================================================== */
-
 @layer components {
-  /* Page Title - Main page headings */
   .text-page-title {
     font-size: var(--text-page-title-size);
     font-weight: var(--text-page-title-weight);
@@ -315,8 +261,6 @@
     color: var(--foreground);
     text-wrap: balance;
   }
-
-  /* Section Title - Section headings */  
   .text-section-title {
     font-size: var(--text-section-title-size);
     font-weight: var(--text-section-title-weight);
@@ -325,8 +269,6 @@
     color: var(--foreground);
     text-wrap: balance;
   }
-
-  /* Card Title - Card and component headings */
   .text-card-title {
     font-size: var(--text-card-title-size);
     font-weight: var(--text-card-title-weight);
@@ -335,8 +277,6 @@
     color: var(--foreground);
     text-wrap: pretty;
   }
-
-  /* Subtitle - Supporting text for headings */
   .text-subtitle {
     font-size: var(--text-subtitle-size);
     font-weight: var(--text-subtitle-weight);
@@ -345,8 +285,6 @@
     color: var(--muted-foreground);
     text-wrap: balance;
   }
-
-  /* Body Text - Default paragraph text */
   .text-body {
     font-size: var(--text-body-size);
     font-weight: var(--text-body-weight);
@@ -354,8 +292,6 @@
     letter-spacing: var(--text-body-spacing);
     color: var(--foreground);
   }
-
-  /* Body Small - Smaller body text */
   .text-body-sm {
     font-size: var(--text-body-sm-size);
     font-weight: var(--text-body-sm-weight);
@@ -363,8 +299,6 @@
     letter-spacing: var(--text-body-sm-spacing);
     color: var(--foreground);
   }
-
-  /* Caption - Small descriptive text */
   .text-caption {
     font-size: var(--text-caption-size);
     font-weight: var(--text-caption-weight);
@@ -374,8 +308,6 @@
     text-transform: uppercase;
     text-wrap: pretty;
   }
-
-  /* Label - Form labels and UI labels */
   .text-label {
     font-size: var(--text-label-size);
     font-weight: var(--text-label-weight);
@@ -384,8 +316,6 @@
     color: var(--foreground);
     text-transform: uppercase;
   }
-
-  /* Code - Inline code and code blocks */
   .text-code {
     font-family: var(--font-mono);
     font-size: var(--text-code-size);
@@ -398,8 +328,6 @@
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-subtle);
   }
-
-  /* Link Styles */
   .text-link {
     color: var(--primary);
     text-decoration: underline;
@@ -407,54 +335,39 @@
     text-decoration-thickness: 1px;
     transition: var(--transition-colors);
   }
-
   .text-link:hover {
     color: var(--primary-hover);
     text-decoration-thickness: 2px;
   }
-
   .text-link:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
-
-  /* Muted text variations */
   .text-muted {
     color: var(--muted-foreground);
   }
-
   .text-subtle {
     color: var(--foreground-subtle);
   }
-
-  /* Status text colors */
   .text-success {
     color: var(--color-success-700);
   }
-
   .text-warning {
     color: var(--color-warning-700);
   }
-
   .text-danger {
     color: var(--color-danger-700);
   }
-
-  /* Dark mode adjustments */
   .dark .text-success {
     color: var(--color-success-400);
   }
-
   .dark .text-warning {
     color: var(--color-warning-400);
   }
-
   .dark .text-danger {
     color: var(--color-danger-400);
   }
-
-  /* Empty State Typography */
   .text-empty-state-title {
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
@@ -462,7 +375,6 @@
     color: var(--foreground);
     margin-bottom: 0.5rem;
   }
-
   .text-empty-state-description {
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-normal);
@@ -472,18 +384,15 @@
     margin-left: auto;
     margin-right: auto;
   }
-
-  /* Reading optimized text blocks */
   .text-prose {
     font-size: var(--text-body-size);
     font-weight: var(--text-body-weight);
     line-height: var(--text-body-line-height);
     color: var(--foreground);
-    max-width: 70ch; /* Optimal reading width */
+    max-width: 70ch;
     display: grid;
     gap: 1.25rem;
   }
-
   .text-prose h1,
   .text-prose h2,
   .text-prose h3 {
@@ -491,51 +400,42 @@
     letter-spacing: var(--text-section-title-spacing);
     text-wrap: balance;
   }
-
   .text-prose h1 {
     font-size: var(--text-section-title-size);
     line-height: var(--text-section-title-line-height);
   }
-
   .text-prose h2 {
     font-size: var(--text-card-title-size);
     line-height: var(--text-card-title-line-height);
   }
-
   .text-prose h3 {
     font-size: var(--text-subtitle-size);
     line-height: var(--text-subtitle-line-height);
   }
-
   .text-prose a {
     color: var(--primary);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-
   .text-prose a:hover {
     color: var(--primary-hover);
   }
-
   .text-prose ul,
   .text-prose ol {
     padding-inline-start: 1.5rem;
   }
-
   .text-prose blockquote {
     border-inline-start: 3px solid var(--border);
     padding-inline-start: 1rem;
     color: var(--foreground-muted);
     font-style: italic;
   }
-
   .text-prose code {
     background-color: var(--muted);
     border-radius: var(--radius-sm);
     padding: 0 0.35em;
   }
 }
-
 @layer utilities {
   @keyframes route-fade-slide {
     0% {
@@ -547,7 +447,6 @@
       transform: translateY(0) scale(1);
     }
   }
-
   @keyframes section-fade-in {
     0% {
       opacity: 0;
@@ -558,28 +457,23 @@
       transform: translateY(0);
     }
   }
-
   .route-transition {
     position: relative;
     opacity: 1;
     will-change: transform, opacity;
   }
-
   .route-transition.route-transition--active {
     animation: route-fade-slide var(--motion-duration-base)
       var(--motion-ease-standard);
     animation-fill-mode: both;
   }
-
   .page-loading {
     isolation: isolate;
   }
-
   .page-loading__indicator {
     transform: translateX(-65%);
     animation: page-loading-progress 1.1s ease-in-out infinite;
   }
-
   @keyframes page-loading-progress {
     0% {
       transform: translateX(-65%);
@@ -591,138 +485,116 @@
       transform: translateX(110%);
     }
   }
-
   .section-transition {
     opacity: 1;
     will-change: transform, opacity;
   }
-
   .section-transition.section-transition--active {
     animation: section-fade-in var(--motion-duration-fast)
       var(--motion-ease-standard);
     animation-fill-mode: both;
   }
-
   @media (prefers-reduced-motion: reduce) {
     .route-transition.route-transition--active,
     .section-transition.section-transition--active {
       animation: none;
     }
-
     .page-loading__indicator {
       animation: none;
       transform: translateX(0);
     }
   }
-
   .interactive-scale {
-    transition: transform var(--motion-duration-fast) var(--motion-ease-standard),
+    transition:
+      transform var(--motion-duration-fast) var(--motion-ease-standard),
       box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
     will-change: transform;
   }
-
   @media (prefers-reduced-motion: no-preference) {
     .interactive-scale:hover {
       transform: translateY(-1px) scale(1.01);
     }
-
     .interactive-scale:active,
     .interactive-scale[data-pressed="true"] {
       transform: scale(0.99);
     }
   }
-
   .interactive-elevate {
-    transition: transform var(--motion-duration-base) var(--motion-ease-standard),
+    transition:
+      transform var(--motion-duration-base) var(--motion-ease-standard),
       box-shadow var(--motion-duration-base) var(--motion-ease-standard),
       border-color var(--motion-duration-fast) var(--motion-ease-standard);
     box-shadow: var(--shadow-sm);
     will-change: transform, box-shadow;
   }
-
   @media (prefers-reduced-motion: no-preference) {
     .interactive-elevate:hover,
     .interactive-elevate:focus-visible {
       transform: translateY(-2px);
       box-shadow: var(--shadow-md);
     }
-
     .interactive-elevate:active {
       transform: translateY(0);
       box-shadow: var(--shadow-sm);
     }
   }
-
   .interactive-nav {
-    transition: background-color var(--motion-duration-fast)
-        var(--motion-ease-standard),
+    transition:
+      background-color var(--motion-duration-fast) var(--motion-ease-standard),
       color var(--motion-duration-fast) var(--motion-ease-standard),
       transform var(--motion-duration-fast) var(--motion-ease-standard);
     will-change: transform;
   }
-
   @media (prefers-reduced-motion: no-preference) {
     .interactive-nav:hover {
       transform: translateX(2px);
     }
-
     .interactive-nav:active {
       transform: translateX(1px);
     }
   }
-
   .interactive-fade-in {
     transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
   }
-
   .interactive-fade-in[data-state="closed"] {
     opacity: 0.85;
   }
-
   .auth-motion-card,
   .auth-motion-content,
   .auth-motion-content--delayed {
     opacity: 0;
   }
-
   .auth-motion-card {
     animation: auth-card-enter 0.32s var(--motion-ease-emphasized) forwards;
   }
-
   .auth-motion-content {
     animation: auth-content-rise 0.34s var(--motion-ease-standard) forwards;
     animation-delay: 0.08s;
   }
-
   .auth-motion-content--delayed {
     animation: auth-content-rise 0.4s var(--motion-ease-standard) forwards;
     animation-delay: 0.18s;
   }
-
   @keyframes auth-card-enter {
     from {
       opacity: 0;
       transform: translateY(24px) scale(0.98);
     }
-
     to {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
   }
-
   @keyframes auth-content-rise {
     from {
       opacity: 0;
       transform: translateY(18px);
     }
-
     to {
       opacity: 1;
       transform: translateY(0);
     }
   }
-
   @media (prefers-reduced-motion: reduce) {
     .auth-motion-card,
     .auth-motion-content,
@@ -732,12 +604,10 @@
       transform: none;
     }
   }
-
   .interactive-fade-in[data-state="open"],
   .interactive-fade-in:hover {
     opacity: 1;
   }
-
   @keyframes skeleton-wave {
     0% {
       transform: translateX(-100%);
@@ -746,7 +616,6 @@
       transform: translateX(100%);
     }
   }
-
   .skeleton-shimmer::after {
     content: "";
     position: absolute;
@@ -762,12 +631,10 @@
       var(--motion-ease-standard) infinite;
     opacity: 0.6;
   }
-
   @media (prefers-reduced-motion: reduce) {
     .skeleton-shimmer::after {
       animation: none;
     }
-
     .state-loading-spinner {
       animation: none !important;
     }

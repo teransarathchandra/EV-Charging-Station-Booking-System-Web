@@ -1,5 +1,4 @@
 "use client";
-
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -31,73 +30,50 @@ import {
   TableHeader,
   TableRow,
 } from "./table";
-
 export function DataTable<T>({
   data,
   columns,
   loading = false,
   error,
-
-  // Pagination
   pagination,
   onPageChange,
   onPageSizeChange,
   pageSizeOptions = [5, 10, 20, 50],
-
-  // Search
   searchable = true,
   searchPlaceholder = "Search...",
   searchQuery = "",
   onSearchChange,
-
-  // Filtering
   filters = [],
   filterValues = {},
   onFilterChange,
-
-  // Sorting
   sortable = true,
   sorting = [],
   onSortChange,
-
-  // Actions
   actions = [],
-
-  // Selection
   selectable = false,
   selectedItems = [],
   onSelectionChange,
   getItemId = item => (item as { id: string }).id,
-
-  // Styling
   className,
   emptyMessage = "No data available",
   showHeader = true,
-
-  // Presentation
   density,
   stickyHeader = true,
   tableContainerClassName,
 }: DataTableProps<T>) {
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
-
   useEffect(() => {
     setLocalSearchQuery(searchQuery);
   }, [searchQuery]);
-
   const resolvedDensity = density ?? "comfortable";
-
   const handleSearchChange = (value: string) => {
     setLocalSearchQuery(value);
     onSearchChange?.(value);
   };
-
   const handleSortChange = (columnKey: string) => {
     if (!sortable || !onSortChange) return;
-
     const existingSortIndex = sorting.findIndex(sort => sort.key === columnKey);
     let newSorting: SortConfig[];
-
     if (existingSortIndex >= 0) {
       const existingSort = sorting[existingSortIndex];
       if (existingSort.direction === "asc") {
@@ -115,10 +91,8 @@ export function DataTable<T>({
     } else {
       newSorting = [{ key: columnKey, direction: "asc" }, ...sorting];
     }
-
     onSortChange(newSorting);
   };
-
   const getSortIcon = (columnKey: string) => {
     const sortConfig = sorting.find(sort => sort.key === columnKey);
     if (!sortConfig) {
@@ -135,17 +109,13 @@ export function DataTable<T>({
       <ChevronDownIcon aria-hidden="true" className="h-4 w-4" />
     );
   };
-
   const isSelected = (item: T) => {
     if (!selectable) return false;
-
     const id = getItemId(item);
     return selectedItems.some(selected => getItemId(selected) === id);
   };
-
   const toggleSelection = (item: T) => {
     if (!selectable || !onSelectionChange) return;
-
     const id = getItemId(item);
     if (isSelected(item)) {
       onSelectionChange(
@@ -155,17 +125,14 @@ export function DataTable<T>({
       onSelectionChange([...selectedItems, item]);
     }
   };
-
   const toggleAllSelection = () => {
     if (!selectable || !onSelectionChange) return;
-
     if (selectedItems.length === data.length) {
       onSelectionChange([]);
     } else {
       onSelectionChange([...data]);
     }
   };
-
   const totalColumns =
     columns.length + (selectable ? 1 : 0) + (actions.length > 0 ? 1 : 0);
   const showToolbar = searchable || filters.length > 0;
@@ -181,7 +148,6 @@ export function DataTable<T>({
         ? "sm:justify-end"
         : undefined
   );
-
   if (error) {
     return (
       <div
@@ -192,7 +158,6 @@ export function DataTable<T>({
       </div>
     );
   }
-
   return (
     <div className={cn("space-y-4", className)}>
       {showToolbar && (
@@ -217,7 +182,6 @@ export function DataTable<T>({
               />
             </div>
           )}
-
           {filters.length > 0 && (
             <div className="flex justify-end">
               <DataTableFilters
@@ -229,7 +193,6 @@ export function DataTable<T>({
           )}
         </div>
       )}
-
       <Table
         containerClassName={resolvedTableContainerClassName}
         density={resolvedDensity}
@@ -268,7 +231,6 @@ export function DataTable<T>({
                     : column.align === "right"
                       ? "text-right"
                       : undefined;
-
                 return (
                   <TableHead
                     aria-sort={ariaSort}
@@ -323,7 +285,6 @@ export function DataTable<T>({
           ) : (
             data.map(item => {
               const rowIsSelected = selectable && isSelected(item);
-
               return (
                 <TableRow
                   className={rowIsSelected ? "bg-muted/40" : undefined}
@@ -352,7 +313,6 @@ export function DataTable<T>({
                         : column.align === "right"
                           ? "text-right"
                           : undefined;
-
                     return (
                       <TableCell
                         className={cellAlignment}
@@ -402,7 +362,6 @@ export function DataTable<T>({
           )}
         </TableBody>
       </Table>
-
       {pagination && (
         <DataTablePagination
           pageSizeOptions={pageSizeOptions}

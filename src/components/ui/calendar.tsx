@@ -1,5 +1,4 @@
 "use client";
-
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -11,7 +10,6 @@ import { DayPicker, getDefaultClassNames } from "react-day-picker";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils/index";
-
 function Calendar({
   className,
   classNames,
@@ -25,7 +23,6 @@ function Calendar({
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 }) {
   const defaultClassNames = getDefaultClassNames();
-
   return (
     <DayPicker
       captionLayout={captionLayout}
@@ -137,7 +134,6 @@ function Calendar({
               <ChevronLeftIcon className={cn("size-4", className)} {...props} />
             );
           }
-
           if (orientation === "right") {
             return (
               <ChevronRightIcon
@@ -146,7 +142,6 @@ function Calendar({
               />
             );
           }
-
           return (
             <ChevronDownIcon className={cn("size-4", className)} {...props} />
           );
@@ -172,7 +167,6 @@ function Calendar({
     />
   );
 }
-
 function CalendarDayButton({
   className,
   day,
@@ -180,12 +174,10 @@ function CalendarDayButton({
   ...props
 }: React.ComponentProps<typeof DayButton>) {
   const defaultClassNames = getDefaultClassNames();
-
   const ref = React.useRef<HTMLButtonElement>(null);
   React.useEffect(() => {
     if (modifiers.focused) ref.current?.focus();
   }, [modifiers.focused]);
-
   return (
     <Button
       data-day={day.date.toLocaleDateString()}
@@ -210,5 +202,4 @@ function CalendarDayButton({
     />
   );
 }
-
 export { Calendar, CalendarDayButton };

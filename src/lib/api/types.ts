@@ -1,10 +1,30 @@
 export interface ApiResponse<T = unknown> {
-  data?: T;
-  error?: string;
+  data: T | null;
+  error: string | null;
+  status: number;
+}
+export interface BackendError {
+  title?: string;
   message?: string;
+  detail?: string;
+  type?: string;
   status?: number;
 }
-
+export type SuccessResponse<T> = {
+  data: T;
+  error: null;
+  status: number;
+};
+export type ErrorResponse = {
+  data: null;
+  error: string;
+  status: number;
+};
+export interface RequestConfig {
+  timeout?: number;
+  retries?: number;
+  headers?: Record<string, string>;
+}
 export interface PaginationParams {
   page?: number;
   limit?: number;
@@ -12,7 +32,6 @@ export interface PaginationParams {
   sort?: string;
   order?: "asc" | "desc";
 }
-
 export interface PaginatedResponse<T> {
   data: T[];
   pagination: {
@@ -24,14 +43,12 @@ export interface PaginatedResponse<T> {
     hasPrev: boolean;
   };
 }
-
 export interface ApiError {
   message: string;
   status: number;
   code?: string;
   details?: Record<string, unknown>;
 }
-
 export class ApiException extends Error {
   constructor(
     public status: number,
@@ -43,10 +60,7 @@ export class ApiException extends Error {
     this.name = "ApiException";
   }
 }
-
-// Query key factories for consistent cache keys
 export const queryKeys = {
-  // EV Owners
   evOwners: {
     all: ["evOwners"] as const,
     lists: () => [...queryKeys.evOwners.all, "list"] as const,
@@ -55,8 +69,6 @@ export const queryKeys = {
     details: () => [...queryKeys.evOwners.all, "detail"] as const,
     detail: (id: string) => [...queryKeys.evOwners.details(), id] as const,
   },
-
-  // Charging Stations
   stations: {
     all: ["stations"] as const,
     lists: () => [...queryKeys.stations.all, "list"] as const,
@@ -67,8 +79,6 @@ export const queryKeys = {
     availability: (id: string) =>
       [...queryKeys.stations.detail(id), "availability"] as const,
   },
-
-  // Bookings
   bookings: {
     all: ["bookings"] as const,
     lists: () => [...queryKeys.bookings.all, "list"] as const,
@@ -81,8 +91,6 @@ export const queryKeys = {
     byOwner: (ownerId: string) =>
       [...queryKeys.bookings.all, "byOwner", ownerId] as const,
   },
-
-  // Users (for admin)
   users: {
     all: ["users"] as const,
     lists: () => [...queryKeys.users.all, "list"] as const,
@@ -91,8 +99,6 @@ export const queryKeys = {
     details: () => [...queryKeys.users.all, "detail"] as const,
     detail: (id: string) => [...queryKeys.users.details(), id] as const,
   },
-
-  // Dashboard stats
   dashboard: {
     all: ["dashboard"] as const,
     stats: () => [...queryKeys.dashboard.all, "stats"] as const,

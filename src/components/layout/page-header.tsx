@@ -4,12 +4,10 @@ import { Fragment } from "react";
 
 import { PageTitle, BodyText } from "@/components/ui";
 import { cn } from "@/lib/utils";
-
 interface BreadcrumbItem {
   label: string;
   href?: string;
 }
-
 interface PageHeaderProps {
   title: string;
   description?: string;
@@ -17,7 +15,6 @@ interface PageHeaderProps {
   children?: React.ReactNode;
   className?: string;
 }
-
 export function PageHeader({
   title,
   description,
@@ -35,7 +32,7 @@ export function PageHeader({
       <span className="pointer-events-none absolute top-1/2 -left-24 h-56 w-56 -translate-y-1/2 rounded-full bg-indigo-500/15 blur-3xl" />
       <span className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-sky-400/20 blur-3xl dark:bg-sky-500/20" />
       <span className="pointer-events-none absolute bottom-0 left-1/3 h-32 w-32 rounded-full bg-white/30 blur-3xl dark:bg-slate-950/50" />
-      {/* Breadcrumbs */}
+      {}
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav
           aria-label="Breadcrumb"
@@ -66,8 +63,7 @@ export function PageHeader({
           </ol>
         </nav>
       )}
-
-      {/* Header Content */}
+      {}
       <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-2">
           <PageTitle>{title}</PageTitle>
@@ -75,8 +71,7 @@ export function PageHeader({
             <BodyText className="max-w-2xl">{description}</BodyText>
           )}
         </div>
-
-        {/* Action Area */}
+        {}
         {children && (
           <div className="md:backdrop-blur-0 flex flex-col gap-2 rounded-2xl bg-white/50 p-3 shadow-sm backdrop-blur-sm md:flex-row md:items-center md:gap-3 md:bg-transparent md:p-0 md:shadow-none">
             {children}

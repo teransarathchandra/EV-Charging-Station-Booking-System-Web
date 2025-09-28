@@ -1,5 +1,4 @@
 "use client";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarIcon,
@@ -50,19 +49,13 @@ import {
   bookingValidation,
 } from "@/hooks";
 import { createBookingSchema, type CreateBookingFormData } from "@/types";
-
 export function BookingFormDialog() {
   const [isOpen, setIsOpen] = useState(false);
-
-  // Get EV Owners and Stations for selection
   const { data: evOwnersResponse } = useEvOwners({ limit: 100 });
   const { data: stationsResponse } = useStations({ limit: 100 });
-
   const evOwners = evOwnersResponse?.data || [];
   const stations = stationsResponse?.data || [];
-
   const createBooking = useCreateBooking();
-
   const form = useForm<CreateBookingFormData>({
     resolver: zodResolver(createBookingSchema),
     defaultValues: {
@@ -71,32 +64,27 @@ export function BookingFormDialog() {
       slotNumber: 1,
       reservationDate: "",
       reservationTime: "",
-      duration: 60, // Default 1 hour
+      duration: 60,
       notes: "",
     },
   });
-
   const handleSubmit = async (data: CreateBookingFormData) => {
-    // Validate business rules
     if (!bookingValidation.isWithinSevenDays(data.reservationDate)) {
       form.setError("reservationDate", {
         message: "Booking must be within 7 days from today",
       });
       return;
     }
-
     const reservationDateTime = new Date(
       `${data.reservationDate}T${data.reservationTime}`
     );
     const now = new Date();
-
     if (reservationDateTime <= now) {
       form.setError("reservationTime", {
         message: "Reservation cannot be in the past",
       });
       return;
     }
-
     try {
       await createBooking.mutateAsync(data);
       setIsOpen(false);
@@ -105,10 +93,8 @@ export function BookingFormDialog() {
       console.error("Failed to create booking:", error);
     }
   };
-
   const selectedStation = stations.find(s => s.id === form.watch("stationId"));
   const maxSlots = selectedStation?.totalSlots || 1;
-
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
@@ -117,7 +103,6 @@ export function BookingFormDialog() {
           Create Booking
         </Button>
       </DialogTrigger>
-
       <DialogContent className="max-h-[90vh] w-[95vw] max-w-2xl overflow-y-auto">
         <DialogHeader className="space-y-3 border-b pb-6">
           <DialogTitle className="flex items-center gap-3 text-xl">
@@ -132,14 +117,13 @@ export function BookingFormDialog() {
             scheduled time.
           </DialogDescription>
         </DialogHeader>
-
         <Form {...form}>
           <form
             className="space-y-6"
             onSubmit={form.handleSubmit(handleSubmit)}
           >
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {/* EV Owner Selection */}
+              {}
               <FormField
                 control={form.control}
                 name="evOwnerId"
@@ -167,8 +151,7 @@ export function BookingFormDialog() {
                   </FormItem>
                 )}
               />
-
-              {/* Station Selection */}
+              {}
               <FormField
                 control={form.control}
                 name="stationId"
@@ -197,9 +180,8 @@ export function BookingFormDialog() {
                 )}
               />
             </div>
-
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {/* Slot Number */}
+              {}
               <FormField
                 control={form.control}
                 name="slotNumber"
@@ -232,8 +214,7 @@ export function BookingFormDialog() {
                   </FormItem>
                 )}
               />
-
-              {/* Reservation Date */}
+              {}
               <FormField
                 control={form.control}
                 name="reservationDate"
@@ -259,8 +240,7 @@ export function BookingFormDialog() {
                   </FormItem>
                 )}
               />
-
-              {/* Reservation Time */}
+              {}
               <FormField
                 control={form.control}
                 name="reservationTime"
@@ -282,8 +262,7 @@ export function BookingFormDialog() {
                 )}
               />
             </div>
-
-            {/* Duration */}
+            {}
             <FormField
               control={form.control}
               name="duration"
@@ -321,8 +300,7 @@ export function BookingFormDialog() {
                 </FormItem>
               )}
             />
-
-            {/* Notes */}
+            {}
             <FormField
               control={form.control}
               name="notes"
@@ -344,7 +322,6 @@ export function BookingFormDialog() {
                 </FormItem>
               )}
             />
-
             <div className="mt-6 flex justify-end gap-3 border-t pt-6">
               <Button
                 size="lg"

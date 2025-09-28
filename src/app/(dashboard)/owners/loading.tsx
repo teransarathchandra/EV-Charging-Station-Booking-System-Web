@@ -1,7 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-
 const skeletonRows = Array.from({ length: 4 });
-
 export default function OwnersLoading() {
   return (
     <div className="space-y-6">
@@ -15,7 +13,6 @@ export default function OwnersLoading() {
           <Skeleton className="h-10 w-24" />
         </div>
       </div>
-
       <div className="rounded-xl border border-[color:var(--border-subtle)] bg-[color:var(--card)] p-4 shadow-sm">
         <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <Skeleton className="h-10 w-full max-w-sm" />
@@ -24,7 +21,6 @@ export default function OwnersLoading() {
             <Skeleton className="h-10 w-28" />
           </div>
         </div>
-
         <div className="space-y-3">
           {skeletonRows.map((_, index) => (
             <div

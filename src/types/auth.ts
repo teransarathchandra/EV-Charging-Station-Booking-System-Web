@@ -1,33 +1,27 @@
 export type UserRole = "Backoffice" | "StationOperator";
-
 export interface User {
   id: string;
   name: string;
   email: string;
   role: UserRole;
-  assignedStations?: string[]; // For Station Operators
+  assignedStations?: string[];
   permissions: string[];
   createdAt: string;
   lastLogin?: string;
 }
-
 export interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
 }
-
 export interface LoginCredentials {
   email: string;
   password: string;
 }
-
 export interface LoginResponse {
   user: User;
   token: string;
 }
-
-// Mock users for authentication
 export const MOCK_USERS: Record<string, { password: string; user: User }> = {
   "admin@evcharging.com": {
     password: "admin123",
@@ -62,7 +56,7 @@ export const MOCK_USERS: Record<string, { password: string; user: User }> = {
       name: "Station Operator",
       email: "operator@evcharging.com",
       role: "StationOperator",
-      assignedStations: ["1", "2"], // Downtown Station, Mall Parking Station
+      assignedStations: ["1", "2"],
       permissions: [
         "stations:read",
         "stations:update-slots",
@@ -95,8 +89,6 @@ export const MOCK_USERS: Record<string, { password: string; user: User }> = {
     },
   },
 };
-
-// Permission checks
 export const hasPermission = (
   user: User | null,
   permission: string
@@ -104,7 +96,6 @@ export const hasPermission = (
   if (!user) return false;
   return user.permissions.includes(permission);
 };
-
 export const canAccessStation = (
   user: User | null,
   stationId: string
@@ -116,8 +107,6 @@ export const canAccessStation = (
   }
   return false;
 };
-
-// Role-based access checks
 export const ROLE_PERMISSIONS = {
   Backoffice: [
     "users:read",

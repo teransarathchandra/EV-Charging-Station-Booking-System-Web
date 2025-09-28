@@ -1,5 +1,4 @@
 "use client";
-
 import { Building2, Eye, EyeOff, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,7 +11,6 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-
 type SocialProvider = {
   id: string;
   name: string;
@@ -20,7 +18,6 @@ type SocialProvider = {
   icon: ComponentType<{ className?: string }>;
   accentClassName: string;
 };
-
 const GoogleMark = ({ className }: { className?: string }) => (
   <svg aria-hidden="true" className={className} viewBox="0 0 24 24">
     <path
@@ -41,7 +38,6 @@ const GoogleMark = ({ className }: { className?: string }) => (
     />
   </svg>
 );
-
 const MicrosoftMark = ({ className }: { className?: string }) => (
   <svg aria-hidden="true" className={className} viewBox="0 0 24 24">
     <path d="M3 3h9v9H3V3Z" fill="#F35325" />
@@ -50,7 +46,6 @@ const MicrosoftMark = ({ className }: { className?: string }) => (
     <path d="M12 12h9v9h-9v-9Z" fill="#FFBA08" />
   </svg>
 );
-
 const socialProviders: SocialProvider[] = [
   {
     id: "google",
@@ -69,27 +64,21 @@ const socialProviders: SocialProvider[] = [
       "bg-gradient-to-br from-[#00A4EF]/12 via-[#7FBA00]/10 to-[#FFB900]/18 text-[#2F2F2F] dark:text-[#F5F5F5]",
   },
 ];
-
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const currentYear = new Date().getFullYear();
-
   const emailHintId = "login-email-hint";
   const passwordHintId = "login-password-hint";
-
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const { login } = useAuth();
-
   const redirectUrl = searchParams.get("redirect") || "/dashboard";
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!email || !password) {
       toast({
         title: "Missing Fields",
@@ -98,12 +87,9 @@ export default function LoginPage() {
       });
       return;
     }
-
     setIsLoading(true);
-
     try {
       const result = await login(email, password);
-
       if (result.success) {
         toast({
           title: "Login Successful",
@@ -129,14 +115,12 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
-
   const quietActionClassName = cn(
     "relative inline-flex items-center justify-center rounded-full px-3 py-1 text-sm font-medium text-muted-foreground transition-colors",
     "hover:text-foreground",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]",
     "motion-reduce:transition-none"
   );
-
   return (
     <div className="flex flex-col gap-6">
       <div className="auth-motion-content flex flex-col gap-3">
@@ -156,12 +140,10 @@ export default function LoginPage() {
           </div>
           <ThemeToggle />
         </div>
-
         <h1 className="text-foreground text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           Welcome back
         </h1>
       </div>
-
       <div className="auth-motion-content--delayed space-y-5">
         <form noValidate className="grid gap-4" onSubmit={handleSubmit}>
           <div className="grid gap-2">
@@ -182,7 +164,6 @@ export default function LoginPage() {
               onChange={e => setEmail(e.target.value)}
             />
           </div>
-
           <div className="grid gap-2">
             <div className="flex items-center justify-between">
               <Label htmlFor="password">Password</Label>
@@ -225,7 +206,6 @@ export default function LoginPage() {
               </Button>
             </div>
           </div>
-
           <div className="space-y-3 pt-1">
             <Button
               aria-busy={isLoading}
@@ -246,7 +226,6 @@ export default function LoginPage() {
                 "Sign In"
               )}
             </Button>
-
             <div className="space-y-4">
               <div className="space-y-2">
                 <p className="text-muted-foreground text-center text-sm">
@@ -280,7 +259,6 @@ export default function LoginPage() {
                   })}
                 </div>
               </div>
-
               <div className="flex flex-col items-center justify-center gap-2 pt-2 text-center sm:flex-row sm:gap-4">
                 <Link
                   prefetch
@@ -301,7 +279,6 @@ export default function LoginPage() {
           </div>
         </form>
       </div>
-
       <div className="auth-motion-content--delayed text-muted-foreground flex flex-col items-center gap-1.5 text-center text-xs">
         <p>
           By continuing, you agree to our{" "}

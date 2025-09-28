@@ -23,7 +23,6 @@ import {
   DAY_OF_WEEK_LABELS,
   DEFAULT_SCHEDULE,
 } from "@/types";
-
 const ScheduleFormSchema = z.object({
   schedule: z
     .array(
@@ -52,31 +51,25 @@ const ScheduleFormSchema = z.object({
     )
     .length(7),
 });
-
 type ScheduleFormInput = z.infer<typeof ScheduleFormSchema>;
-
 interface StationScheduleDialogProps {
   station: ChargingStation;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
 export function StationScheduleDialog({
   station,
   open,
   onOpenChange,
 }: StationScheduleDialogProps) {
   const updateScheduleMutation = useUpdateStationSchedule();
-
   const form = useForm<ScheduleFormInput>({
     resolver: zodResolver(ScheduleFormSchema),
     defaultValues: {
       schedule: station.schedule,
     },
   });
-
   const isLoading = updateScheduleMutation.isPending;
-
   const onSubmit = async (data: ScheduleFormInput) => {
     try {
       await updateScheduleMutation.mutateAsync({
@@ -91,41 +84,32 @@ export function StationScheduleDialog({
       );
     }
   };
-
   const resetToDefault = () => {
     form.setValue("schedule", DEFAULT_SCHEDULE);
     toast.info("Schedule reset to 24/7 operation");
   };
-
   const copyPreviousDay = (dayIndex: number) => {
-    if (dayIndex === 0) return; // Can't copy for Monday
-
+    if (dayIndex === 0) return;
     const schedule = form.getValues("schedule");
     const previousDay = schedule[dayIndex - 1];
-
     schedule[dayIndex] = {
       ...schedule[dayIndex],
       isOpen: previousDay.isOpen,
       timeSlots: previousDay.timeSlots ? [...previousDay.timeSlots] : undefined,
     };
-
     form.setValue("schedule", [...schedule]);
     toast.info(`Copied ${DAY_OF_WEEK_LABELS[previousDay.dayOfWeek]} schedule`);
   };
-
   const toggleDay = (dayIndex: number) => {
     const schedule = form.getValues("schedule");
     const wasOpen = schedule[dayIndex].isOpen;
-
     schedule[dayIndex] = {
       ...schedule[dayIndex],
       isOpen: !wasOpen,
       timeSlots: !wasOpen ? [{ startTime: "00:00", endTime: "23:59" }] : [],
     };
-
     form.setValue("schedule", [...schedule]);
   };
-
   const updateTimeSlot = (
     dayIndex: number,
     field: "startTime" | "endTime",
@@ -137,9 +121,7 @@ export function StationScheduleDialog({
       form.setValue("schedule", [...schedule]);
     }
   };
-
   const schedule = form.watch("schedule");
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
@@ -153,7 +135,6 @@ export function StationScheduleDialog({
             in 24-hour format.
           </DialogDescription>
         </DialogHeader>
-
         <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
           <div className="flex items-center justify-between">
             <div className="text-muted-foreground text-sm">
@@ -170,7 +151,6 @@ export function StationScheduleDialog({
               Reset to 24/7
             </Button>
           </div>
-
           <div className="space-y-3">
             {schedule.map((daySchedule, index) => (
               <Card className="p-4" key={daySchedule.dayOfWeek}>
@@ -181,7 +161,6 @@ export function StationScheduleDialog({
                         {DAY_OF_WEEK_LABELS[daySchedule.dayOfWeek]}
                       </span>
                     </div>
-
                     <div className="flex items-center gap-2">
                       <input
                         checked={daySchedule.isOpen}
@@ -195,7 +174,6 @@ export function StationScheduleDialog({
                         {daySchedule.isOpen ? "Open" : "Closed"}
                       </Badge>
                     </div>
-
                     {daySchedule.isOpen &&
                       daySchedule.timeSlots &&
                       daySchedule.timeSlots[0] && (
@@ -220,7 +198,6 @@ export function StationScheduleDialog({
                         </div>
                       )}
                   </div>
-
                   {index > 0 && (
                     <Button
                       className="text-xs"
@@ -233,7 +210,6 @@ export function StationScheduleDialog({
                     </Button>
                   )}
                 </div>
-
                 {daySchedule.isOpen &&
                   daySchedule.timeSlots &&
                   daySchedule.timeSlots[0] && (
@@ -261,7 +237,6 @@ export function StationScheduleDialog({
               </Card>
             ))}
           </div>
-
           <div className="flex justify-end gap-2">
             <Button
               disabled={isLoading}

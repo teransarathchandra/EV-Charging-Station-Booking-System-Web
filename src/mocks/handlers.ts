@@ -18,8 +18,13 @@ import {
   DayOfWeek,
   DEFAULT_SCHEDULE,
 } from "@/types";
-
-// Mock data with proper enum usage
+function mockResponse<T>(data: T, status: number = 200): unknown {
+  return {
+    data,
+    error: null,
+    status,
+  };
+}
 const mockEvOwners: EvOwner[] = [
   {
     id: "1",
@@ -55,7 +60,6 @@ const mockEvOwners: EvOwner[] = [
     updatedAt: new Date("2024-01-08"),
   },
 ];
-
 const mockStations: ChargingStation[] = [
   {
     id: "1",
@@ -151,7 +155,6 @@ const mockStations: ChargingStation[] = [
     updatedAt: new Date("2024-01-16"),
   },
 ];
-
 const mockBookings: Booking[] = [
   {
     id: "1",
@@ -162,9 +165,9 @@ const mockBookings: Booking[] = [
     stationName: "Central Mall Station",
     stationLocation: "Colombo 07",
     slotNumber: 1,
-    reservationDate: "2024-12-28", // Within 7 days
+    reservationDate: "2024-12-28",
     reservationTime: "10:00",
-    duration: 120, // 2 hours
+    duration: 120,
     status: BookingStatus.APPROVED,
     createdAt: "2024-12-24T08:00:00Z",
     updatedAt: "2024-12-24T08:30:00Z",
@@ -180,9 +183,9 @@ const mockBookings: Booking[] = [
     stationName: "Airport Express Station",
     stationLocation: "Colombo 01",
     slotNumber: 2,
-    reservationDate: "2024-12-30", // Within 7 days
+    reservationDate: "2024-12-30",
     reservationTime: "14:00",
-    duration: 180, // 3 hours
+    duration: 180,
     status: BookingStatus.PENDING,
     createdAt: "2024-12-24T09:00:00Z",
     updatedAt: "2024-12-24T09:00:00Z",
@@ -197,9 +200,9 @@ const mockBookings: Booking[] = [
     stationName: "Central Mall Station",
     stationLocation: "Colombo 07",
     slotNumber: 3,
-    reservationDate: "2024-12-26", // Within 7 days
+    reservationDate: "2024-12-26",
     reservationTime: "16:30",
-    duration: 90, // 1.5 hours
+    duration: 90,
     status: BookingStatus.COMPLETED,
     createdAt: "2024-12-22T12:00:00Z",
     updatedAt: "2024-12-26T17:00:00Z",
@@ -214,16 +217,15 @@ const mockBookings: Booking[] = [
     stationName: "Highway Rest Stop",
     stationLocation: "Gampaha",
     slotNumber: 1,
-    reservationDate: "2024-12-29", // Within 7 days
+    reservationDate: "2024-12-29",
     reservationTime: "08:00",
-    duration: 60, // 1 hour
+    duration: 60,
     status: BookingStatus.CANCELLED,
     createdAt: "2024-12-23T15:00:00Z",
     updatedAt: "2024-12-24T10:00:00Z",
     notes: "Cancelled due to travel change",
   },
 ];
-
 const mockUsers: User[] = [
   {
     id: "admin1",
@@ -246,8 +248,6 @@ const mockUsers: User[] = [
     updatedAt: new Date("2024-01-02"),
   },
 ];
-
-// Helper functions
 function paginate<T>(items: T[], page: number, limit: number) {
   const startIndex = (page - 1) * limit;
   const endIndex = startIndex + limit;
@@ -263,32 +263,70 @@ function paginate<T>(items: T[], page: number, limit: number) {
     },
   };
 }
-
 function searchItems<T>(items: T[], query: string, fields: (keyof T)[]): T[] {
   if (!query) return items;
-
   return items.filter(item =>
     fields.some(field =>
       String(item[field]).toLowerCase().includes(query.toLowerCase())
     )
   );
 }
-
-// API handlers
 export const handlers = [
-  // Note: Authentication endpoints are handled by actual API routes, not mocked
-
-  // EV Owners endpoints
+  http.post("*/users/login", async ({ request }) => {
+    try {
+      const body = (await request.json()) as {
+        email: string;
+        password: string;
+      };
+      const { email, password } = body;
+      const mockJwtToken =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NzZkN2Y1OTEwNTQ4ZTc5ZDYwZWQyZTMiLCJlbWFpbCI6InRlcmFuODc3N0BnbWFpbC5jb20iLCJmaXJzdE5hbWUiOiJUZXJhbiIsImxhc3ROYW1lIjoiU2FyYXRoY2hhbmRyYSIsInJvbGUiOiJCYWNrb2ZmaWNlIiwicGVybWlzc2lvbnMiOlsidXNlcnM6cmVhZCIsInVzZXJzOndyaXRlIiwiZXYtb3duZXJzOnJlYWQiLCJldi1vd25lcnM6d3JpdGUiXSwiaWF0IjoxNzM1MzEzMDAwLCJleHAiOjk5OTk5OTk5OTksImlzcyI6ImV2LWNoYXJnaW5nLWFwaSIsImF1ZCI6ImV2LWNoYXJnaW5nLWNsaWVudCJ9.mockSignature";
+      if (
+        (email === "teran8777@gmail.com" && password === "password") ||
+        (email === "master@dulanga.com" && password === "password")
+      ) {
+        return new Response(JSON.stringify(mockJwtToken), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(
+        JSON.stringify({ title: "Invalid email or password" }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    } catch {
+      return new Response(JSON.stringify({ title: "Invalid request format" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }),
+  http.post("*/users/register", async ({ request }) => {
+    try {
+      (await request.json()) as {
+        email: string;
+        firstName: string;
+        lastName: string;
+        password: string;
+      };
+      return new Response(JSON.stringify("676d7f591054e8e79d60ed2e3"), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch {
+      return new Response(JSON.stringify({ title: "Invalid request format" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }),
   http.get("/api/ev-owners", ({ request }) => {
     const url = new URL(request.url);
     const page = parseInt(url.searchParams.get("page") || "1");
     const limit = parseInt(url.searchParams.get("limit") || "10");
     const search = url.searchParams.get("search") || "";
     const status = url.searchParams.get("status") || "";
-
     let filteredOwners = [...mockEvOwners];
-
-    // Apply search filter
     if (search) {
       filteredOwners = searchItems(filteredOwners, search, [
         "firstName",
@@ -297,23 +335,16 @@ export const handlers = [
         "nic",
       ]);
     }
-
-    // Apply status filter
     if (status) {
       filteredOwners = filteredOwners.filter(owner => owner.status === status);
     }
-
     const result = paginate(filteredOwners, page, limit);
-
     return HttpResponse.json({
       data: result,
     } as ApiResponse<PaginatedResponse<EvOwner>>);
   }),
-
   http.post("/api/ev-owners", async ({ request }) => {
     const data = (await request.json()) as Partial<EvOwner>;
-
-    // Check for NIC uniqueness
     if (data.nic && mockEvOwners.some(owner => owner.nic === data.nic)) {
       return HttpResponse.json(
         {
@@ -324,7 +355,6 @@ export const handlers = [
         { status: 409 }
       );
     }
-
     const newEvOwner: EvOwner = {
       id: (mockEvOwners.length + 1).toString(),
       nic: data.nic || "",
@@ -336,20 +366,14 @@ export const handlers = [
       createdAt: new Date(),
       updatedAt: new Date(),
     };
-
     mockEvOwners.push(newEvOwner);
-
-    return HttpResponse.json({
-      success: true,
-      data: newEvOwner,
-      message: "EV Owner created successfully",
-    } as ApiResponse<EvOwner>);
+    return HttpResponse.json(
+      mockResponse(newEvOwner, 201) as ApiResponse<EvOwner>
+    );
   }),
-
   http.get("/api/ev-owners/:id", ({ params }) => {
     const { id } = params;
     const evOwner = mockEvOwners.find(owner => owner.id === id);
-
     if (!evOwner) {
       return HttpResponse.json(
         {
@@ -359,19 +383,12 @@ export const handlers = [
         { status: 404 }
       );
     }
-
-    return HttpResponse.json({
-      success: true,
-      data: evOwner,
-    } as ApiResponse<EvOwner>);
+    return HttpResponse.json(mockResponse(evOwner) as ApiResponse<EvOwner>);
   }),
-
   http.put("/api/ev-owners/:id", async ({ params, request }) => {
     const { id } = params;
     const data = (await request.json()) as Partial<EvOwner>;
-
     const evOwnerIndex = mockEvOwners.findIndex(owner => owner.id === id);
-
     if (evOwnerIndex === -1) {
       return HttpResponse.json(
         {
@@ -381,52 +398,37 @@ export const handlers = [
         { status: 404 }
       );
     }
-
     mockEvOwners[evOwnerIndex] = {
       ...mockEvOwners[evOwnerIndex],
       ...data,
       id: id as string,
       updatedAt: new Date(),
     };
-
-    return HttpResponse.json({
-      success: true,
-      data: mockEvOwners[evOwnerIndex],
-      message: "EV Owner updated successfully",
-    } as ApiResponse<EvOwner>);
+    return HttpResponse.json(
+      mockResponse(mockEvOwners[evOwnerIndex]) as ApiResponse<EvOwner>
+    );
   }),
-
-  // Charging Stations endpoints
   http.get("/api/stations", ({ request }) => {
     const url = new URL(request.url);
     const page = parseInt(url.searchParams.get("page") || "1");
     const limit = parseInt(url.searchParams.get("limit") || "10");
     const search = url.searchParams.get("search") || "";
     const type = url.searchParams.get("type") || "";
-
     let filteredStations = [...mockStations];
-
-    // Apply search filter
     if (search) {
       filteredStations = searchItems(filteredStations, search, ["name"]);
     }
-
-    // Apply type filter
     if (type) {
       filteredStations = filteredStations.filter(
         station => station.type === type
       );
     }
-
     const result = paginate(filteredStations, page, limit);
-
     return HttpResponse.json({
       success: true,
       data: result,
     } as ApiResponse<PaginatedResponse<ChargingStation>>);
   }),
-
-  // Bookings endpoints
   http.get("/api/bookings", ({ request }) => {
     const url = new URL(request.url);
     const page = parseInt(url.searchParams.get("page") || "1");
@@ -434,40 +436,29 @@ export const handlers = [
     const search = url.searchParams.get("search") || "";
     const status = url.searchParams.get("status") || "";
     const stationId = url.searchParams.get("stationId") || "";
-
     let filteredBookings = [...mockBookings];
-
-    // Apply search filter
     if (search) {
       filteredBookings = searchItems(filteredBookings, search, [
         "id",
         "qrCode",
       ]);
     }
-
-    // Apply status filter
     if (status) {
       filteredBookings = filteredBookings.filter(
         booking => booking.status === status
       );
     }
-
-    // Apply station filter
     if (stationId) {
       filteredBookings = filteredBookings.filter(
         booking => booking.stationId === stationId
       );
     }
-
     const result = paginate(filteredBookings, page, limit);
-
     return HttpResponse.json({
       success: true,
       data: result,
     } as ApiResponse<PaginatedResponse<Booking>>);
   }),
-
-  // Create booking
   http.post("/api/bookings", async ({ request }) => {
     const body = (await request.json()) as {
       evOwnerId: string;
@@ -478,14 +469,11 @@ export const handlers = [
       duration: number;
       notes?: string;
     };
-
-    // Validate business rules
     const reservationDateTime = new Date(
       `${body.reservationDate}T${body.reservationTime}`
     );
     const now = new Date();
     const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-
     if (reservationDateTime > sevenDaysFromNow) {
       return HttpResponse.json(
         {
@@ -496,7 +484,6 @@ export const handlers = [
         { status: 400 }
       );
     }
-
     if (reservationDateTime <= now) {
       return HttpResponse.json(
         {
@@ -507,11 +494,8 @@ export const handlers = [
         { status: 400 }
       );
     }
-
-    // Get EV Owner and Station details for the booking
     const evOwner = mockEvOwners.find(owner => owner.id === body.evOwnerId);
     const station = mockStations.find(s => s.id === body.stationId);
-
     if (!evOwner || !station) {
       return HttpResponse.json(
         {
@@ -522,7 +506,6 @@ export const handlers = [
         { status: 400 }
       );
     }
-
     const newBooking: Booking = {
       id: (mockBookings.length + 1).toString(),
       evOwnerId: body.evOwnerId,
@@ -540,17 +523,13 @@ export const handlers = [
       updatedAt: new Date().toISOString(),
       ...(body.notes && { notes: body.notes }),
     };
-
     mockBookings.push(newBooking);
-
     return HttpResponse.json({
       success: true,
       message: "Booking created successfully",
       data: newBooking,
     } as ApiResponse<Booking>);
   }),
-
-  // Update booking
   http.put("/api/bookings/:id", async ({ params, request }) => {
     const bookingId = params.id as string;
     const body = (await request.json()) as {
@@ -559,7 +538,6 @@ export const handlers = [
       duration?: number;
       notes?: string;
     };
-
     const bookingIndex = mockBookings.findIndex(b => b.id === bookingId);
     if (bookingIndex === -1) {
       return HttpResponse.json(
@@ -571,16 +549,12 @@ export const handlers = [
         { status: 404 }
       );
     }
-
     const booking = mockBookings[bookingIndex];
-
-    // Check if booking can be modified (≥12 hours before reservation)
     const originalDateTime = new Date(
       `${booking.reservationDate}T${booking.reservationTime}`
     );
     const now = new Date();
     const twelveHoursFromNow = new Date(now.getTime() + 12 * 60 * 60 * 1000);
-
     if (originalDateTime <= twelveHoursFromNow) {
       return HttpResponse.json(
         {
@@ -592,8 +566,6 @@ export const handlers = [
         { status: 400 }
       );
     }
-
-    // Validate new reservation time if provided
     if (body.reservationDate || body.reservationTime) {
       const newDate = body.reservationDate || booking.reservationDate;
       const newTime = body.reservationTime || booking.reservationTime;
@@ -601,7 +573,6 @@ export const handlers = [
       const sevenDaysFromNow = new Date(
         now.getTime() + 7 * 24 * 60 * 60 * 1000
       );
-
       if (newDateTime > sevenDaysFromNow) {
         return HttpResponse.json(
           {
@@ -613,27 +584,20 @@ export const handlers = [
         );
       }
     }
-
-    // Update booking
     const updatedBooking = {
       ...booking,
       ...body,
       updatedAt: new Date().toISOString(),
     };
-
     mockBookings[bookingIndex] = updatedBooking;
-
     return HttpResponse.json({
       success: true,
       message: "Booking updated successfully",
       data: updatedBooking,
     } as ApiResponse<Booking>);
   }),
-
-  // Cancel booking
   http.delete("/api/bookings/:id", ({ params }) => {
     const bookingId = params.id as string;
-
     const bookingIndex = mockBookings.findIndex(b => b.id === bookingId);
     if (bookingIndex === -1) {
       return HttpResponse.json(
@@ -645,16 +609,12 @@ export const handlers = [
         { status: 404 }
       );
     }
-
     const booking = mockBookings[bookingIndex];
-
-    // Check if booking can be cancelled (≥12 hours before reservation)
     const reservationDateTime = new Date(
       `${booking.reservationDate}T${booking.reservationTime}`
     );
     const now = new Date();
     const twelveHoursFromNow = new Date(now.getTime() + 12 * 60 * 60 * 1000);
-
     if (reservationDateTime <= twelveHoursFromNow) {
       return HttpResponse.json(
         {
@@ -666,27 +626,20 @@ export const handlers = [
         { status: 400 }
       );
     }
-
-    // Update booking status to cancelled
     const cancelledBooking = {
       ...booking,
       status: BookingStatus.CANCELLED,
       updatedAt: new Date().toISOString(),
     };
-
     mockBookings[bookingIndex] = cancelledBooking;
-
     return HttpResponse.json({
       success: true,
       message: "Booking cancelled successfully",
       data: cancelledBooking,
     } as ApiResponse<Booking>);
   }),
-
-  // Approve booking (Backoffice only)
   http.post("/api/bookings/:id/approve", ({ params }) => {
     const bookingId = params.id as string;
-
     const bookingIndex = mockBookings.findIndex(b => b.id === bookingId);
     if (bookingIndex === -1) {
       return HttpResponse.json(
@@ -698,9 +651,7 @@ export const handlers = [
         { status: 404 }
       );
     }
-
     const booking = mockBookings[bookingIndex];
-
     if (booking.status !== BookingStatus.PENDING) {
       return HttpResponse.json(
         {
@@ -711,27 +662,21 @@ export const handlers = [
         { status: 400 }
       );
     }
-
     const approvedBooking = {
       ...booking,
       status: BookingStatus.APPROVED,
       qrCode: `QR-${Date.now()}`,
       updatedAt: new Date().toISOString(),
     };
-
     mockBookings[bookingIndex] = approvedBooking;
-
     return HttpResponse.json({
       success: true,
       message: "Booking approved successfully",
       data: approvedBooking,
     } as ApiResponse<Booking>);
   }),
-
-  // Reject booking (Backoffice only)
   http.post("/api/bookings/:id/reject", ({ params }) => {
     const bookingId = params.id as string;
-
     const bookingIndex = mockBookings.findIndex(b => b.id === bookingId);
     if (bookingIndex === -1) {
       return HttpResponse.json(
@@ -743,9 +688,7 @@ export const handlers = [
         { status: 404 }
       );
     }
-
     const booking = mockBookings[bookingIndex];
-
     if (booking.status !== BookingStatus.PENDING) {
       return HttpResponse.json(
         {
@@ -756,32 +699,24 @@ export const handlers = [
         { status: 400 }
       );
     }
-
     const rejectedBooking = {
       ...booking,
       status: BookingStatus.REJECTED,
       updatedAt: new Date().toISOString(),
     };
-
     mockBookings[bookingIndex] = rejectedBooking;
-
     return HttpResponse.json({
       success: true,
       message: "Booking rejected successfully",
       data: rejectedBooking,
     } as ApiResponse<Booking>);
   }),
-
-  // Users endpoints
   http.get("/api/users", ({ request }) => {
     const url = new URL(request.url);
     const page = parseInt(url.searchParams.get("page") || "1");
     const limit = parseInt(url.searchParams.get("limit") || "10");
     const search = url.searchParams.get("search") || "";
-
     let filteredUsers = [...mockUsers];
-
-    // Apply search filter
     if (search) {
       filteredUsers = searchItems(filteredUsers, search, [
         "firstName",
@@ -789,25 +724,19 @@ export const handlers = [
         "email",
       ]);
     }
-
     const result = paginate(filteredUsers, page, limit);
-
     return HttpResponse.json({
       success: true,
       data: result,
     } as ApiResponse<PaginatedResponse<User>>);
   }),
-
-  // EV Owner status change endpoint
   http.patch("/api/ev-owners/:id/status", async ({ params, request }) => {
     const { id } = params;
     const { status, reason } = (await request.json()) as {
       status: EvOwnerStatus;
       reason?: string;
     };
-
     const evOwnerIndex = mockEvOwners.findIndex(owner => owner.id === id);
-
     if (evOwnerIndex === -1) {
       return HttpResponse.json(
         {
@@ -817,8 +746,6 @@ export const handlers = [
         { status: 404 }
       );
     }
-
-    // Validate status transition
     const currentStatus = mockEvOwners[evOwnerIndex].status;
     const validTransitions = {
       [EvOwnerStatus.ACTIVE]: [
@@ -835,7 +762,6 @@ export const handlers = [
         EvOwnerStatus.DEACTIVATED,
       ],
     };
-
     if (!validTransitions[currentStatus]?.includes(status)) {
       return HttpResponse.json(
         {
@@ -845,25 +771,20 @@ export const handlers = [
         { status: 400 }
       );
     }
-
     mockEvOwners[evOwnerIndex] = {
       ...mockEvOwners[evOwnerIndex],
       status,
       updatedAt: new Date(),
     };
-
     return HttpResponse.json({
       success: true,
       data: mockEvOwners[evOwnerIndex],
       message: `EV Owner status changed to ${status}${reason ? ` (${reason})` : ""}`,
     } as ApiResponse<EvOwner>);
   }),
-
-  // EV Owner delete endpoint
   http.delete("/api/ev-owners/:id", ({ params }) => {
     const { id } = params;
     const evOwnerIndex = mockEvOwners.findIndex(owner => owner.id === id);
-
     if (evOwnerIndex === -1) {
       return HttpResponse.json(
         {
@@ -873,8 +794,6 @@ export const handlers = [
         { status: 404 }
       );
     }
-
-    // Check if owner has active bookings (simulate business rule)
     const hasActiveBookings = mockBookings.some(
       booking =>
         booking.evOwnerId === id &&
@@ -883,7 +802,6 @@ export const handlers = [
           booking.status === BookingStatus.APPROVED || BookingStatus.PENDING,
         ].includes(booking.status)
     );
-
     if (hasActiveBookings) {
       return HttpResponse.json(
         {
@@ -893,16 +811,12 @@ export const handlers = [
         { status: 400 }
       );
     }
-
     mockEvOwners.splice(evOwnerIndex, 1);
-
     return HttpResponse.json({
       success: true,
       message: "EV Owner deleted successfully",
     } as ApiResponse<null>);
   }),
-
-  // Bulk operations for EV Owners
   http.patch("/api/ev-owners/bulk-status", async ({ request }) => {
     const {
       ids,
@@ -913,18 +827,14 @@ export const handlers = [
       status: EvOwnerStatus;
       reason?: string;
     };
-
     const updatedOwners: EvOwner[] = [];
     const errors: string[] = [];
-
     for (const id of ids) {
       const evOwnerIndex = mockEvOwners.findIndex(owner => owner.id === id);
-
       if (evOwnerIndex === -1) {
         errors.push(`EV Owner with ID ${id} not found`);
         continue;
       }
-
       const currentStatus = mockEvOwners[evOwnerIndex].status;
       const validTransitions = {
         [EvOwnerStatus.ACTIVE]: [
@@ -941,23 +851,19 @@ export const handlers = [
           EvOwnerStatus.DEACTIVATED,
         ],
       };
-
       if (!validTransitions[currentStatus]?.includes(status)) {
         errors.push(
           `Cannot change status from ${currentStatus} to ${status} for ${mockEvOwners[evOwnerIndex].firstName} ${mockEvOwners[evOwnerIndex].lastName}`
         );
         continue;
       }
-
       mockEvOwners[evOwnerIndex] = {
         ...mockEvOwners[evOwnerIndex],
         status,
         updatedAt: new Date(),
       };
-
       updatedOwners.push(mockEvOwners[evOwnerIndex]);
     }
-
     return HttpResponse.json({
       success: errors.length === 0,
       data: {
@@ -970,8 +876,6 @@ export const handlers = [
           : `Updated ${updatedOwners.length} EV Owners with ${errors.length} errors`,
     } as ApiResponse<{ updated: EvOwner[]; errors: string[] }>);
   }),
-
-  // Stations API handlers
   http.get("/api/stations", ({ request }) => {
     const url = new URL(request.url);
     const page = parseInt(url.searchParams.get("page") || "1");
@@ -979,10 +883,7 @@ export const handlers = [
     const search = url.searchParams.get("search") || "";
     const status = url.searchParams.get("status");
     const type = url.searchParams.get("type");
-
     let filteredStations = [...mockStations];
-
-    // Apply search filter
     if (search) {
       const searchLower = search.toLowerCase();
       filteredStations = filteredStations.filter(
@@ -992,32 +893,23 @@ export const handlers = [
           station.location.city.toLowerCase().includes(searchLower)
       );
     }
-
-    // Apply status filter
     if (status) {
       filteredStations = filteredStations.filter(
         station => station.status === status
       );
     }
-
-    // Apply type filter
     if (type) {
       filteredStations = filteredStations.filter(
         station => station.type === type
       );
     }
-
     const result = paginate(filteredStations, page, limit);
-
     return HttpResponse.json({
       data: result,
     } as ApiResponse<PaginatedResponse<ChargingStation>>);
   }),
-
   http.post("/api/stations", async ({ request }) => {
     const data = (await request.json()) as Partial<ChargingStation>;
-
-    // Check for duplicate station names
     if (data.name && mockStations.some(station => station.name === data.name)) {
       return HttpResponse.json(
         {
@@ -1028,7 +920,6 @@ export const handlers = [
         { status: 409 }
       );
     }
-
     const newStation: ChargingStation = {
       id: (mockStations.length + 1).toString(),
       name: data.name || "",
@@ -1040,7 +931,7 @@ export const handlers = [
       },
       type: data.type || StationType.AC,
       totalSlots: data.totalSlots || 4,
-      availableSlots: data.totalSlots || 4, // Initially all slots available
+      availableSlots: data.totalSlots || 4,
       pricePerHour: data.pricePerHour || 100,
       status: StationStatus.ACTIVE,
       schedule: data.schedule || DEFAULT_SCHEDULE,
@@ -1048,20 +939,16 @@ export const handlers = [
       createdAt: new Date(),
       updatedAt: new Date(),
     };
-
     mockStations.push(newStation);
-
     return HttpResponse.json({
       success: true,
       data: newStation,
       message: "Charging station created successfully",
     } as ApiResponse<ChargingStation>);
   }),
-
   http.get("/api/stations/:id", ({ params }) => {
     const { id } = params;
     const station = mockStations.find(s => s.id === id);
-
     if (!station) {
       return HttpResponse.json(
         {
@@ -1072,19 +959,16 @@ export const handlers = [
         { status: 404 }
       );
     }
-
     return HttpResponse.json({
       success: true,
       data: station,
       message: "Station retrieved successfully",
     } as ApiResponse<ChargingStation>);
   }),
-
   http.put("/api/stations/:id", async ({ params, request }) => {
     const { id } = params;
     const data = (await request.json()) as Partial<ChargingStation>;
     const stationIndex = mockStations.findIndex(s => s.id === id);
-
     if (stationIndex === -1) {
       return HttpResponse.json(
         {
@@ -1095,8 +979,6 @@ export const handlers = [
         { status: 404 }
       );
     }
-
-    // Check for duplicate name (excluding current station)
     if (
       data.name &&
       mockStations.some(s => s.name === data.name && s.id !== id)
@@ -1110,33 +992,26 @@ export const handlers = [
         { status: 409 }
       );
     }
-
     const currentStation = mockStations[stationIndex];
     const updatedStation: ChargingStation = {
       ...currentStation,
       ...data,
-      id: currentStation.id, // Ensure ID doesn't change
+      id: currentStation.id,
       updatedAt: new Date(),
     };
-
-    // Ensure available slots don't exceed total slots
     if (updatedStation.availableSlots > updatedStation.totalSlots) {
       updatedStation.availableSlots = updatedStation.totalSlots;
     }
-
     mockStations[stationIndex] = updatedStation;
-
     return HttpResponse.json({
       success: true,
       data: updatedStation,
       message: "Station updated successfully",
     } as ApiResponse<ChargingStation>);
   }),
-
   http.delete("/api/stations/:id", ({ params }) => {
     const { id } = params;
     const stationIndex = mockStations.findIndex(s => s.id === id);
-
     if (stationIndex === -1) {
       return HttpResponse.json(
         {
@@ -1147,15 +1022,12 @@ export const handlers = [
         { status: 404 }
       );
     }
-
-    // Check if station has active bookings
     const hasActiveBookings = mockBookings.some(
       booking =>
         booking.stationId === id &&
         (booking.status === BookingStatus.APPROVED ||
           booking.status === BookingStatus.PENDING)
     );
-
     if (hasActiveBookings) {
       return HttpResponse.json(
         {
@@ -1166,29 +1038,24 @@ export const handlers = [
         { status: 400 }
       );
     }
-
-    // Instead of deleting, mark as inactive
     const station = mockStations[stationIndex];
     mockStations[stationIndex] = {
       ...station,
       status: StationStatus.INACTIVE,
       updatedAt: new Date(),
     };
-
     return HttpResponse.json({
       success: true,
       data: mockStations[stationIndex],
       message: "Station deactivated successfully",
     } as ApiResponse<ChargingStation>);
   }),
-
   http.patch("/api/stations/:id/schedule", async ({ params, request }) => {
     const { id } = params;
     const { schedule } = (await request.json()) as {
       schedule: DailySchedule[];
     };
     const stationIndex = mockStations.findIndex(s => s.id === id);
-
     if (stationIndex === -1) {
       return HttpResponse.json(
         {
@@ -1199,27 +1066,23 @@ export const handlers = [
         { status: 404 }
       );
     }
-
     mockStations[stationIndex] = {
       ...mockStations[stationIndex],
       schedule,
       updatedAt: new Date(),
     };
-
     return HttpResponse.json({
       success: true,
       data: mockStations[stationIndex],
       message: "Station schedule updated successfully",
     } as ApiResponse<ChargingStation>);
   }),
-
   http.patch("/api/stations/:id/slots", async ({ params, request }) => {
     const { id } = params;
     const { availableSlots } = (await request.json()) as {
       availableSlots: number;
     };
     const stationIndex = mockStations.findIndex(s => s.id === id);
-
     if (stationIndex === -1) {
       return HttpResponse.json(
         {
@@ -1230,10 +1093,7 @@ export const handlers = [
         { status: 404 }
       );
     }
-
     const station = mockStations[stationIndex];
-
-    // Validate slot count
     if (availableSlots < 0 || availableSlots > station.totalSlots) {
       return HttpResponse.json(
         {
@@ -1244,13 +1104,11 @@ export const handlers = [
         { status: 400 }
       );
     }
-
     mockStations[stationIndex] = {
       ...station,
       availableSlots,
       updatedAt: new Date(),
     };
-
     return HttpResponse.json({
       success: true,
       data: mockStations[stationIndex],

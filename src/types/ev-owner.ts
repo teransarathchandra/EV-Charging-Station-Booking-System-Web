@@ -1,21 +1,8 @@
 import { z } from "zod";
 
 import { EvOwnerStatus } from "./enums";
-
-/**
- * Sri Lankan NIC validation
- * Supports both old format (9 digits + V/X) and new format (12 digits)
- */
 const nicRegex = /^(?:\d{9}[VvXx]|\d{12})$/;
-
-/**
- * Sri Lankan phone number validation (+94xxxxxxxxx or 0xxxxxxxxx)
- */
 const phoneRegex = /^(?:\+94|0)[0-9]{9}$/;
-
-/**
- * EV Owner creation schema
- */
 export const createEvOwnerSchema = z.object({
   nic: z
     .string()
@@ -50,26 +37,14 @@ export const createEvOwnerSchema = z.object({
       "Invalid phone number format. Use +94XXXXXXXXX or 0XXXXXXXXX"
     ),
 });
-
-/**
- * EV Owner update schema (all fields optional except id)
- */
 export const updateEvOwnerSchema = createEvOwnerSchema.partial().extend({
   id: z.string().min(1, "ID is required"),
 });
-
-/**
- * EV Owner status change schema
- */
 export const changeEvOwnerStatusSchema = z.object({
   id: z.string().min(1, "ID is required"),
   status: z.nativeEnum(EvOwnerStatus),
   reason: z.string().optional(),
 });
-
-/**
- * EV Owner search/filter schema
- */
 export const evOwnerSearchSchema = z.object({
   search: z.string().optional(),
   status: z.nativeEnum(EvOwnerStatus).optional(),
@@ -80,52 +55,31 @@ export const evOwnerSearchSchema = z.object({
     .optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),
 });
-
-/**
- * Type exports for use in components
- */
 export type CreateEvOwnerInput = z.infer<typeof createEvOwnerSchema>;
 export type UpdateEvOwnerInput = z.infer<typeof updateEvOwnerSchema>;
 export type ChangeEvOwnerStatusInput = z.infer<
   typeof changeEvOwnerStatusSchema
 >;
 export type EvOwnerSearchParams = z.infer<typeof evOwnerSearchSchema>;
-
-/**
- * Utility function to validate NIC
- */
 export function validateNIC(nic: string): boolean {
   return nicRegex.test(nic.toUpperCase());
 }
-
-/**
- * Utility function to validate Sri Lankan phone number
- */
 export function validatePhone(phone: string): boolean {
   return phoneRegex.test(phone);
 }
-
-/**
- * Utility function to format phone number for display
- */
 export function formatPhoneNumber(phone: string): string {
-  // Convert 0xxxxxxxxx to +94xxxxxxxxx format for display
   if (phone.startsWith("0")) {
     return `+94${phone.slice(1)}`;
   }
   return phone;
 }
-
-/**
- * Utility function to get status badge variant
- */
 export function getEvOwnerStatusVariant(
   status: EvOwnerStatus
 ): "default" | "secondary" | "destructive" | "outline" | "success" {
   switch (status) {
     case EvOwnerStatus.ACTIVE:
     case EvOwnerStatus.REACTIVATED:
-      return "success"; // Changed from "default" to "success" for green color
+      return "success";
     case EvOwnerStatus.INACTIVE:
       return "secondary";
     case EvOwnerStatus.DEACTIVATED:
@@ -134,10 +88,6 @@ export function getEvOwnerStatusVariant(
       return "outline";
   }
 }
-
-/**
- * Utility function to get status display text
- */
 export function getEvOwnerStatusText(status: EvOwnerStatus): string {
   switch (status) {
     case EvOwnerStatus.ACTIVE:

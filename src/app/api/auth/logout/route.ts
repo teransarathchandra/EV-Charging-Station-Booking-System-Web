@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { removeAuthCookie } from "@/lib/auth-server";
-
 export async function POST() {
   try {
-    // Remove auth cookie
     await removeAuthCookie();
-
     return NextResponse.json({
       message: "Logout successful",
     });

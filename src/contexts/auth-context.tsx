@@ -1,9 +1,7 @@
 "use client";
-
 import { createContext, useContext, useEffect, useState } from "react";
 
 import type { AuthState, User } from "@/types/auth";
-
 interface AuthContextType extends AuthState {
   login: (
     email: string,
@@ -12,30 +10,24 @@ interface AuthContextType extends AuthState {
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
 }
-
 const AuthContext = createContext<AuthContextType | null>(null);
-
 interface AuthProviderProps {
   children: React.ReactNode;
   initialUser?: User | null;
 }
-
 export function AuthProvider({ children, initialUser }: AuthProviderProps) {
   const [authState, setAuthState] = useState<AuthState>({
     user: initialUser || null,
     isAuthenticated: !!initialUser,
-    isLoading: !initialUser, // Loading if no initial user provided
+    isLoading: !initialUser,
   });
-
   const checkAuth = async () => {
     try {
       setAuthState(prev => ({ ...prev, isLoading: true }));
-
       const response = await fetch("/api/auth/me", {
         method: "GET",
         credentials: "include",
       });
-
       if (response.ok) {
         const user = await response.json();
         setAuthState({
@@ -59,11 +51,9 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
       });
     }
   };
-
   const login = async (email: string, password: string) => {
     try {
       setAuthState(prev => ({ ...prev, isLoading: true }));
-
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: {
@@ -72,9 +62,7 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
         credentials: "include",
         body: JSON.stringify({ email, password }),
       });
-
       const data = await response.json();
-
       if (response.ok) {
         setAuthState({
           user: data.user,
@@ -92,7 +80,6 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
       return { success: false, error: "Network error occurred" };
     }
   };
-
   const logout = async () => {
     try {
       await fetch("/api/auth/logout", {
@@ -109,26 +96,21 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
       });
     }
   };
-
-  // Check auth on mount if no initial user
   useEffect(() => {
     if (!initialUser) {
       checkAuth();
     }
   }, [initialUser]);
-
   const contextValue: AuthContextType = {
     ...authState,
     login,
     logout,
     checkAuth,
   };
-
   return (
     <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
   );
 }
-
 export function useAuth(): AuthContextType {
   const context = useContext(AuthContext);
   if (!context) {
@@ -136,23 +118,18 @@ export function useAuth(): AuthContextType {
   }
   return context;
 }
-
-// Convenience hooks
 export function useUser(): User | null {
   const { user } = useAuth();
   return user;
 }
-
 export function usePermissions(): string[] {
   const { user } = useAuth();
   return user?.permissions || [];
 }
-
 export function useHasPermission(permission: string): boolean {
   const permissions = usePermissions();
   return permissions.includes(permission);
 }
-
 export function useIsRole(role: string): boolean {
   const { user } = useAuth();
   return user?.role === role;

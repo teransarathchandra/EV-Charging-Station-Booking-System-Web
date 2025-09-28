@@ -1,5 +1,4 @@
 import { UnauthorizedAccess } from "@/components/auth/unauthorized-access";
-
 export default function UnauthorizedPage() {
   return (
     <UnauthorizedAccess

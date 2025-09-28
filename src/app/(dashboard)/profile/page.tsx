@@ -1,5 +1,4 @@
 "use client";
-
 import { CalendarDays, Mail, Shield, UserRoundCog } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -15,11 +14,9 @@ import {
 } from "@/components/ui";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
-
 export default function ProfilePage() {
   const { user } = useAuth();
   const { toast } = useToast();
-
   const handleUpdate = () => {
     toast({
       title: "Profile saved",
@@ -27,14 +24,12 @@ export default function ProfilePage() {
       variant: "success",
     });
   };
-
   const handleResetPassword = () => {
     toast({
       title: "Reset link sent",
       description: "Check your email inbox to finish updating your password.",
     });
   };
-
   return (
     <div className="flex-1 space-y-8">
       <PageHeader
@@ -49,7 +44,6 @@ export default function ProfilePage() {
           Save changes
         </Button>
       </PageHeader>
-
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="border border-white/60 shadow-[0_32px_60px_-40px_rgba(79,70,229,0.45)] lg:col-span-2 dark:border-white/10">
           <CardHeader className="space-y-1">
@@ -100,7 +94,6 @@ export default function ProfilePage() {
             </div>
           </CardContent>
         </Card>
-
         <Card className="border border-white/60 shadow-[0_28px_48px_-30px_rgba(15,23,42,0.4)] dark:border-white/10">
           <CardHeader className="space-y-1">
             <CardTitle>Security status</CardTitle>
@@ -146,7 +139,6 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
       </div>
-
       <section className="space-y-4" id="permissions">
         <div className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold text-[color:var(--foreground)]">

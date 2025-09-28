@@ -1,5 +1,4 @@
 "use client";
-
 import {
   LayoutDashboard,
   Users,
@@ -22,7 +21,6 @@ import type { FeaturePermissions } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 import { UserMenu } from "./user-menu";
-
 interface NavigationItem {
   name: string;
   href: string;
@@ -31,13 +29,11 @@ interface NavigationItem {
   permissions?: (keyof FeaturePermissions)[];
   requireAny?: boolean;
 }
-
 const navigation: NavigationItem[] = [
   {
     name: "Dashboard",
     href: ROUTES.DASHBOARD,
     icon: LayoutDashboard,
-    // Dashboard is accessible by all authenticated users
   },
   {
     name: "EV Owners",
@@ -56,20 +52,16 @@ const navigation: NavigationItem[] = [
     href: ROUTES.BOOKINGS,
     icon: Calendar,
     permissions: ["canViewAllBookings", "canViewOwnStationBookings"],
-    requireAny: true, // User needs ANY of these permissions
+    requireAny: true,
   },
 ];
-
 interface SidebarProps {
   className?: string;
 }
-
 function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname();
-
   const renderNavButton = (item: NavigationItem) => {
     const isActive = pathname === item.href;
-
     const button = (
       <Button
         asChild
@@ -95,7 +87,6 @@ function Sidebar({ className }: SidebarProps) {
         </Link>
       </Button>
     );
-
     if (item.permission) {
       return (
         <PermissionGate key={item.name} permission={item.permission}>
@@ -103,7 +94,6 @@ function Sidebar({ className }: SidebarProps) {
         </PermissionGate>
       );
     }
-
     if (item.permissions) {
       return (
         <PermissionGate
@@ -115,10 +105,8 @@ function Sidebar({ className }: SidebarProps) {
         </PermissionGate>
       );
     }
-
     return <div key={item.name}>{button}</div>;
   };
-
   return (
     <div
       className={cn(
@@ -149,7 +137,7 @@ function Sidebar({ className }: SidebarProps) {
             </div>
           </Link>
         </div>
-        {/* Navigation */}
+        {}
         <nav aria-label="Primary" className="flex-1 overflow-y-auto px-1 py-6">
           <div className="space-y-1.5 rounded-xl border border-white/40 bg-white/60 p-3 shadow-sm dark:border-white/10 dark:bg-slate-950/40">
             {navigation.map(renderNavButton)}
@@ -159,11 +147,9 @@ function Sidebar({ className }: SidebarProps) {
     </div>
   );
 }
-
 interface HeaderProps {
   onMenuClick?: () => void;
 }
-
 function Header({ onMenuClick }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/40 bg-gradient-to-r from-white/80 via-white/50 to-white/10 shadow-sm backdrop-blur-xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/50">
@@ -177,7 +163,6 @@ function Header({ onMenuClick }: HeaderProps) {
           >
             <Menu className="h-6 w-6" />
           </Button>
-
           <div className="hidden items-center md:flex">
             <span className="text-sm font-semibold text-[color:var(--foreground)]">
               Dashboard
@@ -191,13 +176,9 @@ function Header({ onMenuClick }: HeaderProps) {
             </span>
           </div>
         </div>
-
         <div className="flex items-center gap-4">
-          {/* Future: Search component placeholder */}
-          <div className="hidden min-w-0 items-center md:flex">
-            {/* Search will go here */}
-          </div>
-
+          {}
+          <div className="hidden min-w-0 items-center md:flex">{}</div>
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <span
@@ -218,15 +199,12 @@ export function AppSidebar() {
     </aside>
   );
 }
-
 export function AppHeader() {
   const [open, setOpen] = useState(false);
-
   return (
     <>
       <Header onMenuClick={() => setOpen(true)} />
-
-      {/* Mobile Sidebar */}
+      {}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
           <Button className="hidden" variant="ghost">
