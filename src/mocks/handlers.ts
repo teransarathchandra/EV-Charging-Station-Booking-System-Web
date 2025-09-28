@@ -18,7 +18,7 @@ import {
   DayOfWeek,
   DEFAULT_SCHEDULE,
 } from "@/types";
-function mockResponse<T>(data: T, status: number = 200): unknown {
+function mockResponse<T>(data: T, status: number = 200): ApiResponse<T> {
   return {
     data,
     error: null,
@@ -424,10 +424,9 @@ export const handlers = [
       );
     }
     const result = paginate(filteredStations, page, limit);
-    return HttpResponse.json({
-      success: true,
-      data: result,
-    } as ApiResponse<PaginatedResponse<ChargingStation>>);
+    return HttpResponse.json(
+      mockResponse(result) as ApiResponse<PaginatedResponse<ChargingStation>>
+    );
   }),
   http.get("/api/bookings", ({ request }) => {
     const url = new URL(request.url);
@@ -454,10 +453,7 @@ export const handlers = [
       );
     }
     const result = paginate(filteredBookings, page, limit);
-    return HttpResponse.json({
-      success: true,
-      data: result,
-    } as ApiResponse<PaginatedResponse<Booking>>);
+    return HttpResponse.json(mockResponse(result));
   }),
   http.post("/api/bookings", async ({ request }) => {
     const body = (await request.json()) as {
@@ -524,11 +520,7 @@ export const handlers = [
       ...(body.notes && { notes: body.notes }),
     };
     mockBookings.push(newBooking);
-    return HttpResponse.json({
-      success: true,
-      message: "Booking created successfully",
-      data: newBooking,
-    } as ApiResponse<Booking>);
+    return HttpResponse.json(mockResponse(newBooking, 201));
   }),
   http.put("/api/bookings/:id", async ({ params, request }) => {
     const bookingId = params.id as string;
@@ -590,11 +582,7 @@ export const handlers = [
       updatedAt: new Date().toISOString(),
     };
     mockBookings[bookingIndex] = updatedBooking;
-    return HttpResponse.json({
-      success: true,
-      message: "Booking updated successfully",
-      data: updatedBooking,
-    } as ApiResponse<Booking>);
+    return HttpResponse.json(mockResponse(updatedBooking));
   }),
   http.delete("/api/bookings/:id", ({ params }) => {
     const bookingId = params.id as string;
@@ -632,11 +620,7 @@ export const handlers = [
       updatedAt: new Date().toISOString(),
     };
     mockBookings[bookingIndex] = cancelledBooking;
-    return HttpResponse.json({
-      success: true,
-      message: "Booking cancelled successfully",
-      data: cancelledBooking,
-    } as ApiResponse<Booking>);
+    return HttpResponse.json(mockResponse(cancelledBooking));
   }),
   http.post("/api/bookings/:id/approve", ({ params }) => {
     const bookingId = params.id as string;
@@ -669,11 +653,7 @@ export const handlers = [
       updatedAt: new Date().toISOString(),
     };
     mockBookings[bookingIndex] = approvedBooking;
-    return HttpResponse.json({
-      success: true,
-      message: "Booking approved successfully",
-      data: approvedBooking,
-    } as ApiResponse<Booking>);
+    return HttpResponse.json(mockResponse(approvedBooking));
   }),
   http.post("/api/bookings/:id/reject", ({ params }) => {
     const bookingId = params.id as string;
@@ -705,11 +685,7 @@ export const handlers = [
       updatedAt: new Date().toISOString(),
     };
     mockBookings[bookingIndex] = rejectedBooking;
-    return HttpResponse.json({
-      success: true,
-      message: "Booking rejected successfully",
-      data: rejectedBooking,
-    } as ApiResponse<Booking>);
+    return HttpResponse.json(mockResponse(rejectedBooking));
   }),
   http.get("/api/users", ({ request }) => {
     const url = new URL(request.url);
@@ -725,14 +701,11 @@ export const handlers = [
       ]);
     }
     const result = paginate(filteredUsers, page, limit);
-    return HttpResponse.json({
-      success: true,
-      data: result,
-    } as ApiResponse<PaginatedResponse<User>>);
+    return HttpResponse.json(mockResponse(result));
   }),
   http.patch("/api/ev-owners/:id/status", async ({ params, request }) => {
     const { id } = params;
-    const { status, reason } = (await request.json()) as {
+    const { status, reason: _reason } = (await request.json()) as {
       status: EvOwnerStatus;
       reason?: string;
     };
@@ -776,11 +749,7 @@ export const handlers = [
       status,
       updatedAt: new Date(),
     };
-    return HttpResponse.json({
-      success: true,
-      data: mockEvOwners[evOwnerIndex],
-      message: `EV Owner status changed to ${status}${reason ? ` (${reason})` : ""}`,
-    } as ApiResponse<EvOwner>);
+    return HttpResponse.json(mockResponse(mockEvOwners[evOwnerIndex]));
   }),
   http.delete("/api/ev-owners/:id", ({ params }) => {
     const { id } = params;
@@ -812,10 +781,7 @@ export const handlers = [
       );
     }
     mockEvOwners.splice(evOwnerIndex, 1);
-    return HttpResponse.json({
-      success: true,
-      message: "EV Owner deleted successfully",
-    } as ApiResponse<null>);
+    return HttpResponse.json(mockResponse(null));
   }),
   http.patch("/api/ev-owners/bulk-status", async ({ request }) => {
     const {
@@ -864,17 +830,7 @@ export const handlers = [
       };
       updatedOwners.push(mockEvOwners[evOwnerIndex]);
     }
-    return HttpResponse.json({
-      success: errors.length === 0,
-      data: {
-        updated: updatedOwners,
-        errors,
-      },
-      message:
-        errors.length === 0
-          ? `Successfully updated ${updatedOwners.length} EV Owners`
-          : `Updated ${updatedOwners.length} EV Owners with ${errors.length} errors`,
-    } as ApiResponse<{ updated: EvOwner[]; errors: string[] }>);
+    return HttpResponse.json(mockResponse({ updated: updatedOwners, errors }));
   }),
   http.get("/api/stations", ({ request }) => {
     const url = new URL(request.url);
@@ -940,11 +896,7 @@ export const handlers = [
       updatedAt: new Date(),
     };
     mockStations.push(newStation);
-    return HttpResponse.json({
-      success: true,
-      data: newStation,
-      message: "Charging station created successfully",
-    } as ApiResponse<ChargingStation>);
+    return HttpResponse.json(mockResponse(newStation));
   }),
   http.get("/api/stations/:id", ({ params }) => {
     const { id } = params;
@@ -959,11 +911,7 @@ export const handlers = [
         { status: 404 }
       );
     }
-    return HttpResponse.json({
-      success: true,
-      data: station,
-      message: "Station retrieved successfully",
-    } as ApiResponse<ChargingStation>);
+    return HttpResponse.json(mockResponse(station));
   }),
   http.put("/api/stations/:id", async ({ params, request }) => {
     const { id } = params;
@@ -1003,11 +951,7 @@ export const handlers = [
       updatedStation.availableSlots = updatedStation.totalSlots;
     }
     mockStations[stationIndex] = updatedStation;
-    return HttpResponse.json({
-      success: true,
-      data: updatedStation,
-      message: "Station updated successfully",
-    } as ApiResponse<ChargingStation>);
+    return HttpResponse.json(mockResponse(updatedStation));
   }),
   http.delete("/api/stations/:id", ({ params }) => {
     const { id } = params;
@@ -1044,11 +988,7 @@ export const handlers = [
       status: StationStatus.INACTIVE,
       updatedAt: new Date(),
     };
-    return HttpResponse.json({
-      success: true,
-      data: mockStations[stationIndex],
-      message: "Station deactivated successfully",
-    } as ApiResponse<ChargingStation>);
+    return HttpResponse.json(mockResponse(mockStations[stationIndex]));
   }),
   http.patch("/api/stations/:id/schedule", async ({ params, request }) => {
     const { id } = params;
@@ -1071,11 +1011,7 @@ export const handlers = [
       schedule,
       updatedAt: new Date(),
     };
-    return HttpResponse.json({
-      success: true,
-      data: mockStations[stationIndex],
-      message: "Station schedule updated successfully",
-    } as ApiResponse<ChargingStation>);
+    return HttpResponse.json(mockResponse(mockStations[stationIndex]));
   }),
   http.patch("/api/stations/:id/slots", async ({ params, request }) => {
     const { id } = params;
@@ -1109,10 +1045,6 @@ export const handlers = [
       availableSlots,
       updatedAt: new Date(),
     };
-    return HttpResponse.json({
-      success: true,
-      data: mockStations[stationIndex],
-      message: "Station slots updated successfully",
-    } as ApiResponse<ChargingStation>);
+    return HttpResponse.json(mockResponse(mockStations[stationIndex]));
   }),
 ];
