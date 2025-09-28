@@ -54,12 +54,13 @@ const eslintConfig = [
   },
   {
     ignores: [
-      "node_modules/**",
       ".next/**",
       "out/**",
+      "node_modules/**",
       "build/**",
       "next-env.d.ts",
       "*.config.*",
+      "public/mockServiceWorker.js",
     ],
   },
 ];
