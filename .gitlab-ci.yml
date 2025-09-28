@@ -1,20 +1,155 @@
 stages:
+  - test
   - build
+  - deploy
 
-build-docker-image:
-  stage: build
-  image: docker:20.10.7
-  services:
-    - docker:dind
-  variables:
-    DOCKER_DRIVER: overlay2
-    DOCKER_TLS_CERTDIR: ""
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+  NODE_VERSION: "20"
+
+# Test Stage
+lint-and-typecheck:
+  stage: test
+  image: node:${NODE_VERSION}-alpine
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+      - .next/cache/
+  before_script:
+    - npm ci --cache .npm --prefer-offline
   script:
+    - npm run lint:check
+    - npm run type-check
+    - npm run format:check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "develop"
+
+# Build Stages
+build-development:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker build -f ./Dockerfile -t $CI_REGISTRY_IMAGE/evweb:latest .
-    - docker push $CI_REGISTRY_IMAGE/evweb:latest
+  script:
+    - |
+      docker build \
+        --build-arg NODE_ENV=development \
+        --build-arg BACKEND_URL=${DEV_BACKEND_URL:-"http://localhost:5001"} \
+        --build-arg AUTH_SECURE_COOKIES=false \
+        -f ./Dockerfile \
+        -t $CI_REGISTRY_IMAGE/evweb:dev-${CI_COMMIT_SHORT_SHA} \
+        -t $CI_REGISTRY_IMAGE/evweb:dev-latest \
+        .
+    - docker push $CI_REGISTRY_IMAGE/evweb:dev-${CI_COMMIT_SHORT_SHA}
+    - docker push $CI_REGISTRY_IMAGE/evweb:dev-latest
+  after_script:
+    - docker logout $CI_REGISTRY
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+      when: always
+
+build-production:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - |
+      docker build \
+        --build-arg NODE_ENV=production \
+        --build-arg BACKEND_URL=${PROD_BACKEND_URL} \
+        --build-arg AUTH_SECURE_COOKIES=true \
+        -f ./Dockerfile \
+        -t $CI_REGISTRY_IMAGE/evweb:prod-${CI_COMMIT_SHORT_SHA} \
+        -t $CI_REGISTRY_IMAGE/evweb:prod-latest \
+        .
+    - docker push $CI_REGISTRY_IMAGE/evweb:prod-${CI_COMMIT_SHORT_SHA}
+    - docker push $CI_REGISTRY_IMAGE/evweb:prod-latest
   after_script:
     - docker logout $CI_REGISTRY
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
       when: always
+
+# Deploy Stages (Basic Docker deployment)
+deploy-development:
+  stage: deploy
+  image: alpine:latest
+  variables:
+    ENVIRONMENT: "development"
+  before_script:
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H $DEV_SERVER_HOST >> ~/.ssh/known_hosts
+  script:
+    - echo "Deploying to development server..."
+    - |
+      ssh $DEV_SERVER_USER@$DEV_SERVER_HOST "
+        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+        docker pull $CI_REGISTRY_IMAGE/evweb:dev-latest
+        docker stop evweb-dev || true
+        docker rm evweb-dev || true
+        docker run -d \
+          --name evweb-dev \
+          --restart unless-stopped \
+          -p 3000:3000 \
+          -e NODE_ENV=development \
+          -e BACKEND_URL=${DEV_BACKEND_URL} \
+          $CI_REGISTRY_IMAGE/evweb:dev-latest
+      "
+    - echo "Development deployment completed!"
+  environment:
+    name: development
+    url: $DEV_APP_URL
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+      when: on_success
+
+deploy-production:
+  stage: deploy
+  image: alpine:latest
+  variables:
+    ENVIRONMENT: "production"
+  before_script:
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H $PROD_SERVER_HOST >> ~/.ssh/known_hosts
+  script:
+    - echo "Deploying to production server..."
+    - |
+      ssh $PROD_SERVER_USER@$PROD_SERVER_HOST "
+        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+        docker pull $CI_REGISTRY_IMAGE/evweb:prod-latest
+        docker stop evweb-prod || true
+        docker rm evweb-prod || true
+        docker run -d \
+          --name evweb-prod \
+          --restart unless-stopped \
+          -p 80:3000 \
+          -e NODE_ENV=production \
+          -e BACKEND_URL=${PROD_BACKEND_URL} \
+          $CI_REGISTRY_IMAGE/evweb:prod-latest
+      "
+    - echo "Production deployment completed!"
+  environment:
+    name: production
+    url: $PROD_APP_URL
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual

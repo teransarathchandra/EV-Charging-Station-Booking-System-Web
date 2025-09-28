@@ -1,5 +1,34 @@
+// Environment detection helper
+const getEnvironment = (): "development" | "production" | "test" => {
+  return (
+    (process.env.NODE_ENV as "development" | "production" | "test") ||
+    "development"
+  );
+};
+
+// Backend URL configuration with environment-specific defaults
+const getBackendUrl = (): string => {
+  const env = getEnvironment();
+  const envUrl = process.env.BACKEND_URL;
+
+  if (envUrl) {
+    return envUrl;
+  }
+
+  // Fallback URLs based on environment
+  switch (env) {
+    case "production":
+      // In production, this should be set via environment variables
+      console.warn("BACKEND_URL not set in production environment");
+      return "https://ev.dulanga.com";
+    case "development":
+    default:
+      return "http://localhost:5001";
+  }
+};
+
 export const API_CONFIG = {
-  BACKEND_BASE_URL: process.env.BACKEND_URL || "http://localhost:5001",
+  BACKEND_BASE_URL: getBackendUrl(),
   API_VERSION: "v1",
   TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3,
@@ -7,7 +36,14 @@ export const API_CONFIG = {
     "Content-Type": "application/json",
     Accept: "application/json",
   },
+  ENVIRONMENT: getEnvironment(),
 } as const;
+
+// Log configuration in development
+if (API_CONFIG.ENVIRONMENT === "development") {
+  console.log("[API Config] Backend URL:", API_CONFIG.BACKEND_BASE_URL);
+  console.log("[API Config] Environment:", API_CONFIG.ENVIRONMENT);
+}
 const API_BASE_PATH = `/api/${API_CONFIG.API_VERSION}`;
 export const buildApiEndpoint = (path: string): string => {
   const unversionedPaths = ["/health", "/ping"];
