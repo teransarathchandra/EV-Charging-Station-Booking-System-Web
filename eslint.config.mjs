@@ -39,6 +39,8 @@ const eslintConfig = [
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
       "@typescript-eslint/consistent-type-imports": "error",
+      // Additional unused code prevention
+      "no-unused-expressions": "error",
       // React specific rules
       "react/jsx-sort-props": [
         "error",
