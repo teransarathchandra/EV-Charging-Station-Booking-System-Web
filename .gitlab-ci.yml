@@ -128,7 +128,7 @@ deploy-development:
     name: development
     url: $DEV_APP_URL
   rules:
-    - if: $CI_COMMIT_BRANCH == "develop" && $ENABLE_DEPLOYMENT == "true"
+    - if: $CI_COMMIT_BRANCH == "develop" && $ENABLE_DEPLOYMENT == "true" && $SSH_PRIVATE_KEY
       when: on_success
 
 deploy-production:
@@ -177,5 +177,5 @@ deploy-production:
     name: production
     url: $PROD_APP_URL
   rules:
-    - if: $CI_COMMIT_BRANCH == "main" && $ENABLE_DEPLOYMENT == "true"
+    - if: $CI_COMMIT_BRANCH == "main" && $ENABLE_DEPLOYMENT == "true" && $SSH_PRIVATE_KEY
       when: manual
