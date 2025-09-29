@@ -185,14 +185,14 @@ deploy-production:
         echo 'Pulling latest image...'
         sudo docker pull $CI_REGISTRY_IMAGE/evweb:prod-latest
         
-        # Check what's using port 80 and clean up
-        echo 'Checking port 80 usage...'
-        sudo netstat -tlnp | grep ':80 ' || echo 'Port 80 is free'
+        # Check what's using port 8080 and clean up
+        echo 'Checking port 8080 usage...'
+        sudo ss -tlnp | grep ':8080 ' || echo 'Port 8080 is free'
         
-        # Stop any containers using port 80 (more comprehensive cleanup)
-        echo 'Stopping any containers using port 80...'
-        sudo docker ps --filter 'publish=80' --format 'table {{.Names}}\t{{.Ports}}' || true
-        sudo docker stop \$(sudo docker ps --filter 'publish=80' -q) 2>/dev/null || echo 'No containers using port 80'
+        # Stop any containers using port 8080 (more comprehensive cleanup)
+        echo 'Stopping any containers using port 8080...'
+        sudo docker ps --filter 'publish=8080' --format 'table {{.Names}}\t{{.Ports}}' || true
+        sudo docker stop \$(sudo docker ps --filter 'publish=8080' -q) 2>/dev/null || echo 'No containers using port 8080'
         
         # Stop and remove existing evweb container specifically
         echo 'Stopping existing evweb-prod container...'
@@ -200,19 +200,19 @@ deploy-production:
         echo 'Removing existing evweb-prod container...'
         sudo docker rm evweb-prod 2>/dev/null || echo 'evweb-prod container not found'
         
-        # Double-check port 80 is free before starting
-        echo 'Final port 80 check...'
-        if sudo netstat -tlnp | grep ':80 '; then
-          echo 'WARNING: Port 80 still in use. Checking if it can be freed...'
-          sudo lsof -i :80 || echo 'Could not identify port 80 process'
+        # Double-check port 8080 is free before starting
+        echo 'Final port 8080 check...'
+        if sudo ss -tlnp | grep ':8080 '; then
+          echo 'WARNING: Port 8080 still in use. Checking if it can be freed...'
+          sudo lsof -i :8080 || echo 'Could not identify port 8080 process'
         fi
         
-        # Run new container with sudo
-        echo 'Starting new container...'
+        # Run new container with sudo on port 8080 (nginx will handle port 80/443)
+        echo 'Starting new container on port 8080...'
         CONTAINER_ID=\$(sudo docker run -d \
           --name evweb-prod \
           --restart unless-stopped \
-          -p 80:3000 \
+          -p 8080:3000 \
           -e NODE_ENV=production \
           -e BACKEND_URL=${PROD_BACKEND_URL} \
           $CI_REGISTRY_IMAGE/evweb:prod-latest 2>&1)
