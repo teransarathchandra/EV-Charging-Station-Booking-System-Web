@@ -185,26 +185,62 @@ deploy-production:
         echo 'Pulling latest image...'
         sudo docker pull $CI_REGISTRY_IMAGE/evweb:prod-latest
         
-        # Stop and remove existing container with sudo
-        echo 'Stopping existing container...'
-        sudo docker stop evweb-prod || true
-        echo 'Removing existing container...'
-        sudo docker rm evweb-prod || true
+        # Check what's using port 80 and clean up
+        echo 'Checking port 80 usage...'
+        sudo netstat -tlnp | grep ':80 ' || echo 'Port 80 is free'
+        
+        # Stop any containers using port 80 (more comprehensive cleanup)
+        echo 'Stopping any containers using port 80...'
+        sudo docker ps --filter 'publish=80' --format 'table {{.Names}}\t{{.Ports}}' || true
+        sudo docker stop \$(sudo docker ps --filter 'publish=80' -q) 2>/dev/null || echo 'No containers using port 80'
+        
+        # Stop and remove existing evweb container specifically
+        echo 'Stopping existing evweb-prod container...'
+        sudo docker stop evweb-prod 2>/dev/null || echo 'evweb-prod container not running'
+        echo 'Removing existing evweb-prod container...'
+        sudo docker rm evweb-prod 2>/dev/null || echo 'evweb-prod container not found'
+        
+        # Double-check port 80 is free before starting
+        echo 'Final port 80 check...'
+        if sudo netstat -tlnp | grep ':80 '; then
+          echo 'WARNING: Port 80 still in use. Checking if it can be freed...'
+          sudo lsof -i :80 || echo 'Could not identify port 80 process'
+        fi
         
         # Run new container with sudo
         echo 'Starting new container...'
-        sudo docker run -d \
+        CONTAINER_ID=\$(sudo docker run -d \
           --name evweb-prod \
           --restart unless-stopped \
           -p 80:3000 \
           -e NODE_ENV=production \
           -e BACKEND_URL=${PROD_BACKEND_URL} \
-          $CI_REGISTRY_IMAGE/evweb:prod-latest
+          $CI_REGISTRY_IMAGE/evweb:prod-latest 2>&1)
         
-        # Verify the container is running
+        # Check if container start was successful
+        if [ \$? -eq 0 ]; then
+          echo \"Container started with ID: \$CONTAINER_ID\"
+        else
+          echo \"Failed to start container: \$CONTAINER_ID\"
+          exit 1
+        fi
+        
+        # Wait a moment for container to fully start
+        sleep 5
+        
+        # Verify the container is running and healthy
         echo 'Verifying deployment...'
-        sudo docker ps | grep evweb-prod || (echo 'Container failed to start!' && exit 1)
-        echo 'Container is running successfully!'
+        if sudo docker ps | grep evweb-prod | grep -q 'Up'; then
+          echo 'Container is running successfully!'
+          sudo docker ps | grep evweb-prod
+        else
+          echo 'Container failed to start or is not healthy!'
+          echo 'Container status:'
+          sudo docker ps -a | grep evweb-prod || echo 'Container not found'
+          echo 'Container logs:'
+          sudo docker logs evweb-prod 2>/dev/null || echo 'No logs available'
+          exit 1
+        fi
       "
     - echo "Production deployment completed!"
   environment:
