@@ -111,17 +111,34 @@ deploy-development:
     - echo "Deploying to development server..."
     - |
       ssh $DEV_SERVER_USER@$DEV_SERVER_HOST "
-        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-        docker pull $CI_REGISTRY_IMAGE/evweb:dev-latest
-        docker stop evweb-dev || true
-        docker rm evweb-dev || true
-        docker run -d \
+        # Docker login (try without sudo first, fallback to sudo)
+        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY || \
+        sudo docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+        
+        # Pull the latest image with sudo
+        echo 'Pulling latest development image...'
+        sudo docker pull $CI_REGISTRY_IMAGE/evweb:dev-latest
+        
+        # Stop and remove existing container with sudo
+        echo 'Stopping existing development container...'
+        sudo docker stop evweb-dev || true
+        echo 'Removing existing development container...'
+        sudo docker rm evweb-dev || true
+        
+        # Run new container with sudo
+        echo 'Starting new development container...'
+        sudo docker run -d \
           --name evweb-dev \
           --restart unless-stopped \
           -p 3000:3000 \
           -e NODE_ENV=development \
           -e BACKEND_URL=${DEV_BACKEND_URL} \
           $CI_REGISTRY_IMAGE/evweb:dev-latest
+        
+        # Verify the container is running
+        echo 'Verifying development deployment...'
+        sudo docker ps | grep evweb-dev || (echo 'Development container failed to start!' && exit 1)
+        echo 'Development container is running successfully!'
       "
     - echo "Development deployment completed!"
   environment:
@@ -160,17 +177,34 @@ deploy-production:
     - echo "Deploying to production server..."
     - |
       ssh $PROD_SERVER_USER@$PROD_SERVER_HOST "
-        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-        docker pull $CI_REGISTRY_IMAGE/evweb:prod-latest
-        docker stop evweb-prod || true
-        docker rm evweb-prod || true
-        docker run -d \
+        # Docker login (may not need sudo if user can access docker config)
+        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY || \
+        sudo docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+        
+        # Pull the latest image with sudo
+        echo 'Pulling latest image...'
+        sudo docker pull $CI_REGISTRY_IMAGE/evweb:prod-latest
+        
+        # Stop and remove existing container with sudo
+        echo 'Stopping existing container...'
+        sudo docker stop evweb-prod || true
+        echo 'Removing existing container...'
+        sudo docker rm evweb-prod || true
+        
+        # Run new container with sudo
+        echo 'Starting new container...'
+        sudo docker run -d \
           --name evweb-prod \
           --restart unless-stopped \
           -p 80:3000 \
           -e NODE_ENV=production \
           -e BACKEND_URL=${PROD_BACKEND_URL} \
           $CI_REGISTRY_IMAGE/evweb:prod-latest
+        
+        # Verify the container is running
+        echo 'Verifying deployment...'
+        sudo docker ps | grep evweb-prod || (echo 'Container failed to start!' && exit 1)
+        echo 'Container is running successfully!'
       "
     - echo "Production deployment completed!"
   environment:
