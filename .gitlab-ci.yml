@@ -90,10 +90,23 @@ deploy-development:
   before_script:
     - apk add --no-cache openssh-client
     - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    # Handle SSH private key - try base64 decode first, fallback to raw
+    - |
+      if echo "$SSH_PRIVATE_KEY" | base64 -d > /tmp/ssh_key 2>/dev/null; then
+        echo "SSH key was base64 encoded, decoded successfully"
+      else
+        echo "$SSH_PRIVATE_KEY" | tr -d '\r' > /tmp/ssh_key
+        echo "Using SSH key as-is"
+      fi
+    - chmod 600 /tmp/ssh_key
+    # Validate the key format
+    - head -1 /tmp/ssh_key | grep -E "^-----BEGIN (RSA PRIVATE KEY|PRIVATE KEY|OPENSSH PRIVATE KEY)-----" || (echo "Invalid SSH key format" && exit 1)
+    - ssh-add /tmp/ssh_key
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - ssh-keyscan -H $DEV_SERVER_HOST >> ~/.ssh/known_hosts
+    # Clean up the key file for security
+    - rm /tmp/ssh_key
   script:
     - echo "Deploying to development server..."
     - |
@@ -115,7 +128,7 @@ deploy-development:
     name: development
     url: $DEV_APP_URL
   rules:
-    - if: $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_COMMIT_BRANCH == "develop" && $ENABLE_DEPLOYMENT == "true"
       when: on_success
 
 deploy-production:
@@ -126,10 +139,23 @@ deploy-production:
   before_script:
     - apk add --no-cache openssh-client
     - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    # Handle SSH private key - try base64 decode first, fallback to raw
+    - |
+      if echo "$SSH_PRIVATE_KEY" | base64 -d > /tmp/ssh_key 2>/dev/null; then
+        echo "SSH key was base64 encoded, decoded successfully"
+      else
+        echo "$SSH_PRIVATE_KEY" | tr -d '\r' > /tmp/ssh_key
+        echo "Using SSH key as-is"
+      fi
+    - chmod 600 /tmp/ssh_key
+    # Validate the key format
+    - head -1 /tmp/ssh_key | grep -E "^-----BEGIN (RSA PRIVATE KEY|PRIVATE KEY|OPENSSH PRIVATE KEY)-----" || (echo "Invalid SSH key format" && exit 1)
+    - ssh-add /tmp/ssh_key
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - ssh-keyscan -H $PROD_SERVER_HOST >> ~/.ssh/known_hosts
+    # Clean up the key file for security
+    - rm /tmp/ssh_key
   script:
     - echo "Deploying to production server..."
     - |
@@ -151,5 +177,5 @@ deploy-production:
     name: production
     url: $PROD_APP_URL
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "main" && $ENABLE_DEPLOYMENT == "true"
       when: manual
