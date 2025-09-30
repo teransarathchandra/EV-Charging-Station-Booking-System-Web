@@ -5,8 +5,13 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/auth-context";
 import { getCurrentUser } from "@/lib/auth-server";
+import { enableQueryMonitoringDevTools } from "@/lib/react-query-monitoring";
 import { MSWProvider } from "@/providers/msw-provider";
 import { QueryProvider } from "@/providers/query-provider";
+
+// Initialize network monitoring
+import "@/lib/network-logger";
+
 import "./globals.css";
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,6 +44,12 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const initialUser = await getCurrentUser();
+
+  // Initialize dev tools in development
+  if (process.env.NODE_ENV === "development") {
+    enableQueryMonitoringDevTools();
+  }
+
   return (
     <html suppressHydrationWarning lang="en">
       <body

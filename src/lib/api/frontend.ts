@@ -5,6 +5,11 @@ import axios, {
   type AxiosRequestConfig,
 } from "axios";
 
+import {
+  createRequestContext,
+  logRequestResponse,
+} from "@/lib/network-monitor";
+
 import { API_CONFIG, ERROR_MESSAGES, HTTP_STATUS } from "./config";
 import type { ApiResponse, BackendError, RequestConfig } from "./types";
 class FrontendApiClient {
@@ -49,15 +54,63 @@ class FrontendApiClient {
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
     try {
+      const { requestId } = createRequestContext(
+        "frontend-api",
+        endpoint,
+        "POST",
+        this.buildAxiosConfig(config).headers as Record<string, string>,
+        body
+      );
+
       const axiosConfig = this.buildAxiosConfig(config);
+      // Add request tracking header
+      axiosConfig.headers = {
+        ...axiosConfig.headers,
+        "X-Request-ID": requestId,
+        "X-Request-Source": "frontend-api",
+      };
+
       const response: AxiosResponse<T> = await this.client.post(
         endpoint,
         body,
         axiosConfig
       );
-      return this.handleResponse<T>(response);
+
+      const result = this.handleResponse<T>(response);
+
+      // Log response
+      logRequestResponse(
+        requestId,
+        response.status,
+        response.statusText,
+        response.headers as Record<string, string>,
+        result.data,
+        result.error || undefined
+      );
+
+      return result;
     } catch (error) {
-      return this.handleError(error);
+      const result = this.handleError<T>(error);
+
+      // Try to extract request ID from error config if available
+      let requestId = "unknown";
+      if (
+        axios.isAxiosError(error) &&
+        error.config?.headers?.["X-Request-ID"]
+      ) {
+        requestId = error.config.headers["X-Request-ID"] as string;
+      }
+
+      logRequestResponse(
+        requestId,
+        result.status,
+        "Error",
+        undefined,
+        undefined,
+        result.error || "Unknown error"
+      );
+
+      return result;
     }
   }
   async get<T = unknown>(
@@ -65,14 +118,61 @@ class FrontendApiClient {
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
     try {
+      const { requestId } = createRequestContext(
+        "frontend-api",
+        endpoint,
+        "GET",
+        this.buildAxiosConfig(config).headers as Record<string, string>
+      );
+
       const axiosConfig = this.buildAxiosConfig(config);
+      // Add request tracking header
+      axiosConfig.headers = {
+        ...axiosConfig.headers,
+        "X-Request-ID": requestId,
+        "X-Request-Source": "frontend-api",
+      };
+
       const response: AxiosResponse<T> = await this.client.get(
         endpoint,
         axiosConfig
       );
-      return this.handleResponse<T>(response);
+
+      const result = this.handleResponse<T>(response);
+
+      // Log response
+      logRequestResponse(
+        requestId,
+        response.status,
+        response.statusText,
+        response.headers as Record<string, string>,
+        result.data,
+        result.error || undefined
+      );
+
+      return result;
     } catch (error) {
-      return this.handleError(error);
+      const result = this.handleError<T>(error);
+
+      // Try to extract request ID from error config if available
+      let requestId = "unknown";
+      if (
+        axios.isAxiosError(error) &&
+        error.config?.headers?.["X-Request-ID"]
+      ) {
+        requestId = error.config.headers["X-Request-ID"] as string;
+      }
+
+      logRequestResponse(
+        requestId,
+        result.status,
+        "Error",
+        undefined,
+        undefined,
+        result.error || "Unknown error"
+      );
+
+      return result;
     }
   }
   async put<T = unknown>(
@@ -81,15 +181,63 @@ class FrontendApiClient {
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
     try {
+      const { requestId } = createRequestContext(
+        "frontend-api",
+        endpoint,
+        "PUT",
+        this.buildAxiosConfig(config).headers as Record<string, string>,
+        body
+      );
+
       const axiosConfig = this.buildAxiosConfig(config);
+      // Add request tracking header
+      axiosConfig.headers = {
+        ...axiosConfig.headers,
+        "X-Request-ID": requestId,
+        "X-Request-Source": "frontend-api",
+      };
+
       const response: AxiosResponse<T> = await this.client.put(
         endpoint,
         body,
         axiosConfig
       );
-      return this.handleResponse<T>(response);
+
+      const result = this.handleResponse<T>(response);
+
+      // Log response
+      logRequestResponse(
+        requestId,
+        response.status,
+        response.statusText,
+        response.headers as Record<string, string>,
+        result.data,
+        result.error || undefined
+      );
+
+      return result;
     } catch (error) {
-      return this.handleError(error);
+      const result = this.handleError<T>(error);
+
+      // Try to extract request ID from error config if available
+      let requestId = "unknown";
+      if (
+        axios.isAxiosError(error) &&
+        error.config?.headers?.["X-Request-ID"]
+      ) {
+        requestId = error.config.headers["X-Request-ID"] as string;
+      }
+
+      logRequestResponse(
+        requestId,
+        result.status,
+        "Error",
+        undefined,
+        undefined,
+        result.error || "Unknown error"
+      );
+
+      return result;
     }
   }
   async delete<T = unknown>(
@@ -97,14 +245,61 @@ class FrontendApiClient {
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
     try {
+      const { requestId } = createRequestContext(
+        "frontend-api",
+        endpoint,
+        "DELETE",
+        this.buildAxiosConfig(config).headers as Record<string, string>
+      );
+
       const axiosConfig = this.buildAxiosConfig(config);
+      // Add request tracking header
+      axiosConfig.headers = {
+        ...axiosConfig.headers,
+        "X-Request-ID": requestId,
+        "X-Request-Source": "frontend-api",
+      };
+
       const response: AxiosResponse<T> = await this.client.delete(
         endpoint,
         axiosConfig
       );
-      return this.handleResponse<T>(response);
+
+      const result = this.handleResponse<T>(response);
+
+      // Log response
+      logRequestResponse(
+        requestId,
+        response.status,
+        response.statusText,
+        response.headers as Record<string, string>,
+        result.data,
+        result.error || undefined
+      );
+
+      return result;
     } catch (error) {
-      return this.handleError(error);
+      const result = this.handleError<T>(error);
+
+      // Try to extract request ID from error config if available
+      let requestId = "unknown";
+      if (
+        axios.isAxiosError(error) &&
+        error.config?.headers?.["X-Request-ID"]
+      ) {
+        requestId = error.config.headers["X-Request-ID"] as string;
+      }
+
+      logRequestResponse(
+        requestId,
+        result.status,
+        "Error",
+        undefined,
+        undefined,
+        result.error || "Unknown error"
+      );
+
+      return result;
     }
   }
   private handleResponse<T>(response: AxiosResponse<T>): ApiResponse<T> {
