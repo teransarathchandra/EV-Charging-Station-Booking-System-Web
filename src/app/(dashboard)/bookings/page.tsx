@@ -31,6 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TABLE_ALIGNMENT } from "@/constants";
 import {
   useBookings,
   useCancelBooking,
@@ -221,18 +222,30 @@ export default function BookingsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Booking Details</TableHead>
-                    <TableHead>EV Owner</TableHead>
-                    <TableHead>Station & Location</TableHead>
-                    <TableHead>Schedule</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead className={TABLE_ALIGNMENT.LEFT}>
+                      Booking Details
+                    </TableHead>
+                    <TableHead className={TABLE_ALIGNMENT.LEFT}>
+                      EV Owner
+                    </TableHead>
+                    <TableHead className={TABLE_ALIGNMENT.LEFT}>
+                      Station & Location
+                    </TableHead>
+                    <TableHead className={TABLE_ALIGNMENT.LEFT}>
+                      Schedule
+                    </TableHead>
+                    <TableHead className={TABLE_ALIGNMENT.CENTER}>
+                      Status
+                    </TableHead>
+                    <TableHead className={TABLE_ALIGNMENT.RIGHT}>
+                      Actions
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {bookings.map(booking => (
                     <TableRow key={booking.id}>
-                      <TableCell>
+                      <TableCell className={TABLE_ALIGNMENT.LEFT}>
                         <div className="space-y-1">
                           <div className="font-medium">#{booking.id}</div>
                           <div className="text-muted-foreground text-sm">
@@ -246,7 +259,7 @@ export default function BookingsPage() {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className={TABLE_ALIGNMENT.LEFT}>
                         <div className="space-y-1">
                           <div className="flex items-center gap-1">
                             <User className="h-3 w-3" />
@@ -259,7 +272,7 @@ export default function BookingsPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className={TABLE_ALIGNMENT.LEFT}>
                         <div className="space-y-1">
                           <div className="flex items-center gap-1">
                             <Zap className="h-3 w-3" />
@@ -273,7 +286,7 @@ export default function BookingsPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className={TABLE_ALIGNMENT.LEFT}>
                         <div className="space-y-1">
                           <div className="flex items-center gap-1">
                             <CalendarIcon className="h-3 w-3" />
@@ -287,7 +300,7 @@ export default function BookingsPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className={TABLE_ALIGNMENT.CENTER}>
                         <Badge
                           variant={
                             BOOKING_STATUS_LABELS[booking.status].variant
@@ -296,7 +309,7 @@ export default function BookingsPage() {
                           {BOOKING_STATUS_LABELS[booking.status].label}
                         </Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className={TABLE_ALIGNMENT.RIGHT}>
                         <div className="flex gap-2">
                           {canApproveOrReject &&
                             booking.status === BookingStatus.PENDING && (

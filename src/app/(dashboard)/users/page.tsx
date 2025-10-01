@@ -26,6 +26,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { UserFormDialog } from "@/components/users";
+import { TABLE_ALIGNMENT } from "@/constants";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -147,21 +148,35 @@ export default function UsersPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Full Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Assigned Stations</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead className={TABLE_ALIGNMENT.LEFT}>
+                    Full Name
+                  </TableHead>
+                  <TableHead className={TABLE_ALIGNMENT.LEFT}>Email</TableHead>
+                  <TableHead className={TABLE_ALIGNMENT.CENTER}>Role</TableHead>
+                  <TableHead className={TABLE_ALIGNMENT.CENTER}>
+                    Status
+                  </TableHead>
+                  <TableHead className={TABLE_ALIGNMENT.CENTER}>
+                    Assigned Stations
+                  </TableHead>
+                  <TableHead className={TABLE_ALIGNMENT.LEFT}>
+                    Created
+                  </TableHead>
+                  <TableHead className={TABLE_ALIGNMENT.RIGHT}>
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {usersData?.data?.map((user, index) => (
                   <TableRow key={`${user.id}-${index}`}>
-                    <TableCell>{user.fullName}</TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>
+                    <TableCell className={TABLE_ALIGNMENT.LEFT}>
+                      {user.fullName}
+                    </TableCell>
+                    <TableCell className={TABLE_ALIGNMENT.LEFT}>
+                      {user.email}
+                    </TableCell>
+                    <TableCell className={TABLE_ALIGNMENT.CENTER}>
                       <Badge
                         variant={
                           user.roleName === "Backoffice"
@@ -172,18 +187,20 @@ export default function UsersPage() {
                         {user.roleName}
                       </Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className={TABLE_ALIGNMENT.CENTER}>
                       <Badge
                         variant={user.isActive ? "success" : "destructive"}
                       >
                         {user.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </TableCell>
-                    <TableCell>{user.assignedStationsCount}</TableCell>
-                    <TableCell>
+                    <TableCell className={TABLE_ALIGNMENT.CENTER}>
+                      {user.assignedStationsCount}
+                    </TableCell>
+                    <TableCell className={TABLE_ALIGNMENT.LEFT}>
                       {new Date(user.createdDate).toLocaleDateString()}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className={TABLE_ALIGNMENT.RIGHT}>
                       <PermissionGate permission="canManageUsers">
                         <div className="flex items-center gap-1">
                           <Button

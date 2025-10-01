@@ -108,3 +108,42 @@ export const STORAGE_KEYS = {
   USER: "ev_user",
   THEME: "ev_theme",
 } as const;
+
+export const HTTP_METHODS = {
+  GET: "GET",
+  POST: "POST",
+  PUT: "PUT",
+  DELETE: "DELETE",
+  PATCH: "PATCH",
+} as const;
+
+export const REQUEST_SOURCES = {
+  FRONTEND_API: "frontend-api",
+  BACKEND_API: "backend-api",
+} as const;
+
+export const HEADERS = {
+  CONTENT_TYPE: "Content-Type",
+  ACCEPT: "Accept",
+  AUTHORIZATION: "Authorization",
+  X_REQUEST_SOURCE: "X-Request-Source",
+} as const;
+
+export const NETWORK_CONFIG = {
+  RETRY_ATTEMPTS: 3,
+  DEFAULT_TIMEOUT: 5000,
+  BASE64_PADDING_FACTOR: 4,
+} as const;
+
+export const LOG_LEVELS = {
+  ERROR: "Error",
+  WARN: "Warn",
+  INFO: "Info",
+  DEBUG: "Debug",
+} as const;
+
+export const TABLE_ALIGNMENT = {
+  LEFT: "text-left",
+  CENTER: "text-center",
+  RIGHT: "text-right",
+} as const;

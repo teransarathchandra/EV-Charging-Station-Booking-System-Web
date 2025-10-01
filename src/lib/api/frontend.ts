@@ -5,6 +5,7 @@ import axios, {
   type AxiosRequestConfig,
 } from "axios";
 
+import { HTTP_METHODS, REQUEST_SOURCES } from "@/constants";
 import { featureFlags } from "@/lib/config";
 import {
   createRequestContext,
@@ -79,9 +80,9 @@ class FrontendApiClient {
   ): Promise<ApiResponse<T>> {
     try {
       const { requestId } = createRequestContext(
-        "frontend-api",
+        REQUEST_SOURCES.FRONTEND_API,
         endpoint,
-        "POST",
+        HTTP_METHODS.POST,
         this.buildAxiosConfig(config).headers as Record<string, string>,
         body
       );
@@ -91,7 +92,7 @@ class FrontendApiClient {
       axiosConfig.headers = {
         ...axiosConfig.headers,
         "X-Request-ID": requestId,
-        "X-Request-Source": "frontend-api",
+        "X-Request-Source": REQUEST_SOURCES.FRONTEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.post(
@@ -136,9 +137,9 @@ class FrontendApiClient {
   ): Promise<ApiResponse<T>> {
     try {
       const { requestId } = createRequestContext(
-        "frontend-api",
+        REQUEST_SOURCES.FRONTEND_API,
         endpoint,
-        "GET",
+        HTTP_METHODS.GET,
         this.buildAxiosConfig(config).headers as Record<string, string>
       );
 
@@ -147,7 +148,7 @@ class FrontendApiClient {
       axiosConfig.headers = {
         ...axiosConfig.headers,
         "X-Request-ID": requestId,
-        "X-Request-Source": "frontend-api",
+        "X-Request-Source": REQUEST_SOURCES.FRONTEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.get(
@@ -200,9 +201,9 @@ class FrontendApiClient {
   ): Promise<ApiResponse<T>> {
     try {
       const { requestId } = createRequestContext(
-        "frontend-api",
+        REQUEST_SOURCES.FRONTEND_API,
         endpoint,
-        "PUT",
+        HTTP_METHODS.PUT,
         this.buildAxiosConfig(config).headers as Record<string, string>,
         body
       );
@@ -212,7 +213,7 @@ class FrontendApiClient {
       axiosConfig.headers = {
         ...axiosConfig.headers,
         "X-Request-ID": requestId,
-        "X-Request-Source": "frontend-api",
+        "X-Request-Source": REQUEST_SOURCES.FRONTEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.put(
@@ -257,9 +258,9 @@ class FrontendApiClient {
   ): Promise<ApiResponse<T>> {
     try {
       const { requestId } = createRequestContext(
-        "frontend-api",
+        REQUEST_SOURCES.FRONTEND_API,
         endpoint,
-        "DELETE",
+        HTTP_METHODS.DELETE,
         this.buildAxiosConfig(config).headers as Record<string, string>
       );
 
@@ -268,7 +269,7 @@ class FrontendApiClient {
       axiosConfig.headers = {
         ...axiosConfig.headers,
         "X-Request-ID": requestId,
-        "X-Request-Source": "frontend-api",
+        "X-Request-Source": REQUEST_SOURCES.FRONTEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.delete(
