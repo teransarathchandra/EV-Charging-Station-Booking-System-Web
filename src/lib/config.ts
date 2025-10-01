@@ -28,6 +28,7 @@ const configSchema = z.object({
     enableDevTools: z.boolean(),
     enableMonitoring: z.boolean(),
     enableNetworkLogging: z.boolean(),
+    enableVerboseLogging: z.boolean().default(false),
   }),
 });
 
@@ -58,6 +59,7 @@ const rawConfig = {
     enableDevTools: process.env.NODE_ENV === "development",
     enableMonitoring: process.env.NODE_ENV === "development",
     enableNetworkLogging: process.env.NODE_ENV === "development",
+    enableVerboseLogging: process.env.ENABLE_VERBOSE_LOGGING === "true",
   },
 };
 
