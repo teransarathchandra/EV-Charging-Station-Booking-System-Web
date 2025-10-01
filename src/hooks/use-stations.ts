@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { ApiResponse } from "@/lib/api/types";
+import { backendApi } from "@/lib/api/backend";
+import { API_ENDPOINTS } from "@/lib/api/config";
 import type {
   ChargingStation,
   CreateStationInput,
@@ -8,6 +9,7 @@ import type {
   DailySchedule,
   PaginatedResponse,
 } from "@/types";
+
 interface StationListParams {
   page?: number;
   limit?: number;
@@ -17,6 +19,7 @@ interface StationListParams {
   sortBy?: string;
   sortOrder?: "asc" | "desc";
 }
+
 const stationsApi = {
   getStations: async (
     params: StationListParams = {}
@@ -28,138 +31,100 @@ const stationsApi = {
     if (params.status) searchParams.set("status", params.status);
     if (params.sortBy) searchParams.set("sortBy", params.sortBy);
     if (params.sortOrder) searchParams.set("sortOrder", params.sortOrder);
-    const response = await fetch(`/api/stations?${searchParams}`);
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+
+    const endpoint = `${API_ENDPOINTS.STATIONS.LIST}?${searchParams}`;
+    const response =
+      await backendApi.get<PaginatedResponse<ChargingStation>>(endpoint);
+
+    if (response.error || !response.data) {
+      throw new Error(response.error || "Failed to fetch stations");
     }
-    const result: ApiResponse<PaginatedResponse<ChargingStation>> =
-      await response.json();
-    if (!result.data) {
-      return {
-        data: [],
-        pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
-        success: false,
-        message: "No data found",
-      };
-    }
-    return result.data;
+
+    return response.data;
   },
+
   getStation: async (id: string): Promise<ChargingStation> => {
-    const response = await fetch(`/api/stations/${id}`);
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    const response = await backendApi.get<ChargingStation>(
+      API_ENDPOINTS.STATIONS.DETAIL(id)
+    );
+
+    if (response.error || !response.data) {
+      throw new Error(response.error || "Failed to fetch station");
     }
-    const result: ApiResponse<ChargingStation> = await response.json();
-    if (!result.data) {
-      throw new Error("Station not found");
-    }
-    return result.data;
+
+    return response.data;
   },
   createStation: async (
     station: CreateStationInput
   ): Promise<ChargingStation> => {
-    const response = await fetch("/api/stations", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(station),
-    });
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(
-        error.message || `HTTP error! status: ${response.status}`
-      );
+    const response = await backendApi.post<ChargingStation>(
+      API_ENDPOINTS.STATIONS.CREATE,
+      station
+    );
+
+    if (response.error || !response.data) {
+      throw new Error(response.error || "Failed to create station");
     }
-    const result: ApiResponse<ChargingStation> = await response.json();
-    if (!result.data) {
-      throw new Error("Failed to create station");
-    }
-    return result.data;
+
+    return response.data;
   },
   updateStation: async (
     station: UpdateStationInput
   ): Promise<ChargingStation> => {
-    const response = await fetch(`/api/stations/${station.id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(station),
-    });
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(
-        error.message || `HTTP error! status: ${response.status}`
-      );
+    const response = await backendApi.put<ChargingStation>(
+      API_ENDPOINTS.STATIONS.UPDATE(station.id),
+      station
+    );
+
+    if (response.error || !response.data) {
+      throw new Error(response.error || "Failed to update station");
     }
-    const result: ApiResponse<ChargingStation> = await response.json();
-    if (!result.data) {
-      throw new Error("Failed to update station");
-    }
-    return result.data;
+
+    return response.data;
   },
+
   deactivateStation: async (id: string): Promise<ChargingStation> => {
-    const response = await fetch(`/api/stations/${id}`, {
-      method: "DELETE",
-    });
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(
-        error.message || `HTTP error! status: ${response.status}`
-      );
+    const response = await backendApi.delete<ChargingStation>(
+      API_ENDPOINTS.STATIONS.DELETE(id)
+    );
+
+    if (response.error || !response.data) {
+      throw new Error(response.error || "Failed to deactivate station");
     }
-    const result: ApiResponse<ChargingStation> = await response.json();
-    if (!result.data) {
-      throw new Error("Failed to deactivate station");
-    }
-    return result.data;
+
+    return response.data;
   },
+
   updateSchedule: async (
     id: string,
     schedule: DailySchedule[]
   ): Promise<ChargingStation> => {
-    const response = await fetch(`/api/stations/${id}/schedule`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ schedule }),
-    });
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(
-        error.message || `HTTP error! status: ${response.status}`
-      );
+    const response = await backendApi.put<ChargingStation>(
+      API_ENDPOINTS.STATIONS.SCHEDULE(id),
+      { schedule }
+    );
+
+    if (response.error || !response.data) {
+      throw new Error(response.error || "Failed to update schedule");
     }
-    const result: ApiResponse<ChargingStation> = await response.json();
-    if (!result.data) {
-      throw new Error("Failed to update schedule");
-    }
-    return result.data;
+
+    return response.data;
   },
+
   updateSlots: async (
     id: string,
     availableSlots: number
   ): Promise<ChargingStation> => {
-    const response = await fetch(`/api/stations/${id}/slots`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ availableSlots }),
-    });
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(
-        error.message || `HTTP error! status: ${response.status}`
-      );
+    const response = await backendApi.put<ChargingStation>(
+      API_ENDPOINTS.STATIONS.SLOTS(id),
+      { availableSlots }
+    );
+
+    if (response.error || !response.data) {
+      throw new Error(response.error || "Failed to update slots");
     }
-    const result: ApiResponse<ChargingStation> = await response.json();
-    if (!result.data) {
-      throw new Error("Failed to update slots");
-    }
-    return result.data;
+
+    return response.data;
   },
 };
 export const stationKeys = {

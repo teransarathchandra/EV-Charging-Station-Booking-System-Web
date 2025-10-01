@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ROUTES, USER_ROLE_LABELS } from "@/constants";
-import { useAuth } from "@/contexts/auth-context";
+import { useAuthStatus, useLogout } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { UserRole } from "@/types";
 type MenuAction = {
@@ -53,8 +53,18 @@ const getInitials = (name?: string) => {
   return `${parts[0]!.charAt(0)}${parts[parts.length - 1]!.charAt(0)}`.toUpperCase();
 };
 export function UserMenu({ className }: { className?: string }) {
-  const { user, logout } = useAuth();
+  const { user, isLoading } = useAuthStatus();
+  const logoutMutation = useLogout();
   const router = useRouter();
+
+  // useMemo must be called before early return
+  const initials = useMemo(() => getInitials(user?.name), [user?.name]);
+
+  // Show nothing while loading or if no user
+  if (isLoading || !user) {
+    return null;
+  }
+
   const roleMap: Record<string, UserRole> = {
     [UserRole.BACKOFFICE]: UserRole.BACKOFFICE,
     [UserRole.STATION_OPERATOR]: UserRole.STATION_OPERATOR,
@@ -66,7 +76,6 @@ export function UserMenu({ className }: { className?: string }) {
     ? USER_ROLE_LABELS[normalizedRole]
     : (user?.role ?? null);
   const lastLogin = formatLastLogin(user?.lastLogin);
-  const initials = useMemo(() => getInitials(user?.name), [user?.name]);
   const actions: MenuAction[] = [
     {
       icon: UserRound,
@@ -106,7 +115,7 @@ export function UserMenu({ className }: { className?: string }) {
     },
   ];
   const handleSignOut = async () => {
-    await logout();
+    await logoutMutation.mutateAsync();
     router.push(ROUTES.LOGIN);
   };
   return (
