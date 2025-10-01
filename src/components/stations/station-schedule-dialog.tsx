@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock, Save, RotateCcw, Loader2 } from "lucide-react";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { z } from "zod";
 
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useUpdateStationSchedule } from "@/hooks/use-stations";
+import { useToast } from "@/hooks/use-toast";
 import {
   type ChargingStation,
   DayOfWeek,
@@ -62,6 +62,7 @@ export function StationScheduleDialog({
   open,
   onOpenChange,
 }: StationScheduleDialogProps) {
+  const { toast } = useToast();
   const updateScheduleMutation = useUpdateStationSchedule();
   const form = useForm<ScheduleFormInput>({
     resolver: zodResolver(ScheduleFormSchema),
@@ -76,17 +77,22 @@ export function StationScheduleDialog({
         id: station.id!,
         schedule: data.schedule,
       });
-      toast.success("Station schedule updated successfully");
+      toast({
+        title: "Station schedule updated successfully",
+        variant: "success",
+      });
       onOpenChange(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to update schedule"
-      );
+      toast({
+        title:
+          error instanceof Error ? error.message : "Failed to update schedule",
+        variant: "destructive",
+      });
     }
   };
   const resetToDefault = () => {
     form.setValue("schedule", DEFAULT_SCHEDULE);
-    toast.info("Schedule reset to 24/7 operation");
+    toast({ title: "Schedule reset to 24/7 operation", variant: "info" });
   };
   const copyPreviousDay = (dayIndex: number) => {
     if (dayIndex === 0) return;
@@ -98,7 +104,10 @@ export function StationScheduleDialog({
       timeSlots: previousDay.timeSlots ? [...previousDay.timeSlots] : undefined,
     };
     form.setValue("schedule", [...schedule]);
-    toast.info(`Copied ${DAY_OF_WEEK_LABELS[previousDay.dayOfWeek]} schedule`);
+    toast({
+      title: `Copied ${DAY_OF_WEEK_LABELS[previousDay.dayOfWeek]} schedule`,
+      variant: "info",
+    });
   };
   const toggleDay = (dayIndex: number) => {
     const schedule = form.getValues("schedule");
