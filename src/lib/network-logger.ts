@@ -4,6 +4,7 @@ import type {
   RequestMonitoringResponse,
 } from "@/types/network-monitoring";
 
+import { config } from "./config";
 import { networkMonitor } from "./network-monitor";
 
 /**
@@ -29,16 +30,16 @@ class NetworkLogger {
   private config: LoggingConfig;
   private persistedRequests: RequestMonitoringEntry[] = [];
 
-  constructor(config: Partial<LoggingConfig> = {}) {
+  constructor(loggingConfig: Partial<LoggingConfig> = {}) {
     this.config = {
-      level: process.env.NODE_ENV === "development" ? "debug" : "info",
+      level: config.isDevelopment ? "debug" : "info",
       enableConsoleLogging: true, // Always enable console logging for Docker log monitoring
       enablePersistence: false,
       maxStoredRequests: 1000,
-      enablePerformanceLogging: process.env.NODE_ENV === "development",
+      enablePerformanceLogging: config.isDevelopment,
       enableErrorReporting: true,
       enableSuccessLogging: true, // Enable success logging in production for monitoring
-      ...config,
+      ...loggingConfig,
     };
 
     this.initializeLogging();
@@ -197,7 +198,7 @@ class NetworkLogger {
     const timestamp = new Date().toISOString();
 
     // Production-friendly structured logging for Docker
-    if (process.env.NODE_ENV === "production") {
+    if (config.isProduction) {
       const logEntry = {
         timestamp,
         level: level.toUpperCase(),
@@ -250,10 +251,7 @@ class NetworkLogger {
     }
 
     // Store in localStorage for development
-    if (
-      process.env.NODE_ENV === "development" &&
-      typeof window !== "undefined"
-    ) {
+    if (config.isDevelopment && typeof window !== "undefined") {
       try {
         localStorage.setItem(
           "network-monitor-logs",
@@ -366,7 +364,7 @@ export const testLogger = new NetworkLogger({
 
 // Environment-based logger selection
 export const getLogger = (): NetworkLogger => {
-  switch (process.env.NODE_ENV) {
+  switch (config.nodeEnv) {
     case "development":
       return developmentLogger;
     case "production":
@@ -382,7 +380,7 @@ export const getLogger = (): NetworkLogger => {
 export const logger = getLogger();
 
 // Dev tools for logging
-if (process.env.NODE_ENV === "development" && typeof window !== "undefined") {
+if (config.isDevelopment && typeof window !== "undefined") {
   (
     window as typeof window & {
       __networkLogger: {

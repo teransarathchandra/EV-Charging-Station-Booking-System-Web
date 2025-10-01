@@ -10,6 +10,8 @@ import type {
   ResponseInterceptor,
 } from "@/types/network-monitoring";
 
+import { config } from "./config";
+
 class NetworkMonitor {
   private static instance: NetworkMonitor | null = null;
   private state: NetworkMonitorState;
@@ -17,13 +19,13 @@ class NetworkMonitor {
   private requestInterceptors: RequestInterceptor[] = [];
   private responseInterceptors: ResponseInterceptor[] = [];
 
-  private constructor(config: Partial<NetworkMonitorConfig> = {}) {
+  private constructor(monitorConfig: Partial<NetworkMonitorConfig> = {}) {
     this.config = {
       enabled: true, // Always enable for production console logging
-      maxRequests: process.env.NODE_ENV === "development" ? 100 : 50, // Fewer requests stored in production
+      maxRequests: config.isDevelopment ? 100 : 50, // Fewer requests stored in production
       persistLogs: false,
       showInConsole: true,
-      ...config,
+      ...monitorConfig,
     };
 
     this.state = {
