@@ -11,7 +11,12 @@ import {
   logRequestResponse,
 } from "@/lib/network-monitor";
 
-import { API_CONFIG, ERROR_MESSAGES, HTTP_STATUS } from "./config";
+import {
+  API_CONFIG,
+  ERROR_MESSAGES,
+  HTTP_STATUS,
+  FRONTEND_API_ENDPOINTS,
+} from "./config";
 import type { ApiResponse, BackendError, RequestConfig } from "./types";
 class FrontendApiClient {
   private readonly client: AxiosInstance;
@@ -382,7 +387,7 @@ class FrontendApiClient {
   }
   async login(credentials: { email: string; password: string }) {
     return this.post<{ user: unknown; message: string }>(
-      "/auth/login",
+      FRONTEND_API_ENDPOINTS.AUTH.LOGIN,
       credentials
     );
   }
@@ -394,15 +399,18 @@ class FrontendApiClient {
     role?: string;
   }) {
     return this.post<{ message: string; user?: unknown }>(
-      "/auth/register",
+      FRONTEND_API_ENDPOINTS.AUTH.REGISTER,
       userData
     );
   }
   async logout() {
-    return this.post<{ message: string }>("/auth/logout", {});
+    return this.post<{ message: string }>(
+      FRONTEND_API_ENDPOINTS.AUTH.LOGOUT,
+      {}
+    );
   }
   async getSession() {
-    return this.get<unknown>("/auth/me");
+    return this.get<unknown>(FRONTEND_API_ENDPOINTS.AUTH.ME);
   }
 }
 export const frontendApi = new FrontendApiClient();

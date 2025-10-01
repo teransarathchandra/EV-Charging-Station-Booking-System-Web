@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
+import { frontendApi } from "@/lib/api/frontend";
 import { registerSchema, type RegisterRequest } from "@/lib/validations/auth";
 interface RegisterFormProps {
   onSuccess?: (data: { message: string; user?: unknown }) => void;
@@ -44,30 +44,33 @@ export function RegisterForm({
   });
   const onSubmit = async (values: RegisterRequest) => {
     try {
-      const response = await fetch(FRONTEND_API_ENDPOINTS.AUTH.REGISTER, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify(values),
+      const result = await frontendApi.register({
+        email: values.email,
+        firstName: values.firstName,
+        lastName: values.lastName,
+        password: values.password,
+        role: values.role,
       });
-      const data = await response.json();
-      if (response.ok) {
-        toast({
-          title: "Registration Successful",
-          description: data.message || "Account created successfully",
-          variant: "success",
-        });
-        onSuccess?.(data);
-        form.reset();
-      } else {
+
+      if (result.error) {
         toast({
           title: "Registration Failed",
-          description: data.error || "Failed to create account",
+          description: result.error || "Failed to create account",
           variant: "destructive",
         });
+        return;
       }
+
+      toast({
+        title: "Registration Successful",
+        description: result.data?.message || "Account created successfully",
+        variant: "success",
+      });
+
+      if (result.data) {
+        onSuccess?.(result.data);
+      }
+      form.reset();
     } catch (error) {
       console.error("Registration error:", error);
       toast({
