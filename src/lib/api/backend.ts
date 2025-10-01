@@ -4,9 +4,10 @@ import axios, {
   type AxiosError,
   type AxiosRequestConfig,
 } from "axios";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-import { featureFlags } from "@/lib/config";
+import { authConfig, featureFlags } from "@/lib/config";
 import {
   createRequestContext,
   logRequestResponse,
@@ -49,24 +50,44 @@ class BackendApiClient {
     }
     return axiosConfig;
   }
+
+  private async getAuthHeaders(): Promise<Record<string, string>> {
+    try {
+      const cookieStore = await cookies();
+      const token = cookieStore.get(authConfig.cookieName)?.value;
+      if (token) {
+        return {
+          Authorization: `Bearer ${token}`,
+        };
+      }
+    } catch {
+      // Ignore auth errors in non-server contexts
+    }
+    return {};
+  }
   async post<T = unknown>(
     endpoint: string,
     body: unknown,
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
     try {
+      const authHeaders = await this.getAuthHeaders();
       const { requestId } = createRequestContext(
         "backend-api",
         `${API_CONFIG.BACKEND_BASE_URL}${endpoint}`,
         "POST",
-        this.buildAxiosConfig(config).headers as Record<string, string>,
+        { ...this.buildAxiosConfig(config).headers, ...authHeaders } as Record<
+          string,
+          string
+        >,
         body
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
-      // Add request tracking header
+      // Add request tracking header and auth
       axiosConfig.headers = {
         ...axiosConfig.headers,
+        ...authHeaders,
         "X-Request-ID": requestId,
         "X-Request-Source": "backend-api",
       };
@@ -119,17 +140,22 @@ class BackendApiClient {
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
     try {
+      const authHeaders = await this.getAuthHeaders();
       const { requestId } = createRequestContext(
         "backend-api",
         `${API_CONFIG.BACKEND_BASE_URL}${endpoint}`,
         "GET",
-        this.buildAxiosConfig(config).headers as Record<string, string>
+        { ...this.buildAxiosConfig(config).headers, ...authHeaders } as Record<
+          string,
+          string
+        >
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
-      // Add request tracking header
+      // Add request tracking header and auth
       axiosConfig.headers = {
         ...axiosConfig.headers,
+        ...authHeaders,
         "X-Request-ID": requestId,
         "X-Request-Source": "backend-api",
       };
@@ -182,17 +208,22 @@ class BackendApiClient {
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
     try {
+      const authHeaders = await this.getAuthHeaders();
       const { requestId } = createRequestContext(
         "backend-api",
         `${API_CONFIG.BACKEND_BASE_URL}${endpoint}`,
         "PUT",
-        this.buildAxiosConfig(config).headers as Record<string, string>,
+        { ...this.buildAxiosConfig(config).headers, ...authHeaders } as Record<
+          string,
+          string
+        >,
         body
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
       axiosConfig.headers = {
         ...axiosConfig.headers,
+        ...authHeaders,
         "X-Request-ID": requestId,
         "X-Request-Source": "backend-api",
       };
@@ -240,16 +271,21 @@ class BackendApiClient {
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
     try {
+      const authHeaders = await this.getAuthHeaders();
       const { requestId } = createRequestContext(
         "backend-api",
         `${API_CONFIG.BACKEND_BASE_URL}${endpoint}`,
         "DELETE",
-        this.buildAxiosConfig(config).headers as Record<string, string>
+        { ...this.buildAxiosConfig(config).headers, ...authHeaders } as Record<
+          string,
+          string
+        >
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
       axiosConfig.headers = {
         ...axiosConfig.headers,
+        ...authHeaders,
         "X-Request-ID": requestId,
         "X-Request-Source": "backend-api",
       };

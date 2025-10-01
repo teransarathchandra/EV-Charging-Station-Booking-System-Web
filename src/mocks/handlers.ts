@@ -272,6 +272,100 @@ function searchItems<T>(items: T[], query: string, fields: (keyof T)[]): T[] {
   );
 }
 export const handlers = [
+  // Frontend auth API routes (what the frontend actually calls)
+  http.post("/api/auth/login", async ({ request }) => {
+    try {
+      const body = (await request.json()) as {
+        email: string;
+        password: string;
+      };
+      const { email, password } = body;
+
+      if (
+        (email === "teran8777@gmail.com" && password === "password") ||
+        (email === "master@dulanga.com" && password === "password")
+      ) {
+        const user = {
+          id: "admin1",
+          name: "Teran Sarathchandra",
+          email: email,
+          role:
+            email === "teran8777@gmail.com" ? "Backoffice" : "StationOperator",
+          permissions: ["users:read", "users:write"],
+          createdAt: "2024-01-01T00:00:00Z",
+          lastLogin: new Date().toISOString(),
+        };
+
+        // Match the real API response format: { user, message }
+        return new Response(
+          JSON.stringify({
+            user,
+            message: "Login successful",
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+      }
+
+      return new Response(
+        JSON.stringify({
+          error: "Invalid email or password",
+        }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    } catch {
+      return new Response(
+        JSON.stringify({
+          error: "Invalid request format",
+        }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+    }
+  }),
+
+  http.post("/api/auth/logout", async () => {
+    return new Response(
+      JSON.stringify({
+        data: { message: "Logout successful" },
+        success: true,
+      }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }),
+
+  http.get("/api/auth/me", async () => {
+    // Simulate checking session - in real implementation this would verify the cookie
+    const user = {
+      id: "admin1",
+      name: "Teran Sarathchandra",
+      email: "teran8777@gmail.com",
+      role: "Backoffice",
+      permissions: ["users:read", "users:write"],
+      createdAt: "2024-01-01T00:00:00Z",
+      lastLogin: new Date().toISOString(),
+    };
+
+    return new Response(
+      JSON.stringify({
+        data: user,
+        success: true,
+      }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }),
+
+  // Original backend routes (keep for backend integration later)
   http.post("*/users/login", async ({ request }) => {
     try {
       const body = (await request.json()) as {

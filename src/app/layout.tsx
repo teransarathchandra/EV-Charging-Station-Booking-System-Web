@@ -5,7 +5,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/auth-context";
 import { enableQueryMonitoringDevTools } from "@/lib/react-query-monitoring";
-import { MSWProvider } from "@/providers/msw-provider";
 import { QueryProvider } from "@/providers/query-provider";
 
 // Initialize network monitoring
@@ -60,16 +59,14 @@ export default async function RootLayout({
           attribute="class"
           defaultTheme="system"
         >
-          <MSWProvider>
-            <QueryProvider>
-              <AuthProvider>
-                <div className="relative flex min-h-screen flex-col" id="root">
-                  {children}
-                </div>
-                <Toaster />
-              </AuthProvider>
-            </QueryProvider>
-          </MSWProvider>
+          <QueryProvider>
+            <AuthProvider>
+              <div className="relative flex min-h-screen flex-col" id="root">
+                {children}
+              </div>
+              <Toaster />
+            </AuthProvider>
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>

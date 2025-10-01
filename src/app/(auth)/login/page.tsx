@@ -10,7 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLogin } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { mapAuthError, getRoleWelcomeMessage } from "@/lib/auth-utils";
 import { cn } from "@/lib/utils";
+import type { User } from "@/types/auth";
 type SocialProvider = {
   id: string;
   name: string;
@@ -91,20 +93,40 @@ export default function LoginPage() {
     }
 
     try {
-      await loginMutation.mutateAsync({ email, password });
+      const result = await loginMutation.mutateAsync({ email, password });
+
+      // Enhanced success message based on user role
+      const welcomeMessage = result?.user
+        ? getRoleWelcomeMessage(result.user as User)
+        : "Welcome back! Redirecting to dashboard...";
 
       toast({
         title: "Login Successful",
-        description: "Welcome back! Redirecting to dashboard...",
+        description: welcomeMessage,
         variant: "success",
       });
       router.push(redirectUrl);
     } catch (error: unknown) {
       console.error("Login error:", error);
+
+      // Enhanced error handling with auth utilities
+      let errorMessage = "Invalid credentials";
+      let status: number | undefined;
+
+      if (error instanceof Error) {
+        errorMessage = error.message;
+        // Extract status code if available in error message
+        const statusMatch = error.message.match(/status:\s*(\d+)/);
+        if (statusMatch) {
+          status = parseInt(statusMatch[1], 10);
+        }
+      }
+
+      const enhancedErrorMessage = mapAuthError(errorMessage, status);
+
       toast({
         title: "Login Failed",
-        description:
-          error instanceof Error ? error.message : "Invalid credentials",
+        description: enhancedErrorMessage,
         variant: "destructive",
       });
     }
