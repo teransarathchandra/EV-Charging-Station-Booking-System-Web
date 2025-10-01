@@ -5,6 +5,7 @@ import type {
   NetworkMonitorState,
 } from "@/types/network-monitoring";
 
+import { config } from "./config";
 import { networkMonitor } from "./network-monitor";
 import { createEnhancedRequestContext } from "./request-context-utils";
 
@@ -142,7 +143,7 @@ export const withMutationMonitoring = <TData, TVariables>(
 
 // DevTools integration for monitoring
 export const enableQueryMonitoringDevTools = () => {
-  if (process.env.NODE_ENV === "development" && typeof window !== "undefined") {
+  if (config.isDevelopment && typeof window !== "undefined") {
     // Add global monitoring functions for debugging
     (
       window as typeof window & {

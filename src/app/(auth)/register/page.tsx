@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
+import { frontendApi } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 export default function RegisterPage() {
   const [firstName, setFirstName] = useState("");
@@ -38,35 +38,29 @@ export default function RegisterPage() {
     }
     setIsLoading(true);
     try {
-      const response = await fetch(FRONTEND_API_ENDPOINTS.AUTH.REGISTER, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          firstName,
-          lastName,
-          email,
-          password,
-        }),
+      const result = await frontendApi.register({
+        firstName,
+        lastName,
+        email,
+        password,
       });
-      if (response.ok) {
-        toast({
-          title: "Account created",
-          description: "You can now sign in with your new credentials.",
-          variant: "success",
-        });
-        router.push("/login");
-      } else {
-        const data = await response.json().catch(() => null);
+
+      if (result.error) {
         toast({
           title: "Sign up failed",
           description:
-            data?.error || "Something went wrong while creating your account.",
+            result.error || "Something went wrong while creating your account.",
           variant: "destructive",
         });
+        return;
       }
+
+      toast({
+        title: "Account created",
+        description: "You can now sign in with your new credentials.",
+        variant: "success",
+      });
+      router.push("/login");
     } catch (error) {
       console.error("Sign up error:", error);
       toast({

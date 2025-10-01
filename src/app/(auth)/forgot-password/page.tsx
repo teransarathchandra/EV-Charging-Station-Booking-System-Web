@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { frontendApi } from "@/lib/api/client";
 import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { cn } from "@/lib/utils";
 export default function ForgotPasswordPage() {
@@ -33,35 +34,28 @@ export default function ForgotPasswordPage() {
     }
     setIsSubmitting(true);
     try {
-      const response = await fetch(
+      const result = await frontendApi.post(
         FRONTEND_API_ENDPOINTS.AUTH.FORGOT_PASSWORD,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({ email }),
-        }
+        { email }
       );
-      if (response.ok) {
-        setRequestSent(true);
-        toast({
-          title: "Reset link sent",
-          description:
-            "Check your inbox for instructions to reset your password.",
-          variant: "success",
-        });
-      } else {
-        const data = await response.json().catch(() => null);
+
+      if (result.error) {
         toast({
           title: "Request failed",
           description:
-            data?.error ||
-            "We couldn't process your request. Please try again.",
+            result.error || "Unable to send reset link. Please try again.",
           variant: "destructive",
         });
+        return;
       }
+
+      setRequestSent(true);
+      toast({
+        title: "Reset link sent",
+        description:
+          "Check your inbox for instructions to reset your password.",
+        variant: "success",
+      });
     } catch (error) {
       console.error("Forgot password error:", error);
       toast({
