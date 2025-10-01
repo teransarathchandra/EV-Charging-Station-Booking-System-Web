@@ -9,12 +9,12 @@ import { API_ENDPOINTS } from "@/lib/api/config";
 import type { ChargingStation } from "@/types";
 
 interface RouteParams {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export async function PUT(request: NextRequest, { params }: RouteParams) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
 
     const { data, error, status } = await backendApi.put<ChargingStation>(
