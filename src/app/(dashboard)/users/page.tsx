@@ -1,5 +1,6 @@
 "use client";
 
+import { Edit } from "lucide-react";
 import { useState } from "react";
 
 import { PermissionGate } from "@/components/auth/permission-gate";
@@ -16,12 +17,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { UserFormDialog } from "@/components/users";
 import { useToast } from "@/hooks/use-toast";
-import { useUsers } from "@/hooks/use-users";
+import { useUsers, type SystemUser } from "@/hooks/use-users";
 
 export default function UsersPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<SystemUser | null>(null);
   const pageSize = 10;
 
   const { toast } = useToast();
@@ -30,6 +34,7 @@ export default function UsersPage() {
     data: usersData,
     isLoading,
     error,
+    refetch,
   } = useUsers({
     page,
     limit: pageSize,
@@ -54,7 +59,7 @@ export default function UsersPage() {
           </p>
         </div>
         <PermissionGate permission="canManageUsers">
-          <Button>Add User</Button>
+          <Button onClick={() => setIsCreateDialogOpen(true)}>Add User</Button>
         </PermissionGate>
       </div>
 
@@ -87,6 +92,7 @@ export default function UsersPage() {
                   <TableHead>Status</TableHead>
                   <TableHead>Assigned Stations</TableHead>
                   <TableHead>Created</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -115,6 +121,17 @@ export default function UsersPage() {
                     <TableCell>{user.assignedStationsCount}</TableCell>
                     <TableCell>
                       {new Date(user.createdDate).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <PermissionGate permission="canManageUsers">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setSelectedUser(user)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -153,6 +170,31 @@ export default function UsersPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Create User Dialog */}
+      <UserFormDialog
+        open={isCreateDialogOpen}
+        onOpenChange={setIsCreateDialogOpen}
+        onSuccess={() => {
+          refetch();
+          setIsCreateDialogOpen(false);
+        }}
+      />
+
+      {/* Edit User Dialog */}
+      {selectedUser && (
+        <UserFormDialog
+          open={true}
+          user={selectedUser}
+          onOpenChange={open => {
+            if (!open) setSelectedUser(null);
+          }}
+          onSuccess={() => {
+            refetch();
+            setSelectedUser(null);
+          }}
+        />
+      )}
     </div>
   );
 }
