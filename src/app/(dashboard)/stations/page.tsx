@@ -10,7 +10,6 @@ import {
   Power,
 } from "lucide-react";
 import React, { useState } from "react";
-import { toast } from "sonner";
 
 import { PageHeader } from "@/components/layout/page-header";
 import {
@@ -29,6 +28,7 @@ import {
 import { DataTable } from "@/components/ui/data-table";
 import { useTableColumns } from "@/hooks/use-data-table";
 import { useStations, useDeactivateStation } from "@/hooks/use-stations";
+import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { StationStatus, StationType } from "@/types/enums";
 import {
@@ -38,6 +38,7 @@ import {
 } from "@/types/station";
 import type { TableColumn, TableFilter } from "@/types/table";
 export default function StationsPage() {
+  const { toast } = useToast();
   const [searchParams, setSearchParams] = useState({
     page: 1,
     limit: 10,
@@ -181,11 +182,15 @@ export default function StationsPage() {
     }
     try {
       await deactivateStationMutation.mutateAsync(id);
-      toast.success("Station deactivated successfully");
+      toast({ title: "Station deactivated successfully", variant: "success" });
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to deactivate station"
-      );
+      toast({
+        title:
+          error instanceof Error
+            ? error.message
+            : "Failed to deactivate station",
+        variant: "destructive",
+      });
     }
   };
   const actions = [
