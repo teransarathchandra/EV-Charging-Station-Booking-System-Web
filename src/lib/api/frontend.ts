@@ -404,6 +404,79 @@ export const frontendApi = new FrontendApiClient();
 export const handleApiError = (
   error: unknown
 ): { message: string; status: number; code?: string; details?: unknown } => {
+  if (axios.isAxiosError(error)) {
+    const axiosError = error as AxiosError;
+
+    if (axiosError.response) {
+      const responseData = axiosError.response.data as Record<string, unknown>;
+      const errorMessage =
+        (typeof responseData?.message === "string"
+          ? responseData.message
+          : null) ||
+        (typeof responseData?.error === "string" ? responseData.error : null) ||
+        axiosError.message ||
+        `HTTP ${axiosError.response.status} Error`;
+
+      const errorCode =
+        (typeof responseData?.code === "string" ? responseData.code : null) ||
+        axiosError.code;
+
+      const result: {
+        message: string;
+        status: number;
+        code?: string;
+        details?: unknown;
+      } = {
+        message: errorMessage,
+        status: axiosError.response.status,
+        details: responseData,
+      };
+
+      if (errorCode) {
+        result.code = errorCode;
+      }
+
+      return result;
+    } else if (axiosError.request) {
+      const result: {
+        message: string;
+        status: number;
+        code?: string;
+        details?: unknown;
+      } = {
+        message: "Network error - no response received",
+        status: 0,
+        details: { request: axiosError.request },
+      };
+
+      if (axiosError.code) {
+        result.code = axiosError.code;
+      } else {
+        result.code = "NETWORK_ERROR";
+      }
+
+      return result;
+    } else {
+      const result: {
+        message: string;
+        status: number;
+        code?: string;
+        details?: unknown;
+      } = {
+        message: axiosError.message || "Request setup error",
+        status: 0,
+      };
+
+      if (axiosError.code) {
+        result.code = axiosError.code;
+      } else {
+        result.code = "REQUEST_ERROR";
+      }
+
+      return result;
+    }
+  }
+
   if (
     error &&
     typeof error === "object" &&
@@ -434,17 +507,21 @@ export const handleApiError = (
     return result;
   }
 
+  // Handle generic Error instances
   if (error instanceof Error) {
     return {
       message: error.message,
       status: 500,
       code: "UNKNOWN_ERROR",
+      details: { stack: error.stack },
     };
   }
 
+  // Handle completely unknown errors
   return {
     message: "An unexpected error occurred",
     status: 500,
     code: "UNKNOWN_ERROR",
+    details: { originalError: error },
   };
 };

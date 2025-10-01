@@ -42,7 +42,11 @@ export function useEvOwners(params: EvOwnerSearchParams = {}) {
         `${FRONTEND_API_ENDPOINTS.EV_OWNERS.LIST}?${searchParams.toString()}`
       );
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
       return response.data;
     },
@@ -72,7 +76,11 @@ export function useCreateEvOwner() {
         data
       );
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
       return response.data;
     },
@@ -90,7 +98,11 @@ export function useUpdateEvOwner() {
         data
       );
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
       return response.data;
     },
@@ -108,7 +120,11 @@ export function useDeleteEvOwner() {
         FRONTEND_API_ENDPOINTS.EV_OWNERS.DELETE(id)
       );
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
       return response.data;
     },
@@ -127,7 +143,11 @@ export function useChangeEvOwnerStatus() {
         { status, ...data }
       );
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
       return response.data;
     },
