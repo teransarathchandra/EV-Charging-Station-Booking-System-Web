@@ -9,8 +9,8 @@ import {
   updateStationSchema,
   createBookingSchema,
   updateBookingSchema,
-  loginSchema,
 } from "@/lib/validations";
+import { loginSchema } from "@/lib/validations/auth";
 export function useCreateEvOwnerForm() {
   return useForm({
     resolver: zodResolver(createEvOwnerSchema),
@@ -103,9 +103,8 @@ export function useLoginForm() {
   return useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
-      rememberMe: false,
     },
   });
 }
