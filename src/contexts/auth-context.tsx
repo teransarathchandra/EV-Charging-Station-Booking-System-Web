@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext } from "react";
 
-import { useSession } from "@/hooks/use-auth";
+import { useUser } from "@/hooks/use-auth";
 import type { AuthState } from "@/types/auth";
 
 // Simplified context type - just auth state, no methods
@@ -13,7 +13,7 @@ interface AuthProviderProps {
 }
 export function AuthProvider({ children }: AuthProviderProps) {
   // Use React Query session for current user state
-  const { data: user, isLoading } = useSession();
+  const { data: user, isLoading } = useUser();
 
   const contextValue: AuthContextType = {
     user: user || null,

@@ -1,13 +1,12 @@
 import { cookies } from "next/headers";
 
+import { authConfig } from "@/lib/config";
 import type { JwtPayload } from "@/lib/validations/auth";
 import type { User } from "@/types/auth";
-const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME || "evcs_admin_auth";
-const AUTH_COOKIE_MAX_AGE = parseInt(
-  process.env.AUTH_COOKIE_MAX_AGE || "86400",
-  10
-);
-const AUTH_SECURE_COOKIES = process.env.AUTH_SECURE_COOKIES === "true";
+
+const AUTH_COOKIE_NAME = authConfig.cookieName;
+const AUTH_COOKIE_MAX_AGE = authConfig.cookieMaxAge;
+const AUTH_SECURE_COOKIES = authConfig.secureCookies;
 export function decodeJwtToken(token: string): JwtPayload | null {
   try {
     const parts = token.split(".");

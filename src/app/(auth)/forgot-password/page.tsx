@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { cn } from "@/lib/utils";
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -32,14 +33,17 @@ export default function ForgotPasswordPage() {
     }
     setIsSubmitting(true);
     try {
-      const response = await fetch("/api/auth/forgot-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({ email }),
-      });
+      const response = await fetch(
+        FRONTEND_API_ENDPOINTS.AUTH.FORGOT_PASSWORD,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({ email }),
+        }
+      );
       if (response.ok) {
         setRequestSent(true);
         toast({
