@@ -12,10 +12,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui";
-import { useAuth } from "@/contexts/auth-context";
+import { useAuthStatus } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { user } = useAuthStatus();
   const { toast } = useToast();
   const handleUpdate = () => {
     toast({

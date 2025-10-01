@@ -14,7 +14,7 @@ import {
   Input,
   Label,
 } from "@/components/ui";
-import { useAuth } from "@/contexts/auth-context";
+import { useAuthStatus } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 const notificationOptions = [
   {
@@ -35,7 +35,7 @@ const notificationOptions = [
   },
 ];
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const { user } = useAuthStatus();
   const { toast } = useToast();
   const [timezone, setTimezone] = useState("America/New_York");
   const [notifications, setNotifications] = useState<Record<string, boolean>>({

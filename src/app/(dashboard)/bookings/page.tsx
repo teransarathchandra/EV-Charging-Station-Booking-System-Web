@@ -30,13 +30,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useAuth } from "@/contexts/auth-context";
 import {
   useBookings,
   useCancelBooking,
   useApproveBooking,
   useRejectBooking,
 } from "@/hooks";
+import { useAuthStatus } from "@/hooks/use-auth";
 import { hasPermission } from "@/lib/permissions";
 import { BookingStatus, type Booking } from "@/types";
 const BOOKING_STATUS_LABELS = {
@@ -60,7 +60,7 @@ const BOOKING_STATUS_LABELS = {
   },
 };
 export default function BookingsPage() {
-  const { user } = useAuth();
+  const { user } = useAuthStatus();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<BookingStatus | "all">(
@@ -79,8 +79,12 @@ export default function BookingsPage() {
   const cancelBooking = useCancelBooking();
   const approveBooking = useApproveBooking();
   const rejectBooking = useRejectBooking();
-  const canApproveOrReject = hasPermission(user, "canEditBookings");
-  const canCancelBookings = hasPermission(user, "canCancelBookings");
+  const canApproveOrReject = user
+    ? hasPermission(user, "canEditBookings")
+    : false;
+  const canCancelBookings = user
+    ? hasPermission(user, "canCancelBookings")
+    : false;
   const bookings = bookingsResponse?.data || [];
   const pagination = bookingsResponse?.pagination;
   const handleCancel = async (booking: Booking) => {

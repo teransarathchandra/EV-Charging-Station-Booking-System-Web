@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuth } from "@/contexts/auth-context";
+import { useLogin } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 type SocialProvider = {
@@ -68,15 +68,17 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const currentYear = new Date().getFullYear();
   const emailHintId = "login-email-hint";
   const passwordHintId = "login-password-hint";
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
-  const { login } = useAuth();
+  const loginMutation = useLogin();
   const redirectUrl = searchParams.get("redirect") || "/dashboard";
+
+  const isLoading = loginMutation.isPending;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
@@ -87,32 +89,24 @@ export default function LoginPage() {
       });
       return;
     }
-    setIsLoading(true);
+
     try {
-      const result = await login(email, password);
-      if (result.success) {
-        toast({
-          title: "Login Successful",
-          description: "Welcome back! Redirecting to dashboard...",
-          variant: "success",
-        });
-        router.push(redirectUrl);
-      } else {
-        toast({
-          title: "Login Failed",
-          description: result.error || "Invalid credentials",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
+      await loginMutation.mutateAsync({ email, password });
+
+      toast({
+        title: "Login Successful",
+        description: "Welcome back! Redirecting to dashboard...",
+        variant: "success",
+      });
+      router.push(redirectUrl);
+    } catch (error: unknown) {
       console.error("Login error:", error);
       toast({
-        title: "Login Error",
-        description: "An unexpected error occurred. Please try again.",
+        title: "Login Failed",
+        description:
+          error instanceof Error ? error.message : "Invalid credentials",
         variant: "destructive",
       });
-    } finally {
-      setIsLoading(false);
     }
   };
   const quietActionClassName = cn(

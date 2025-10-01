@@ -1,7 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
 
-import { useAuth } from "@/contexts/auth-context";
+import { useAuthStatus } from "@/hooks/use-auth";
 import {
   hasPermission,
   hasAnyPermission,
@@ -25,7 +25,13 @@ export function PermissionGate({
   fallback = null,
   route,
 }: PermissionGateProps) {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuthStatus();
+
+  // Show fallback during loading or if no user
+  if (isLoading || !user) {
+    return <>{fallback}</>;
+  }
+
   let hasAccess = false;
   if (route) {
     hasAccess = canAccessRoute(user, route);
@@ -44,8 +50,11 @@ interface RoleGateProps {
   fallback?: ReactNode;
 }
 export function RoleGate({ children, roles, fallback = null }: RoleGateProps) {
-  const { user } = useAuth();
-  if (!user) return <>{fallback}</>;
+  const { user, isLoading } = useAuthStatus();
+
+  if (isLoading || !user) {
+    return <>{fallback}</>;
+  }
   const allowedRoles = Array.isArray(roles) ? roles : [roles];
   const hasAccess = allowedRoles.includes(user.role);
   return hasAccess ? <>{children}</> : <>{fallback}</>;

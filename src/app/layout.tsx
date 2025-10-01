@@ -4,7 +4,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/auth-context";
-import { getCurrentUser } from "@/lib/auth-server";
 import { enableQueryMonitoringDevTools } from "@/lib/react-query-monitoring";
 import { MSWProvider } from "@/providers/msw-provider";
 import { QueryProvider } from "@/providers/query-provider";
@@ -40,10 +39,10 @@ export const viewport: Viewport = {
 };
 export default async function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
-  const initialUser = await getCurrentUser();
+}) {
+  // User state now managed by React Query in AuthProvider
 
   // Initialize dev tools in development
   if (process.env.NODE_ENV === "development") {
@@ -63,7 +62,7 @@ export default async function RootLayout({
         >
           <MSWProvider>
             <QueryProvider>
-              <AuthProvider initialUser={initialUser}>
+              <AuthProvider>
                 <div className="relative flex min-h-screen flex-col" id="root">
                   {children}
                 </div>
