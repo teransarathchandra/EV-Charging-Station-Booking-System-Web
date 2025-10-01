@@ -1,7 +1,7 @@
 import { Users, Zap, Calendar, TrendingUp } from "lucide-react";
 
 import { OverviewPerformanceChart } from "@/components/charts/overview-performance-chart";
-import { DataLayerTest } from "@/components/data-layer-test";
+import { EvOwnersPreview } from "@/components/ev-owners-preview";
 import { PageHeader } from "@/components/layout/page-header";
 import {
   Badge,
@@ -155,7 +155,7 @@ export default function DashboardPage() {
         })}
       </div>
       {}
-      <DataLayerTest />
+      <EvOwnersPreview />
       {}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
         <Card className="relative col-span-4 overflow-hidden border border-white/60 bg-gradient-to-br from-white/85 via-white/70 to-white/50 shadow-[0_32px_60px_-40px_rgba(15,23,42,0.35)] transition-transform hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40">

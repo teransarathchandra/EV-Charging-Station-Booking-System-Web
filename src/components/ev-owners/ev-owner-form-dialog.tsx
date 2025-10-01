@@ -56,7 +56,11 @@ export function EvOwnerFormDialog({
           firstName: owner.firstName,
           lastName: owner.lastName,
           email: owner.email,
-          phone: owner.phone,
+          phone:
+            ((owner as unknown as Record<string, unknown>)
+              .PhoneNumber as string) ||
+            owner.phone ||
+            "",
         }
       : {
           nic: "",

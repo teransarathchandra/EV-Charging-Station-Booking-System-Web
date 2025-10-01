@@ -33,7 +33,9 @@ const mockEvOwners: EvOwner[] = [
     lastName: "Doe",
     email: "john.doe@email.com",
     phone: "+94771234567",
+    PhoneNumber: "+94771234567",
     status: EvOwnerStatus.ACTIVE,
+    IsActive: true,
     createdAt: new Date("2024-01-15"),
     updatedAt: new Date("2024-01-20"),
   },
@@ -44,20 +46,11 @@ const mockEvOwners: EvOwner[] = [
     lastName: "Johnson",
     email: "sarah.j@email.com",
     phone: "+94779876543",
-    status: EvOwnerStatus.ACTIVE,
+    PhoneNumber: "+94779876543",
+    status: EvOwnerStatus.INACTIVE,
+    IsActive: false,
     createdAt: new Date("2024-01-10"),
     updatedAt: new Date("2024-01-19"),
-  },
-  {
-    id: "3",
-    nic: "456789123V",
-    firstName: "Mike",
-    lastName: "Wilson",
-    email: "mike.w@email.com",
-    phone: "+94771111222",
-    status: EvOwnerStatus.INACTIVE,
-    createdAt: new Date("2024-01-05"),
-    updatedAt: new Date("2024-01-08"),
   },
 ];
 const mockStations: ChargingStation[] = [
@@ -426,7 +419,19 @@ export const handlers = [
       ]);
     }
     if (status) {
-      filteredOwners = filteredOwners.filter(owner => owner.status === status);
+      if (status === "active") {
+        filteredOwners = filteredOwners.filter(
+          owner => owner.IsActive === true
+        );
+      } else if (status === "inactive") {
+        filteredOwners = filteredOwners.filter(
+          owner => owner.IsActive === false
+        );
+      } else {
+        filteredOwners = filteredOwners.filter(
+          owner => owner.status === status
+        );
+      }
     }
     const result = paginate(filteredOwners, page, limit);
     return HttpResponse.json({
@@ -452,7 +457,9 @@ export const handlers = [
       lastName: data.lastName || "",
       email: data.email || "",
       phone: data.phone || "",
+      PhoneNumber: data.phone || "",
       status: EvOwnerStatus.ACTIVE,
+      IsActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),
     };

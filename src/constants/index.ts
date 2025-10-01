@@ -1,4 +1,10 @@
-import { BookingStatus, StationStatus, StationType, UserRole } from "@/types";
+import {
+  BookingStatus,
+  EvOwnerStatus,
+  StationStatus,
+  StationType,
+  UserRole,
+} from "@/types";
 export const ROUTES = {
   HOME: "/",
   LOGIN: "/login",
@@ -18,6 +24,37 @@ export const STATION_TYPE_LABELS = {
   [StationType.AC]: "AC Charging",
   [StationType.DC]: "DC Fast Charging",
 } as const;
+
+export const EV_OWNER_STATUS_CONFIG = {
+  [EvOwnerStatus.ACTIVE]: {
+    label: "Active",
+    color: "green",
+    variant: "default" as const,
+  },
+  [EvOwnerStatus.INACTIVE]: {
+    label: "Inactive",
+    color: "gray",
+    variant: "secondary" as const,
+  },
+  [EvOwnerStatus.DEACTIVATED]: {
+    label: "Deactivated",
+    color: "red",
+    variant: "destructive" as const,
+  },
+  [EvOwnerStatus.REACTIVATED]: {
+    label: "Reactivated",
+    color: "blue",
+    variant: "default" as const,
+  },
+} as const;
+
+export const EV_OWNER_STATUS_FILTERS = [
+  { label: "Active", value: EvOwnerStatus.ACTIVE },
+  { label: "Inactive", value: EvOwnerStatus.INACTIVE },
+  { label: "Deactivated", value: EvOwnerStatus.DEACTIVATED },
+  { label: "Reactivated", value: EvOwnerStatus.REACTIVATED },
+] as const;
+
 export const STATION_STATUS_CONFIG = {
   [StationStatus.ACTIVE]: {
     label: "Active",

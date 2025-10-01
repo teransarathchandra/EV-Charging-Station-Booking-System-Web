@@ -22,7 +22,7 @@ export interface CreateUserInput {
   firstName: string;
   lastName: string;
   password: string;
-  roleId?: string; // Optional for now, backend may default to StationOperator
+  roleId?: string;
 }
 
 export interface UpdateUserInput {

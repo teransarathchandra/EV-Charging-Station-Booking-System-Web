@@ -40,11 +40,15 @@ export const API_ENDPOINTS = {
     SLOTS: (id: string) => buildApiEndpoint(`/stations/${id}/slots`),
   },
   EV_OWNERS: {
-    LIST: buildApiEndpoint("/ev-owners"),
-    DETAIL: (id: string) => buildApiEndpoint(`/ev-owners/${id}`),
-    CREATE: buildApiEndpoint("/ev-owners"),
-    UPDATE: (id: string) => buildApiEndpoint(`/ev-owners/${id}`),
-    DELETE: (id: string) => buildApiEndpoint(`/ev-owners/${id}`),
+    LIST: buildApiEndpoint("/evowners"),
+    DETAIL: (nic: string) => buildApiEndpoint(`/evowners/${nic}`),
+    CREATE: buildApiEndpoint("/evowners/register"),
+    UPDATE: (nic: string) => buildApiEndpoint(`/evowners/${nic}`),
+    DELETE: (nic: string) => buildApiEndpoint(`/evowners/${nic}`),
+    DEACTIVATE: (nic: string) =>
+      buildApiEndpoint(`/evowners/${nic}/deactivate`),
+    REACTIVATE: (nic: string) =>
+      buildApiEndpoint(`/evowners/${nic}/reactivate`),
   },
   BOOKINGS: {
     LIST: buildApiEndpoint("/bookings"),

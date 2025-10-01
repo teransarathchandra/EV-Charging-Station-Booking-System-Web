@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { frontendApi } from "@/lib/api/frontend";
 import {
   queryKeys,
@@ -38,7 +39,7 @@ export function useEvOwners(params: EvOwnerSearchParams = {}) {
         }
       );
       const response = await frontendApi.get<PaginatedResponse<EvOwner>>(
-        `/ev-owners?${searchParams.toString()}`
+        `${FRONTEND_API_ENDPOINTS.EV_OWNERS.LIST}?${searchParams.toString()}`
       );
       if (response.error) {
         throw new Error(response.error);
@@ -51,7 +52,9 @@ export function useEvOwner(id: string) {
   return useQuery({
     queryKey: queryKeys.evOwners.detail(id),
     queryFn: async () => {
-      const response = await frontendApi.get<EvOwner>(`/ev-owners/${id}`);
+      const response = await frontendApi.get<EvOwner>(
+        FRONTEND_API_ENDPOINTS.EV_OWNERS.DETAIL(id)
+      );
       if (response.error) {
         throw new Error(response.error);
       }
@@ -64,7 +67,10 @@ export function useCreateEvOwner() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: CreateEvOwnerInput) => {
-      const response = await frontendApi.post<EvOwner>("/ev-owners", data);
+      const response = await frontendApi.post<EvOwner>(
+        FRONTEND_API_ENDPOINTS.EV_OWNERS.CREATE,
+        data
+      );
       if (response.error) {
         throw new Error(response.error);
       }
@@ -79,7 +85,10 @@ export function useUpdateEvOwner() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...data }: UpdateEvOwnerInput) => {
-      const response = await frontendApi.put<EvOwner>(`/ev-owners/${id}`, data);
+      const response = await frontendApi.put<EvOwner>(
+        FRONTEND_API_ENDPOINTS.EV_OWNERS.UPDATE(id),
+        data
+      );
       if (response.error) {
         throw new Error(response.error);
       }
@@ -95,7 +104,9 @@ export function useDeleteEvOwner() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const response = await frontendApi.delete(`/ev-owners/${id}`);
+      const response = await frontendApi.delete(
+        FRONTEND_API_ENDPOINTS.EV_OWNERS.DELETE(id)
+      );
       if (response.error) {
         throw new Error(response.error);
       }
@@ -110,10 +121,10 @@ export function useDeleteEvOwner() {
 export function useChangeEvOwnerStatus() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...data }: ChangeEvOwnerStatusInput) => {
+    mutationFn: async ({ id, status, ...data }: ChangeEvOwnerStatusInput) => {
       const response = await frontendApi.put<EvOwner>(
-        `/ev-owners/${id}/status`,
-        data
+        `${FRONTEND_API_ENDPOINTS.EV_OWNERS.DETAIL(id)}/status`,
+        { status, ...data }
       );
       if (response.error) {
         throw new Error(response.error);
@@ -137,7 +148,7 @@ export function useBulkChangeEvOwnerStatus() {
       const response = await frontendApi.put<{
         updated: EvOwner[];
         errors: string[];
-      }>("/ev-owners/bulk-status", data);
+      }>(`${FRONTEND_API_ENDPOINTS.EV_OWNERS.LIST}/bulk-status`, data);
       if (response.error) {
         throw new Error(response.error);
       }

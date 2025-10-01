@@ -61,13 +61,22 @@ export type ChangeEvOwnerStatusInput = z.infer<
   typeof changeEvOwnerStatusSchema
 >;
 export type EvOwnerSearchParams = z.infer<typeof evOwnerSearchSchema>;
-export function validateNIC(nic: string): boolean {
+export function validateNIC(nic: string | null | undefined): boolean {
+  if (!nic || typeof nic !== "string") {
+    return false;
+  }
   return nicRegex.test(nic.toUpperCase());
 }
-export function validatePhone(phone: string): boolean {
+export function validatePhone(phone: string | null | undefined): boolean {
+  if (!phone || typeof phone !== "string") {
+    return false;
+  }
   return phoneRegex.test(phone);
 }
-export function formatPhoneNumber(phone: string): string {
+export function formatPhoneNumber(phone: string | null | undefined): string {
+  if (!phone || typeof phone !== "string") {
+    return "";
+  }
   if (phone.startsWith("0")) {
     return `+94${phone.slice(1)}`;
   }

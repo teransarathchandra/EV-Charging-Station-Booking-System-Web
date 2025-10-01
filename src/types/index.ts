@@ -24,14 +24,31 @@ export interface User {
   createdAt: Date;
   updatedAt: Date;
 }
+export interface EvOwnerApiResponse {
+  NIC: string;
+  FirstName: string;
+  LastName: string;
+  Email: string;
+  PhoneNumber: string;
+  IsActive: boolean;
+  CreatedDate: string;
+  DeactivatedDate?: string;
+  DeactivatedBy?: string;
+  FullName: string;
+  IsProfileComplete: boolean;
+}
+
+// Frontend-expected structure (for compatibility)
 export interface EvOwner {
   id: string;
   nic: string;
   firstName: string;
   lastName: string;
   email: string;
-  phone: string;
+  phone: string; // Frontend expects this
+  PhoneNumber: string;
   status: EvOwnerStatus;
+  IsActive: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
