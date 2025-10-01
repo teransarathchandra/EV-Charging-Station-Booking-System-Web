@@ -2,15 +2,12 @@
 import { useEffect, useState } from "react";
 
 import { PageLoading } from "@/components/layout/page-loading";
+import { featureFlags, isDev } from "@/lib/config";
+
 export function MSWProvider({ children }: { children: React.ReactNode }) {
   const [isReady, setIsReady] = useState(false);
   useEffect(() => {
-    const enableMSW = process.env.NEXT_PUBLIC_ENABLE_MSW === "true";
-    if (
-      process.env.NODE_ENV === "development" &&
-      typeof window !== "undefined" &&
-      enableMSW
-    ) {
+    if (isDev && typeof window !== "undefined" && featureFlags.enableMSW) {
       import("@/mocks/browser")
         .then(({ worker }) => {
           worker

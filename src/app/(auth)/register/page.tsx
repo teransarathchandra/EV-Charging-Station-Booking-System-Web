@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { cn } from "@/lib/utils";
 export default function RegisterPage() {
   const [firstName, setFirstName] = useState("");
@@ -37,7 +38,7 @@ export default function RegisterPage() {
     }
     setIsLoading(true);
     try {
-      const response = await fetch("/api/auth/register", {
+      const response = await fetch(FRONTEND_API_ENDPOINTS.AUTH.REGISTER, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

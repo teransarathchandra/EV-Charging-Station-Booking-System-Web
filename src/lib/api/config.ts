@@ -1,14 +1,19 @@
+import { apiConfig } from "@/lib/config";
+
 export const API_CONFIG = {
-  BACKEND_BASE_URL: process.env.BACKEND_URL || "http://localhost:5001",
-  API_VERSION: "v1",
-  TIMEOUT: 10000,
+  BACKEND_BASE_URL: apiConfig.backendUrl,
+  API_VERSION: apiConfig.version,
+  TIMEOUT: apiConfig.timeout,
   RETRY_ATTEMPTS: 3,
   DEFAULT_HEADERS: {
     "Content-Type": "application/json",
     Accept: "application/json",
   },
 } as const;
+
+// Backend API endpoints (for Next.js API routes → backend communication)
 const API_BASE_PATH = `/api/${API_CONFIG.API_VERSION}`;
+
 export const buildApiEndpoint = (path: string): string => {
   const unversionedPaths = ["/health", "/ping"];
   if (unversionedPaths.some(unversioned => path.startsWith(unversioned))) {
@@ -16,6 +21,7 @@ export const buildApiEndpoint = (path: string): string => {
   }
   return `${API_BASE_PATH}${path}`;
 };
+
 export const API_ENDPOINTS = {
   USERS: {
     LOGIN: buildApiEndpoint("/users/login"),
@@ -47,6 +53,45 @@ export const API_ENDPOINTS = {
   },
   HEALTH: buildApiEndpoint("/health"),
 } as const;
+
+// Frontend API endpoints (for frontend → Next.js API routes communication)
+export const FRONTEND_API_ENDPOINTS = {
+  AUTH: {
+    LOGIN: "/api/auth/login",
+    REGISTER: "/api/auth/register",
+    LOGOUT: "/api/auth/logout",
+    ME: "/api/auth/me",
+    FORGOT_PASSWORD: "/api/auth/forgot-password",
+  },
+  STATIONS: {
+    LIST: "/api/stations",
+    DETAIL: (id: string) => `/api/stations/${id}`,
+    CREATE: "/api/stations",
+    UPDATE: (id: string) => `/api/stations/${id}`,
+    DELETE: (id: string) => `/api/stations/${id}`,
+    SCHEDULE: (id: string) => `/api/stations/${id}/schedule`,
+    SLOTS: (id: string) => `/api/stations/${id}/slots`,
+  },
+  EV_OWNERS: {
+    LIST: "/api/ev-owners",
+    DETAIL: (id: string) => `/api/ev-owners/${id}`,
+    CREATE: "/api/ev-owners",
+    UPDATE: (id: string) => `/api/ev-owners/${id}`,
+    DELETE: (id: string) => `/api/ev-owners/${id}`,
+    ACTIVATE: (id: string) => `/api/ev-owners/${id}/activate`,
+    DEACTIVATE: (id: string) => `/api/ev-owners/${id}/deactivate`,
+  },
+  BOOKINGS: {
+    LIST: "/api/bookings",
+    DETAIL: (id: string) => `/api/bookings/${id}`,
+    CREATE: "/api/bookings",
+    UPDATE: (id: string) => `/api/bookings/${id}`,
+    DELETE: (id: string) => `/api/bookings/${id}`,
+    APPROVE: (id: string) => `/api/bookings/${id}/approve`,
+    REJECT: (id: string) => `/api/bookings/${id}/reject`,
+  },
+} as const;
+
 export const HTTP_STATUS = {
   OK: 200,
   CREATED: 201,

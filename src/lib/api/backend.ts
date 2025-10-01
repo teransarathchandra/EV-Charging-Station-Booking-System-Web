@@ -6,6 +6,7 @@ import axios, {
 } from "axios";
 import { NextResponse } from "next/server";
 
+import { featureFlags } from "@/lib/config";
 import {
   createRequestContext,
   logRequestResponse,
@@ -22,7 +23,7 @@ class BackendApiClient {
       headers: API_CONFIG.DEFAULT_HEADERS,
       validateStatus: () => true,
     });
-    if (process.env.NODE_ENV === "development") {
+    if (featureFlags.enableNetworkLogging) {
       this.client.interceptors.request.use(config => {
         console.log(
           `[Backend API] ${config.method?.toUpperCase()} ${config.url}`
