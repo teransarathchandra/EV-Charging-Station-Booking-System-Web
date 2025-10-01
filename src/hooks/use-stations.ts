@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { frontendApi } from "@/lib/api/frontend";
 import type {
   ChargingStation,
@@ -31,7 +32,7 @@ const stationsApi = {
     if (params.sortBy) searchParams.set("sortBy", params.sortBy);
     if (params.sortOrder) searchParams.set("sortOrder", params.sortOrder);
 
-    const endpoint = `/api/stations?${searchParams}`;
+    const endpoint = `${FRONTEND_API_ENDPOINTS.STATIONS.LIST}?${searchParams}`;
     const response =
       await frontendApi.get<PaginatedResponse<ChargingStation>>(endpoint);
 
@@ -44,7 +45,7 @@ const stationsApi = {
 
   getStation: async (id: string): Promise<ChargingStation> => {
     const response = await frontendApi.get<ChargingStation>(
-      `/api/stations/${id}`
+      FRONTEND_API_ENDPOINTS.STATIONS.DETAIL(id)
     );
 
     if (response.error || !response.data) {
@@ -57,7 +58,7 @@ const stationsApi = {
     station: CreateStationInput
   ): Promise<ChargingStation> => {
     const response = await frontendApi.post<ChargingStation>(
-      `/api/stations`,
+      FRONTEND_API_ENDPOINTS.STATIONS.CREATE,
       station
     );
 
@@ -71,7 +72,7 @@ const stationsApi = {
     station: UpdateStationInput
   ): Promise<ChargingStation> => {
     const response = await frontendApi.put<ChargingStation>(
-      `/api/stations/${station.id}`,
+      FRONTEND_API_ENDPOINTS.STATIONS.UPDATE(station.id!),
       station
     );
 
@@ -84,7 +85,7 @@ const stationsApi = {
 
   deactivateStation: async (id: string): Promise<ChargingStation> => {
     const response = await frontendApi.delete<ChargingStation>(
-      `/api/stations/${id}`
+      FRONTEND_API_ENDPOINTS.STATIONS.DELETE(id)
     );
 
     if (response.error || !response.data) {
@@ -99,7 +100,7 @@ const stationsApi = {
     schedule: DailySchedule[]
   ): Promise<ChargingStation> => {
     const response = await frontendApi.put<ChargingStation>(
-      `/api/stations/${id}/schedule`,
+      FRONTEND_API_ENDPOINTS.STATIONS.SCHEDULE(id),
       { schedule }
     );
 
@@ -115,7 +116,7 @@ const stationsApi = {
     availableSlots: number
   ): Promise<ChargingStation> => {
     const response = await frontendApi.put<ChargingStation>(
-      `/api/stations/${id}/slots`,
+      FRONTEND_API_ENDPOINTS.STATIONS.SLOTS(id),
       { availableSlots }
     );
 
