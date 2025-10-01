@@ -1,0 +1,72 @@
+import type { NextRequest } from "next/server";
+
+import {
+  backendApi,
+  createErrorResponse,
+  createSuccessResponse,
+} from "@/lib/api/backend";
+import { API_ENDPOINTS } from "@/lib/api/config";
+import type { ChargingStation } from "@/types";
+
+interface RouteParams {
+  params: { id: string };
+}
+
+export async function GET(_request: NextRequest, { params }: RouteParams) {
+  try {
+    const { id } = params;
+
+    const { data, error, status } = await backendApi.get<ChargingStation>(
+      API_ENDPOINTS.STATIONS.DETAIL(id)
+    );
+
+    if (error || !data) {
+      return createErrorResponse(error || "Station not found", status);
+    }
+
+    return createSuccessResponse(data, status);
+  } catch (error) {
+    console.error("[API] Failed to fetch station:", error);
+    return createErrorResponse("Internal server error", 500);
+  }
+}
+
+export async function PUT(request: NextRequest, { params }: RouteParams) {
+  try {
+    const { id } = params;
+    const body = await request.json();
+
+    const { data, error, status } = await backendApi.put<ChargingStation>(
+      API_ENDPOINTS.STATIONS.UPDATE(id),
+      body
+    );
+
+    if (error || !data) {
+      return createErrorResponse(error || "Failed to update station", status);
+    }
+
+    return createSuccessResponse(data, status);
+  } catch (error) {
+    console.error("[API] Failed to update station:", error);
+    return createErrorResponse("Internal server error", 500);
+  }
+}
+
+export async function DELETE(_request: NextRequest, { params }: RouteParams) {
+  try {
+    const { id } = params;
+
+    const { data, error, status } = await backendApi.delete<ChargingStation>(
+      API_ENDPOINTS.STATIONS.DELETE(id)
+    );
+
+    if (error) {
+      return createErrorResponse(error || "Failed to delete station", status);
+    }
+
+    return createSuccessResponse(data, status);
+  } catch (error) {
+    console.error("[API] Failed to delete station:", error);
+    return createErrorResponse("Internal server error", 500);
+  }
+}
