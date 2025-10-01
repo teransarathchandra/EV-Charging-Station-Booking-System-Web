@@ -48,6 +48,8 @@ export default function UsersPage() {
     page: 1,
     limit: 10,
     search: "",
+    role: undefined,
+    isActive: undefined,
     sortBy: "firstName",
     sortOrder: "asc",
   });
@@ -96,8 +98,8 @@ export default function UsersPage() {
       label: "Role",
       type: "select",
       options: [
-        { label: "Backoffice", value: "backoffice" },
-        { label: "Station Operator", value: "station_operator" },
+        { label: "Backoffice", value: "Backoffice" },
+        { label: "Station Operator", value: "StationOperator" },
       ],
     },
     {
@@ -119,11 +121,18 @@ export default function UsersPage() {
     key: string,
     value: string | number | boolean | undefined
   ) => {
-    setSearchParams(prev => ({
-      ...prev,
-      [key]: value,
-      page: 1,
-    }));
+    setSearchParams(prev => {
+      const newParams = { ...prev, page: 1 };
+
+      // Handle empty string as undefined for cleaner queries
+      if (value === "" || value === null) {
+        delete newParams[key as keyof UserSearchParams];
+      } else {
+        newParams[key as keyof UserSearchParams] = value as never;
+      }
+
+      return newParams;
+    });
   };
 
   const handlePageChange = (page: number) => {

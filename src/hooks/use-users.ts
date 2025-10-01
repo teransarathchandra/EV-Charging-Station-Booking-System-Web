@@ -1,11 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { frontendApi } from "@/lib/api/frontend";
-import {
-  queryKeys,
-  type PaginatedResponse,
-  type PaginationParams,
-} from "@/lib/api/types";
+import { queryKeys, type PaginatedResponse } from "@/lib/api/types";
 
 export interface SystemUser {
   id: string;
@@ -48,29 +44,24 @@ export interface UserSearchParams {
   sortOrder?: "asc" | "desc" | undefined;
 }
 
-function transformUserSearchParams(
-  params: UserSearchParams
-): Partial<PaginationParams> {
-  return {
-    ...(params.page && { page: params.page }),
-    ...(params.limit && { pageSize: params.limit }), // Backend uses pageSize
-    ...(params.search && { search: params.search }),
+export function useUsers(params: UserSearchParams = {}) {
+  const normalizedParams = {
+    page: params.page || 1,
+    pageSize: params.limit || 10,
+    ...(params.search &&
+      params.search.trim() && { search: params.search.trim() }),
     ...(params.role && { role: params.role }),
     ...(params.isActive !== undefined && { isActive: params.isActive }),
     ...(params.sortBy && { sortBy: params.sortBy }),
     ...(params.sortOrder && { sortOrder: params.sortOrder }),
   };
-}
-
-export function useUsers(params: UserSearchParams = {}) {
-  const apiParams = transformUserSearchParams(params);
 
   return useQuery({
-    queryKey: queryKeys.users.list(apiParams),
+    queryKey: queryKeys.users.list(normalizedParams),
     queryFn: async () => {
       const searchParams = new URLSearchParams();
-      Object.entries(apiParams).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
+      Object.entries(normalizedParams).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") {
           searchParams.set(key, String(value));
         }
       });
@@ -85,6 +76,8 @@ export function useUsers(params: UserSearchParams = {}) {
 
       return response.data;
     },
+    staleTime: 30000,
+    gcTime: 300000,
   });
 }
 

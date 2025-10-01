@@ -267,7 +267,9 @@ export function DataTable<T>({
                   </TableHead>
                 );
               })}
-              {actions.length > 0 && <TableHead>Actions</TableHead>}
+              {actions.length > 0 && (
+                <TableHead className="w-[80px]">Actions</TableHead>
+              )}
             </TableRow>
           </TableHeader>
         )}
@@ -346,10 +348,10 @@ export function DataTable<T>({
                     );
                   })}
                   {actions.length > 0 && (
-                    <TableCell>
+                    <TableCell className="w-[80px]">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button className="h-9 w-9 p-0" variant="ghost">
+                          <Button className="h-8 w-8 p-0" variant="ghost">
                             <span className="sr-only">Open row actions</span>
                             <MoreHorizontalIcon
                               aria-hidden="true"
