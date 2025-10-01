@@ -22,6 +22,29 @@ export const API_ENDPOINTS = {
     REGISTER: buildApiEndpoint("/users/register"),
     PROFILE: buildApiEndpoint("/users/profile"),
   },
+  STATIONS: {
+    LIST: buildApiEndpoint("/stations"),
+    DETAIL: (id: string) => buildApiEndpoint(`/stations/${id}`),
+    CREATE: buildApiEndpoint("/stations"),
+    UPDATE: (id: string) => buildApiEndpoint(`/stations/${id}`),
+    DELETE: (id: string) => buildApiEndpoint(`/stations/${id}`),
+    SCHEDULE: (id: string) => buildApiEndpoint(`/stations/${id}/schedule`),
+    SLOTS: (id: string) => buildApiEndpoint(`/stations/${id}/slots`),
+  },
+  EV_OWNERS: {
+    LIST: buildApiEndpoint("/ev-owners"),
+    DETAIL: (id: string) => buildApiEndpoint(`/ev-owners/${id}`),
+    CREATE: buildApiEndpoint("/ev-owners"),
+    UPDATE: (id: string) => buildApiEndpoint(`/ev-owners/${id}`),
+    DELETE: (id: string) => buildApiEndpoint(`/ev-owners/${id}`),
+  },
+  BOOKINGS: {
+    LIST: buildApiEndpoint("/bookings"),
+    DETAIL: (id: string) => buildApiEndpoint(`/bookings/${id}`),
+    CREATE: buildApiEndpoint("/bookings"),
+    UPDATE: (id: string) => buildApiEndpoint(`/bookings/${id}`),
+    DELETE: (id: string) => buildApiEndpoint(`/bookings/${id}`),
+  },
   HEALTH: buildApiEndpoint("/health"),
 } as const;
 export const HTTP_STATUS = {

@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { LoginRequest, RegisterRequest } from "@/lib/validations/auth";
 import type { User } from "@/types/auth";
@@ -64,6 +64,8 @@ export function useSession() {
   });
 }
 export function useLogout() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: async () => {
       const response = await fetch("/api/auth/logout", {
@@ -75,5 +77,21 @@ export function useLogout() {
       }
       return await response.json();
     },
+    onSuccess: () => {
+      // Clear all auth-related queries
+      queryClient.removeQueries({ queryKey: ["session"] });
+      queryClient.invalidateQueries(); // Refresh all queries
+    },
   });
+}
+
+export function useAuthStatus() {
+  const { data: user, isLoading, error } = useSession();
+
+  return {
+    user,
+    isAuthenticated: !!user,
+    isLoading,
+    error,
+  };
 }

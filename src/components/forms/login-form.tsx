@@ -11,7 +11,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useAuth } from "@/contexts/auth-context";
+import { useLogin } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { loginSchema, type LoginRequest } from "@/lib/validations/auth";
 interface LoginFormProps {
@@ -19,8 +19,9 @@ interface LoginFormProps {
   className?: string;
 }
 export function LoginForm({ onSuccess, className }: LoginFormProps) {
-  const { login } = useAuth();
+  const loginMutation = useLogin();
   const { toast } = useToast();
+
   const form = useForm<LoginRequest>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -28,33 +29,29 @@ export function LoginForm({ onSuccess, className }: LoginFormProps) {
       password: "",
     },
   });
+
   const onSubmit = async (values: LoginRequest) => {
     try {
-      const result = await login(values.email, values.password);
-      if (result.success) {
-        toast({
-          title: "Login Successful",
-          description: "Welcome back!",
-          variant: "success",
-        });
-        onSuccess?.();
-      } else {
-        toast({
-          title: "Login Failed",
-          description: result.error || "Invalid credentials",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
+      await loginMutation.mutateAsync(values);
+
+      toast({
+        title: "Login Successful",
+        description: "Welcome back!",
+        variant: "success",
+      });
+      onSuccess?.();
+    } catch (error: unknown) {
       console.error("Login error:", error);
       toast({
-        title: "Login Error",
-        description: "An unexpected error occurred. Please try again.",
+        title: "Login Failed",
+        description:
+          error instanceof Error ? error.message : "Invalid credentials",
         variant: "destructive",
       });
     }
   };
-  const isLoading = form.formState.isSubmitting;
+
+  const isLoading = form.formState.isSubmitting || loginMutation.isPending;
   return (
     <Form {...form}>
       <form className={className} onSubmit={form.handleSubmit(onSubmit)}>
