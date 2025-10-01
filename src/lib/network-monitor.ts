@@ -116,20 +116,28 @@ class NetworkMonitor {
       const envIcon = context.environment === "server" ? "🔄" : "🌐";
       const sourceIcon = source === "backend-api" ? "🔗" : "📱";
 
-      console.group(
-        `${envIcon} ${sourceIcon} [${context.environment.toUpperCase()}] ${method.toUpperCase()} ${url}`
-      );
-      console.log("Request ID:", requestId);
-      console.log("Source:", source);
-      console.log("Environment:", context.environment);
-      console.log("Timestamp:", new Date(context.timestamp).toISOString());
-      if (headers && Object.keys(headers).length > 0) {
-        console.log("Headers:", headers);
+      // Verbose mode shows full details, normal mode shows just the request
+      if (config.features.enableVerboseLogging) {
+        console.group(
+          `${envIcon} ${sourceIcon} [${context.environment.toUpperCase()}] ${method.toUpperCase()} ${url}`
+        );
+        console.log("Request ID:", requestId);
+        console.log("Source:", source);
+        console.log("Environment:", context.environment);
+        console.log("Timestamp:", new Date(context.timestamp).toISOString());
+        if (headers && Object.keys(headers).length > 0) {
+          console.log("Headers:", headers);
+        }
+        if (body) {
+          console.log("Body:", body);
+        }
+        console.groupEnd();
+      } else {
+        // Simple one-line log for normal mode
+        console.log(
+          `${envIcon} ${sourceIcon} [${source.toUpperCase()}] ${method.toUpperCase()} ${url}`
+        );
       }
-      if (body) {
-        console.log("Body:", body);
-      }
-      console.groupEnd();
     }
   }
 
@@ -183,22 +191,54 @@ class NetworkMonitor {
       const envIcon = entry.request.environment === "server" ? "🔄" : "🌐";
       const sourceIcon = entry.request.source === "backend-api" ? "🔗" : "📱";
 
-      console.group(
-        `${statusIcon} ${envIcon} ${sourceIcon} [${entry.request.environment.toUpperCase()}] ${status} ${entry.request.method} ${entry.request.url} (${responseTime}ms)`
-      );
-      console.log("Request ID:", requestId);
-      console.log("Status:", `${status} ${statusText}`);
-      console.log("Response Time:", `${responseTime}ms`);
-      if (error) {
-        console.error("Error:", error);
+      // Verbose mode shows full details, normal mode shows compact response
+      if (config.features.enableVerboseLogging) {
+        console.group(
+          `${statusIcon} ${envIcon} ${sourceIcon} [${entry.request.environment.toUpperCase()}] ${status} ${entry.request.method} ${entry.request.url} (${responseTime}ms)`
+        );
+        console.log("Request ID:", requestId);
+        console.log("Status:", `${status} ${statusText}`);
+        console.log("Response Time:", `${responseTime}ms`);
+        if (error) {
+          // Don't log authentication errors as errors in console - they're expected
+          const isAuthError =
+            status === 401 || error.toLowerCase().includes("not authenticated");
+          if (isAuthError) {
+            console.log("Auth Status:", error);
+          } else {
+            console.error("Error:", error);
+          }
+        }
+        if (headers && Object.keys(headers).length > 0) {
+          console.log("Response Headers:", headers);
+        }
+        if (data) {
+          console.log("Response Data:", data);
+        }
+        console.groupEnd();
+      } else {
+        // Simple one-line log for normal mode
+        const errorMsg = error ? ` - ${error}` : "";
+        const isAuthError =
+          status === 401 ||
+          (error && error.toLowerCase().includes("not authenticated"));
+
+        if (isAuthError) {
+          // Don't log auth errors in simple mode - they're expected
+          return;
+        }
+
+        if (status >= 400) {
+          console.log(
+            `${statusIcon} ${envIcon} ${sourceIcon} [${entry.request.source.toUpperCase()}] ${status} ${entry.request.method} ${entry.request.url} (${responseTime}ms)${errorMsg}`
+          );
+        } else if (config.features.enableVerboseLogging || status >= 300) {
+          // Only show successful requests in verbose mode or if they're redirects
+          console.log(
+            `${statusIcon} ${envIcon} ${sourceIcon} [${entry.request.source.toUpperCase()}] ${status} ${entry.request.method} ${entry.request.url} (${responseTime}ms)`
+          );
+        }
       }
-      if (headers && Object.keys(headers).length > 0) {
-        console.log("Response Headers:", headers);
-      }
-      if (data) {
-        console.log("Response Data:", data);
-      }
-      console.groupEnd();
     }
   }
 

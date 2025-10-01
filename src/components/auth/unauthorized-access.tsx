@@ -31,11 +31,25 @@ export function UnauthorizedAccess({
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
+  const routeName = searchParams.get("route");
+  const requiredRole = searchParams.get("requiredRole");
+
+  // Enhanced error messages based on URL parameters
+  const enhancedMessage =
+    error === "unauthorized" && routeName && requiredRole
+      ? `Access to ${routeName} requires ${requiredRole} privileges. Your current role does not have permission to view this content.`
+      : message;
+
+  const enhancedTitle =
+    error === "unauthorized" && routeName
+      ? `Access to ${routeName} Denied`
+      : title;
+
   useEffect(() => {
     if (error === "unauthorized") {
       toast({
-        title: "Access Denied",
-        description: "You don't have permission to access that page.",
+        title: enhancedTitle,
+        description: enhancedMessage,
         variant: "destructive",
       });
     }
@@ -46,7 +60,15 @@ export function UnauthorizedAccess({
       return () => clearTimeout(timer);
     }
     return () => {};
-  }, [error, autoRedirect, redirectDelay, router, toast]);
+  }, [
+    error,
+    autoRedirect,
+    redirectDelay,
+    router,
+    toast,
+    enhancedTitle,
+    enhancedMessage,
+  ]);
   const handleGoBack = () => {
     if (window.history.length > 1) {
       router.back();
@@ -61,8 +83,10 @@ export function UnauthorizedAccess({
           <div className="bg-destructive/10 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full">
             <AlertTriangle className="text-destructive h-8 w-8" />
           </div>
-          <CardTitle className="text-2xl">{title}</CardTitle>
-          <CardDescription className="text-base">{message}</CardDescription>
+          <CardTitle className="text-2xl">{enhancedTitle}</CardTitle>
+          <CardDescription className="text-base">
+            {enhancedMessage}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col space-y-2">

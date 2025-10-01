@@ -4,15 +4,29 @@ import { frontendApi } from "@/lib/api/frontend";
 import type { LoginRequest, RegisterRequest } from "@/lib/validations/auth";
 import type { User } from "@/types/auth";
 export function useLogin() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: async (credentials: LoginRequest) => {
       const result = await frontendApi.login(credentials);
 
       if (result.error) {
-        throw new Error(result.error || "Login failed");
+        // Create enhanced error with status information
+        const errorMessage = `${result.error}${result.status ? ` (status: ${result.status})` : ""}`;
+        throw new Error(errorMessage);
       }
 
       return result.data;
+    },
+    onSuccess: data => {
+      // Cache the user data immediately after successful login
+      // This prevents the need to refetch user data on dashboard load
+      if (data && typeof data === "object" && "user" in data) {
+        queryClient.setQueryData(["user"], data.user);
+      }
+
+      // Also invalidate to ensure fresh data is fetched next time
+      queryClient.invalidateQueries({ queryKey: ["user"] });
     },
   });
 }
@@ -45,7 +59,10 @@ export function useUser() {
       return result.data as User;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes (renamed from cacheTime)
     retry: false, // Don't retry on auth failures
+    refetchOnWindowFocus: false, // Don't refetch when window regains focus
+    refetchOnMount: false, // Don't always refetch on mount if we have cached data
   });
 }
 export function useLogout() {

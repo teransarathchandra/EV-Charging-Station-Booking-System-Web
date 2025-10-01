@@ -54,6 +54,24 @@ class FrontendApiClient {
     }
     return axiosConfig;
   }
+
+  private logApiResponse<T>(
+    requestId: string,
+    response: AxiosResponse<T>,
+    result: ApiResponse<T>
+  ) {
+    // Don't log auth errors as errors since they're expected behavior
+    const isAuthError = response.status === 401;
+    logRequestResponse(
+      requestId,
+      response.status,
+      response.statusText,
+      response.headers as Record<string, string>,
+      result.data,
+      isAuthError ? undefined : result.error || undefined
+    );
+  }
+
   async post<T = unknown>(
     endpoint: string,
     body: unknown,
@@ -85,14 +103,7 @@ class FrontendApiClient {
       const result = this.handleResponse<T>(response);
 
       // Log response
-      logRequestResponse(
-        requestId,
-        response.status,
-        response.statusText,
-        response.headers as Record<string, string>,
-        result.data,
-        result.error || undefined
-      );
+      this.logApiResponse(requestId, response, result);
 
       return result;
     } catch (error) {
@@ -146,14 +157,15 @@ class FrontendApiClient {
 
       const result = this.handleResponse<T>(response);
 
-      // Log response
+      // Log response (don't log auth errors as errors)
+      const isAuthError = response.status === 401;
       logRequestResponse(
         requestId,
         response.status,
         response.statusText,
         response.headers as Record<string, string>,
         result.data,
-        result.error || undefined
+        isAuthError ? undefined : result.error || undefined
       );
 
       return result;
@@ -212,14 +224,7 @@ class FrontendApiClient {
       const result = this.handleResponse<T>(response);
 
       // Log response
-      logRequestResponse(
-        requestId,
-        response.status,
-        response.statusText,
-        response.headers as Record<string, string>,
-        result.data,
-        result.error || undefined
-      );
+      this.logApiResponse(requestId, response, result);
 
       return result;
     } catch (error) {
@@ -274,14 +279,7 @@ class FrontendApiClient {
       const result = this.handleResponse<T>(response);
 
       // Log response
-      logRequestResponse(
-        requestId,
-        response.status,
-        response.statusText,
-        response.headers as Record<string, string>,
-        result.data,
-        result.error || undefined
-      );
+      this.logApiResponse(requestId, response, result);
 
       return result;
     } catch (error) {
