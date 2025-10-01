@@ -36,9 +36,15 @@ const navigation: NavigationItem[] = [
     icon: LayoutDashboard,
   },
   {
+    name: "Users",
+    href: ROUTES.USERS,
+    icon: Users,
+    permission: "canManageUsers",
+  },
+  {
     name: "EV Owners",
     href: ROUTES.EV_OWNERS,
-    icon: Users,
+    icon: Building2,
     permission: "canViewEvOwners",
   },
   {

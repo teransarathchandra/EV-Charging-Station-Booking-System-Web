@@ -26,6 +26,8 @@ export const API_ENDPOINTS = {
   USERS: {
     LOGIN: buildApiEndpoint("/users/login"),
     REGISTER: buildApiEndpoint("/users/register"),
+    LIST: buildApiEndpoint("/users"),
+    DETAIL: (id: string) => buildApiEndpoint(`/users/${id}`),
     PROFILE: buildApiEndpoint("/users/profile"),
   },
   STATIONS: {

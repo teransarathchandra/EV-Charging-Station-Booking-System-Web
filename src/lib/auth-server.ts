@@ -56,7 +56,10 @@ export function jwtPayloadToUser(payload: JwtPayload): User | null {
     return null;
   }
 
-  return {
+  // Extract assigned stations for Station Operators (if available)
+  const assignedStations = (payload.assignedStations as string[]) || [];
+
+  const user: User = {
     id: userId,
     email: email,
     name: `${firstName} ${lastName}`.trim() || email,
@@ -67,6 +70,13 @@ export function jwtPayloadToUser(payload: JwtPayload): User | null {
     ).toISOString(),
     lastLogin: new Date().toISOString(),
   };
+
+  // Only add assignedStations if there are any
+  if (assignedStations.length > 0) {
+    user.assignedStations = assignedStations;
+  }
+
+  return user;
 }
 export async function setAuthCookie(token: string): Promise<void> {
   "use server";
