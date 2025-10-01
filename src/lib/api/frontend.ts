@@ -5,6 +5,7 @@ import axios, {
   type AxiosRequestConfig,
 } from "axios";
 
+import { featureFlags } from "@/lib/config";
 import {
   createRequestContext,
   logRequestResponse,
@@ -22,7 +23,7 @@ class FrontendApiClient {
       withCredentials: true,
       validateStatus: () => true,
     });
-    if (process.env.NODE_ENV === "development") {
+    if (featureFlags.enableNetworkLogging) {
       this.client.interceptors.request.use(config => {
         console.log(
           `[Frontend API] ${config.method?.toUpperCase()} ${config.url}`

@@ -1,7 +1,9 @@
+import { apiConfig } from "@/lib/config";
+
 export const API_CONFIG = {
-  BACKEND_BASE_URL: process.env.BACKEND_URL || "http://localhost:5001",
-  API_VERSION: "v1",
-  TIMEOUT: 10000,
+  BACKEND_BASE_URL: apiConfig.backendUrl,
+  API_VERSION: apiConfig.version,
+  TIMEOUT: apiConfig.timeout,
   RETRY_ATTEMPTS: 3,
   DEFAULT_HEADERS: {
     "Content-Type": "application/json",
