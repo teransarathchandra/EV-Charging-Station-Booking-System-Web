@@ -12,7 +12,6 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
 
-    // Forward all query parameters to backend
     const backendParams = new URLSearchParams();
     searchParams.forEach((value, key) => {
       backendParams.set(key, value);

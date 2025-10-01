@@ -1,15 +1,6 @@
-/**
- * Authentication utility functions for enhanced UX
- * Feature-scoped utilities for auth improvements - does not modify global auth flow
- */
-
 import type { User } from "@/types/auth";
 
-/**
- * Maps backend authentication errors to user-friendly messages
- */
 export function mapAuthError(error: string, status?: number): string {
-  // Handle specific backend error patterns
   if (status === 401) {
     if (error.toLowerCase().includes("email")) {
       return "No account found with this email address. Please check your email or register for a new account.";
@@ -32,15 +23,11 @@ export function mapAuthError(error: string, status?: number): string {
     return "Our servers are currently experiencing issues. Please try again in a few moments.";
   }
 
-  // Default fallback for unknown errors
   return (
     error || "An unexpected error occurred during sign in. Please try again."
   );
 }
 
-/**
- * Gets role-appropriate welcome message
- */
 export function getRoleWelcomeMessage(user: User): string {
   switch (user.role) {
     case "Backoffice":
@@ -52,9 +39,6 @@ export function getRoleWelcomeMessage(user: User): string {
   }
 }
 
-/**
- * Gets role-appropriate access denied message
- */
 export function getRoleAccessMessage(
   userRole: string,
   requiredRole: string
@@ -70,9 +54,6 @@ export function getRoleAccessMessage(
   return `This feature requires ${requiredRoleDisplay} access. You are currently signed in as ${currentRoleDisplay}.`;
 }
 
-/**
- * Validates session expiry and provides user-friendly feedback
- */
 export function getSessionExpiryMessage(expiresAt?: number): string | null {
   if (!expiresAt) return null;
 
@@ -84,7 +65,6 @@ export function getSessionExpiryMessage(expiresAt?: number): string | null {
   }
 
   if (timeLeft < 300) {
-    // Less than 5 minutes
     const minutes = Math.ceil(timeLeft / 60);
     return `Your session will expire in ${minutes} minute${minutes !== 1 ? "s" : ""}. Please save your work.`;
   }
@@ -92,19 +72,13 @@ export function getSessionExpiryMessage(expiresAt?: number): string | null {
   return null;
 }
 
-/**
- * Feature-specific constants for auth enhancement
- */
 export const AUTH_ENHANCEMENT_CONFIG = {
-  // Login attempt tracking (feature-local, not global)
   MAX_LOGIN_ATTEMPTS: 5,
   LOCKOUT_DURATION: 15 * 60 * 1000, // 15 minutes
 
-  // Session warning thresholds
   SESSION_WARNING_THRESHOLD: 5 * 60, // 5 minutes before expiry
   SESSION_CRITICAL_THRESHOLD: 1 * 60, // 1 minute before expiry
 
-  // Error display settings
   ERROR_DISPLAY_DURATION: 5000, // 5 seconds
   SUCCESS_DISPLAY_DURATION: 3000, // 3 seconds
 } as const;

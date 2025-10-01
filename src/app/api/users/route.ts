@@ -12,7 +12,6 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
 
-    // Extract query parameters
     const page = searchParams.get("page") || "1";
     const pageSize = searchParams.get("pageSize") || "10";
     const search = searchParams.get("search") || undefined;
@@ -21,7 +20,6 @@ export async function GET(request: NextRequest) {
     const sortBy = searchParams.get("sortBy") || undefined;
     const sortOrder = searchParams.get("sortOrder") || "asc";
 
-    // Build backend URL
     const backendParams = new URLSearchParams();
     backendParams.set("page", page);
     backendParams.set("pageSize", pageSize);
@@ -59,7 +57,6 @@ export async function GET(request: NextRequest) {
       return createErrorResponse(error || "Failed to fetch users", status);
     }
 
-    // Transform backend response to frontend format if needed
     const transformedData = {
       data: data.data.map(user => ({
         id: user.id,
@@ -95,7 +92,6 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    // Validate request body
     const validationResult = createUserSchema.safeParse(body);
     if (!validationResult.success) {
       const errorMessage = validationResult.error.issues

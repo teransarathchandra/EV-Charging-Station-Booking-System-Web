@@ -11,7 +11,6 @@ export function useLogin() {
       const result = await frontendApi.login(credentials);
 
       if (result.error) {
-        // Create enhanced error with status information
         const errorMessage = `${result.error}${result.status ? ` (status: ${result.status})` : ""}`;
         throw new Error(errorMessage);
       }
@@ -19,13 +18,10 @@ export function useLogin() {
       return result.data;
     },
     onSuccess: data => {
-      // Cache the user data immediately after successful login
-      // This prevents the need to refetch user data on dashboard load
       if (data && typeof data === "object" && "user" in data) {
         queryClient.setQueryData(["user"], data.user);
       }
 
-      // Also invalidate to ensure fresh data is fetched next time
       queryClient.invalidateQueries({ queryKey: ["user"] });
     },
   });
@@ -77,9 +73,7 @@ export function useLogout() {
       }
     },
     onSuccess: () => {
-      // Clear all queries and reset cache
       queryClient.clear();
-      // This will trigger a redirect to login page in the AuthProvider
     },
   });
 }

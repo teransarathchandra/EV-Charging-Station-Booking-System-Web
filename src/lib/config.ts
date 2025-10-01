@@ -1,28 +1,23 @@
 import { z } from "zod";
 
-// Configuration schema with runtime validation
 const configSchema = z.object({
-  // Environment
   nodeEnv: z.enum(["development", "production", "test"]),
   isDevelopment: z.boolean(),
   isProduction: z.boolean(),
   isTest: z.boolean(),
 
-  // API Configuration
   api: z.object({
     backendUrl: z.string().url(),
     version: z.string().default("v1"),
     timeout: z.number().default(30000),
   }),
 
-  // Authentication
   auth: z.object({
     cookieName: z.string().min(1),
     cookieMaxAge: z.number().positive(),
     secureCookies: z.boolean(),
   }),
 
-  // Features
   features: z.object({
     enableMSW: z.boolean().default(false),
     enableDevTools: z.boolean(),
@@ -32,7 +27,6 @@ const configSchema = z.object({
   }),
 });
 
-// Raw configuration from environment variables
 const rawConfig = {
   nodeEnv: (process.env.NODE_ENV || "development") as
     | "development"
@@ -63,7 +57,6 @@ const rawConfig = {
   },
 };
 
-// Validate and export configuration
 export const config = (() => {
   try {
     const validatedConfig = configSchema.parse(rawConfig);
@@ -86,15 +79,12 @@ export const config = (() => {
   }
 })();
 
-// Type export for use in other modules
 export type Config = z.infer<typeof configSchema>;
 
-// Environment-specific helpers
 export const isDev = config.isDevelopment;
 export const isProd = config.isProduction;
 export const isTest = config.isTest;
 
-// API helpers
 export const apiConfig = config.api;
 export const authConfig = config.auth;
 export const featureFlags = config.features;

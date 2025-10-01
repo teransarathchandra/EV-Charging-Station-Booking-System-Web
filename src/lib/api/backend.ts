@@ -66,9 +66,7 @@ class BackendApiClient {
           Authorization: `Bearer ${token}`,
         };
       }
-    } catch {
-      // Ignore auth errors in non-server contexts
-    }
+    } catch {}
     return {};
   }
   async post<T = unknown>(
@@ -90,7 +88,6 @@ class BackendApiClient {
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
-      // Add request tracking header and auth
       axiosConfig.headers = {
         ...axiosConfig.headers,
         ...authHeaders,
@@ -106,7 +103,6 @@ class BackendApiClient {
 
       const result = this.handleResponse<T>(response);
 
-      // Log response
       logRequestResponse(
         requestId,
         response.status,
@@ -120,7 +116,6 @@ class BackendApiClient {
     } catch (error) {
       const result = this.handleError<T>(error);
 
-      // Try to extract request ID from error config if available
       let requestId = "unknown";
       if (
         axios.isAxiosError(error) &&
@@ -158,7 +153,6 @@ class BackendApiClient {
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
-      // Add request tracking header and auth
       axiosConfig.headers = {
         ...axiosConfig.headers,
         ...authHeaders,
@@ -173,7 +167,6 @@ class BackendApiClient {
 
       const result = this.handleResponse<T>(response);
 
-      // Log response
       logRequestResponse(
         requestId,
         response.status,
@@ -187,7 +180,6 @@ class BackendApiClient {
     } catch (error) {
       const result = this.handleError<T>(error);
 
-      // Try to extract request ID from error config if available
       let requestId = "unknown";
       if (
         axios.isAxiosError(error) &&

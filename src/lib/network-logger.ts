@@ -7,10 +7,6 @@ import type {
 import { config } from "./config";
 import { networkMonitor } from "./network-monitor";
 
-/**
- * Environment-based logging strategies for network monitoring
- */
-
 export type LogLevel = "debug" | "info" | "warn" | "error" | "none";
 
 export interface LoggingConfig {
@@ -46,12 +42,10 @@ class NetworkLogger {
   }
 
   private initializeLogging() {
-    // Set up request interceptor
     networkMonitor.addRequestInterceptor(context => {
       this.logRequest(context);
     });
 
-    // Set up response interceptor
     networkMonitor.addResponseInterceptor((requestId, response) => {
       const request = networkMonitor.getRequest(requestId);
       if (request) {
@@ -69,7 +63,6 @@ class NetworkLogger {
 
     const { source, environment, method, url } = context;
 
-    // Apply filters
     if (!this.passesFilters(context)) return;
 
     if (this.config.enableConsoleLogging) {
@@ -94,7 +87,6 @@ class NetworkLogger {
 
     if (!this.shouldLog(logLevel)) return;
 
-    // Apply filters
     if (!this.passesFilters(request.request, status)) return;
 
     if (this.config.enableConsoleLogging) {
@@ -116,7 +108,6 @@ class NetworkLogger {
         }
       );
 
-      // Log performance warnings
       if (this.config.enablePerformanceLogging && request.duration) {
         if (request.duration > 5000) {
           this.log(
@@ -131,7 +122,6 @@ class NetworkLogger {
         }
       }
 
-      // Log errors with details
       if (this.config.enableErrorReporting && status >= 400 && response.error) {
         this.log("error", `🚨 Request failed: ${response.error}`, {
           requestId: request.request.requestId,
@@ -197,7 +187,6 @@ class NetworkLogger {
   ) {
     const timestamp = new Date().toISOString();
 
-    // Production-friendly structured logging for Docker
     if (config.isProduction) {
       const logEntry = {
         timestamp,
@@ -222,7 +211,6 @@ class NetworkLogger {
           break;
       }
     } else {
-      // Development-friendly formatted logging
       switch (level) {
         case "debug":
           console.debug(`[${timestamp}] ${message}`, data);
@@ -243,14 +231,12 @@ class NetworkLogger {
   private persistRequest(request: RequestMonitoringEntry) {
     this.persistedRequests.push(request);
 
-    // Keep only the latest requests
     if (this.persistedRequests.length > this.config.maxStoredRequests) {
       this.persistedRequests = this.persistedRequests.slice(
         -this.config.maxStoredRequests
       );
     }
 
-    // Store in localStorage for development
     if (config.isDevelopment && typeof window !== "undefined") {
       try {
         localStorage.setItem(
@@ -263,7 +249,6 @@ class NetworkLogger {
     }
   }
 
-  // Public methods
   updateConfig(newConfig: Partial<LoggingConfig>) {
     this.config = { ...this.config, ...newConfig };
   }
@@ -291,7 +276,6 @@ class NetworkLogger {
     );
   }
 
-  // Get logging statistics
   getStats() {
     const requests = this.persistedRequests;
 
@@ -332,7 +316,6 @@ class NetworkLogger {
   }
 }
 
-// Create logger instances for different environments
 export const developmentLogger = new NetworkLogger({
   level: "debug",
   enableConsoleLogging: true,
@@ -362,7 +345,6 @@ export const testLogger = new NetworkLogger({
   enableSuccessLogging: false,
 });
 
-// Environment-based logger selection
 export const getLogger = (): NetworkLogger => {
   switch (config.nodeEnv) {
     case "development":
@@ -376,10 +358,8 @@ export const getLogger = (): NetworkLogger => {
   }
 };
 
-// Initialize the appropriate logger
 export const logger = getLogger();
 
-// Dev tools for logging
 if (config.isDevelopment && typeof window !== "undefined") {
   (
     window as typeof window & {

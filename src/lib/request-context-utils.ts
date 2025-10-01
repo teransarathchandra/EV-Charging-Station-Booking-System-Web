@@ -1,31 +1,21 @@
 import { networkMonitor } from "./network-monitor";
 
-/**
- * Request context utilities for better identification and tracking
- */
-
-// Check if we're in a server-side rendering context
 export const isServerSide = (): boolean => {
   return typeof window === "undefined";
 };
 
-// Check if we're in a client-side context
 export const isClientSide = (): boolean => {
   return typeof window !== "undefined";
 };
 
-// Get the current execution context
 export const getExecutionContext = (): "server" | "client" => {
   return isServerSide() ? "server" : "client";
 };
 
-// Generate a unique session ID for grouping related requests
 export const getSessionId = (): string => {
   if (isServerSide()) {
-    // For server-side, generate a new ID each time (or use request headers)
     return `server-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   } else {
-    // For client-side, store in sessionStorage for consistency
     let sessionId = sessionStorage.getItem("network-monitor-session-id");
     if (!sessionId) {
       sessionId = `client-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -35,9 +25,7 @@ export const getSessionId = (): string => {
   }
 };
 
-// Add user context to requests
 export const getUserContext = () => {
-  // In server-side context, we'd need to get user from headers/cookies
   if (isServerSide()) {
     return {
       userId: "server-user",
@@ -46,7 +34,6 @@ export const getUserContext = () => {
     };
   }
 
-  // Client-side: try to get from auth context or localStorage
   try {
     const authData = localStorage.getItem("auth-user");
     if (authData) {
@@ -68,7 +55,6 @@ export const getUserContext = () => {
   };
 };
 
-// Get request metadata for better identification
 export const getRequestMetadata = () => {
   const context = getExecutionContext();
   const sessionId = getSessionId();
@@ -85,7 +71,6 @@ export const getRequestMetadata = () => {
   };
 };
 
-// Enhanced request context creator with metadata
 export const createEnhancedRequestContext = (
   source: "frontend-api" | "backend-api",
   url: string,
@@ -96,7 +81,6 @@ export const createEnhancedRequestContext = (
   const requestId = networkMonitor.generateRequestId();
   const metadata = getRequestMetadata();
 
-  // Enhanced headers with context information
   const enhancedHeaders = {
     ...headers,
     "X-Request-ID": requestId,
@@ -134,7 +118,6 @@ export const createEnhancedRequestContext = (
   };
 };
 
-// Log request with enhanced context
 export const logEnhancedRequest = (
   source: "frontend-api" | "backend-api",
   url: string,
@@ -159,7 +142,6 @@ export const logEnhancedRequest = (
   };
 };
 
-// Middleware function to automatically enhance API calls
 export const withNetworkMonitoring = <
   T extends (...args: unknown[]) => Promise<unknown>,
 >(
@@ -167,8 +149,6 @@ export const withNetworkMonitoring = <
   source: "frontend-api" | "backend-api"
 ): T => {
   return (async (...args: Parameters<T>) => {
-    // Extract URL and method from the function arguments
-    // This assumes the API client functions follow a standard pattern
     const [endpoint, ...restArgs] = args;
     const method = fn.name.toUpperCase();
 
@@ -186,12 +166,10 @@ export const withNetworkMonitoring = <
     try {
       const result = await fn(...args);
 
-      // Log successful response
       networkMonitor.logResponse(requestId, 200, "OK", {}, result);
 
       return result;
     } catch (error) {
-      // Log error response
       networkMonitor.logResponse(
         requestId,
         500,
@@ -206,7 +184,6 @@ export const withNetworkMonitoring = <
   }) as T;
 };
 
-// Performance monitoring utilities
 export const measureRequestPerformance = async <T>(
   requestPromise: Promise<T>,
   requestId: string
@@ -218,7 +195,6 @@ export const measureRequestPerformance = async <T>(
     const endTime = performance.now();
     const duration = endTime - startTime;
 
-    // Add performance data to the request
     const request = networkMonitor.getRequest(requestId);
     if (request) {
       request.duration = duration;
@@ -230,7 +206,6 @@ export const measureRequestPerformance = async <T>(
     const endTime = performance.now();
     const duration = endTime - startTime;
 
-    // Add performance data even for failed requests
     const request = networkMonitor.getRequest(requestId);
     if (request) {
       request.duration = duration;
@@ -241,7 +216,6 @@ export const measureRequestPerformance = async <T>(
   }
 };
 
-// Debug utilities
 export const debugRequest = (requestId: string) => {
   const request = networkMonitor.getRequest(requestId);
   if (!request) {
@@ -260,7 +234,6 @@ export const debugRequest = (requestId: string) => {
   console.groupEnd();
 };
 
-// Export all monitoring state for debugging
 export const exportMonitoringState = () => {
   return {
     requests: networkMonitor.getRequests(),

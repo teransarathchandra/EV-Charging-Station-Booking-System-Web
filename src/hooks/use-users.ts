@@ -7,7 +7,6 @@ import {
   type PaginationParams,
 } from "@/lib/api/types";
 
-// Types for User management (system admin users, not EV owners)
 export interface SystemUser {
   id: string;
   email: string;
@@ -63,7 +62,6 @@ function transformUserSearchParams(
   };
 }
 
-// Hook to get paginated list of users
 export function useUsers(params: UserSearchParams = {}) {
   const apiParams = transformUserSearchParams(params);
 
@@ -90,7 +88,6 @@ export function useUsers(params: UserSearchParams = {}) {
   });
 }
 
-// Hook to get a single user by ID
 export function useUser(id: string) {
   return useQuery({
     queryKey: queryKeys.users.detail(id),
@@ -107,7 +104,6 @@ export function useUser(id: string) {
   });
 }
 
-// Hook to create a new user
 export function useCreateUser() {
   const queryClient = useQueryClient();
 
@@ -130,7 +126,6 @@ export function useCreateUser() {
   });
 }
 
-// Hook to update a user (if backend supports it)
 export function useUpdateUser() {
   const queryClient = useQueryClient();
 
@@ -151,7 +146,6 @@ export function useUpdateUser() {
   });
 }
 
-// Hook to activate/deactivate a user
 export function useChangeUserStatus() {
   const queryClient = useQueryClient();
 
@@ -175,7 +169,6 @@ export function useChangeUserStatus() {
   });
 }
 
-// Hook to delete a user (if backend supports it)
 export function useDeleteUser() {
   const queryClient = useQueryClient();
 

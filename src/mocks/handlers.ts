@@ -272,7 +272,6 @@ function searchItems<T>(items: T[], query: string, fields: (keyof T)[]): T[] {
   );
 }
 export const handlers = [
-  // Frontend auth API routes (what the frontend actually calls)
   http.post("/api/auth/login", async ({ request }) => {
     try {
       const body = (await request.json()) as {
@@ -296,7 +295,6 @@ export const handlers = [
           lastLogin: new Date().toISOString(),
         };
 
-        // Match the real API response format: { user, message }
         return new Response(
           JSON.stringify({
             user,
@@ -342,7 +340,6 @@ export const handlers = [
   }),
 
   http.get("/api/auth/me", async () => {
-    // Simulate checking session - in real implementation this would verify the cookie
     const user = {
       id: "admin1",
       name: "Teran Sarathchandra",
@@ -365,7 +362,6 @@ export const handlers = [
     );
   }),
 
-  // Original backend routes (keep for backend integration later)
   http.post("*/users/login", async ({ request }) => {
     try {
       const body = (await request.json()) as {

@@ -1,7 +1,3 @@
-/**
- * Shared constants for utility functions
- */
-
 export const VALIDATION_PATTERNS = {
   EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   PHONE: /^\+?[\d\s\-()]+$/,

@@ -57,10 +57,8 @@ export function UserMenu({ className }: { className?: string }) {
   const logoutMutation = useLogout();
   const router = useRouter();
 
-  // useMemo must be called before early return
   const initials = useMemo(() => getInitials(user?.name), [user?.name]);
 
-  // Show nothing while loading or if no user
   if (isLoading || !user) {
     return null;
   }

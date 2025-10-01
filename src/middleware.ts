@@ -11,7 +11,6 @@ const roleBasedRoutes = {
 };
 const sharedRoutes = ["/dashboard"];
 
-// Route descriptions for better error messages
 const routeDescriptions: Record<string, string> = {
   "/owners": "EV Owner Management",
   "/settings": "System Settings",
@@ -23,17 +22,14 @@ const routeDescriptions: Record<string, string> = {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Skip API routes and static files
   if (pathname.startsWith("/api/auth") || pathname.startsWith("/api/test")) {
     return NextResponse.next();
   }
 
-  // Allow public routes
   if (publicRoutes.includes(pathname)) {
     return NextResponse.next();
   }
 
-  // Check authentication
   const user = await getCurrentUser();
   if (!user) {
     const loginUrl = new URL("/login", request.url);
@@ -41,12 +37,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Redirect authenticated users away from auth pages
   if (authRoutes.includes(pathname)) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  // Role-based access control
   const userRole = user.role;
   const isSharedRoute = sharedRoutes.includes(pathname);
   const isRoleSpecificRoute =
@@ -56,12 +50,10 @@ export async function middleware(request: NextRequest) {
   const isBackofficeOnlyRoute =
     roleBasedRoutes["Backoffice"]?.includes(pathname);
 
-  // Block Station Operators from Backoffice-only routes
   if (userRole === "StationOperator" && isBackofficeOnlyRoute) {
     const unauthorizedUrl = new URL("/dashboard", request.url);
     unauthorizedUrl.searchParams.set("error", "unauthorized");
 
-    // Add specific error details for better UX
     const routeName = routeDescriptions[pathname] || "this page";
     unauthorizedUrl.searchParams.set("route", routeName);
     unauthorizedUrl.searchParams.set("requiredRole", "Backoffice");
@@ -69,12 +61,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(unauthorizedUrl);
   }
 
-  // Allow access to shared routes and role-specific routes
   if (isSharedRoute || isRoleSpecificRoute) {
     return NextResponse.next();
   }
 
-  // Default allow for other routes
   return NextResponse.next();
 }
 

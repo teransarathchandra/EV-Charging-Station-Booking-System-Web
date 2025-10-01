@@ -19,10 +19,8 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     const { id } = context.params;
     const body = await request.json();
 
-    // Add the ID to the body for validation
     const dataWithId = { ...body, id };
 
-    // Validate request body
     const validationResult = updateUserSchema.safeParse(dataWithId);
     if (!validationResult.success) {
       const errorMessage = validationResult.error.issues

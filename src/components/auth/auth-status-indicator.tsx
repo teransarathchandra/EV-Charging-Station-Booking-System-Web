@@ -1,7 +1,3 @@
-/**
- * Feature-scoped auth status indicator
- * Non-invasive component that can be added to layouts where needed
- */
 "use client";
 
 import { Shield, Clock, AlertTriangle } from "lucide-react";
@@ -26,10 +22,7 @@ export function AuthStatusIndicator({
   useEffect(() => {
     if (!user || !isAuthenticated) return;
 
-    // Check session expiry warning (simplified example)
     const checkSessionExpiry = () => {
-      // In a real implementation, you'd get this from the JWT token
-      // For now, we'll simulate a session check
       const mockExpiryTime = Date.now() / 1000 + 24 * 60 * 60; // 24 hours from now
       const warning = getSessionExpiryMessage(mockExpiryTime);
       setSessionWarning(warning);
@@ -37,7 +30,6 @@ export function AuthStatusIndicator({
 
     checkSessionExpiry();
 
-    // Check every minute
     const interval = setInterval(checkSessionExpiry, 60000);
     return () => clearInterval(interval);
   }, [user, isAuthenticated]);

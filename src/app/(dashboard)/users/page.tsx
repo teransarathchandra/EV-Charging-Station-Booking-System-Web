@@ -71,7 +71,6 @@ export default function UsersPage() {
   }
 
   const handleStatusChange = (user: SystemUser, activate: boolean) => {
-    // Prevent users from deactivating themselves
     if (!activate && currentUser?.id === user.id) {
       toast({
         title: "Action Not Allowed",
@@ -98,7 +97,6 @@ export default function UsersPage() {
         description: `User ${confirmStatusChange.activate ? "activated" : "deactivated"} successfully`,
       });
 
-      // Refresh the user list
       refetch();
     } catch {
       toast({
@@ -271,7 +269,7 @@ export default function UsersPage() {
         </CardContent>
       </Card>
 
-      {/* Create User Dialog */}
+      {}
       <UserFormDialog
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
@@ -281,7 +279,7 @@ export default function UsersPage() {
         }}
       />
 
-      {/* Edit User Dialog */}
+      {}
       {selectedUser && (
         <UserFormDialog
           open={true}
@@ -296,7 +294,7 @@ export default function UsersPage() {
         />
       )}
 
-      {/* Confirmation Dialog */}
+      {}
       <Dialog
         open={confirmStatusChange.show}
         onOpenChange={open =>

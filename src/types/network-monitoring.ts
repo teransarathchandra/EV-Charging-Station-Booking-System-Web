@@ -1,4 +1,3 @@
-// Types for network request monitoring
 export interface RequestMonitoringContext {
   requestId: string;
   source: "frontend-api" | "backend-api";

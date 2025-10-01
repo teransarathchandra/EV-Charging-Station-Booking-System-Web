@@ -7,7 +7,6 @@ import { AuthProvider } from "@/contexts/auth-context";
 import { enableQueryMonitoringDevTools } from "@/lib/react-query-monitoring";
 import { QueryProvider } from "@/providers/query-provider";
 
-// Initialize network monitoring
 import "@/lib/network-logger";
 
 import "./globals.css";
@@ -41,9 +40,6 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // User state now managed by React Query in AuthProvider
-
-  // Initialize dev tools in development
   if (process.env.NODE_ENV === "development") {
     enableQueryMonitoringDevTools();
   }

@@ -50,7 +50,6 @@ interface UserFormDialogProps {
   onSuccess?: () => void;
 }
 
-// Available roles - could be fetched from API in the future
 const USER_ROLES = [
   {
     id: "backoffice",
@@ -101,7 +100,6 @@ export function UserFormDialog({
     try {
       if (isEditing) {
         const updateData = data as UpdateUserInput;
-        // Remove password fields if empty
         if (!updateData.password) {
           delete updateData.password;
           delete updateData.confirmPassword;

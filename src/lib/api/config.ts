@@ -11,7 +11,6 @@ export const API_CONFIG = {
   },
 } as const;
 
-// Backend API endpoints (for Next.js API routes → backend communication)
 const API_BASE_PATH = `/api/${API_CONFIG.API_VERSION}`;
 
 export const buildApiEndpoint = (path: string): string => {
@@ -57,7 +56,6 @@ export const API_ENDPOINTS = {
   HEALTH: buildApiEndpoint("/health"),
 } as const;
 
-// Frontend API endpoints (for frontend → Next.js API routes communication)
 export const FRONTEND_API_ENDPOINTS = {
   AUTH: {
     LOGIN: "/auth/login",

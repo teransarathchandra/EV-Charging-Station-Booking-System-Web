@@ -9,11 +9,6 @@ import { config } from "./config";
 import { networkMonitor } from "./network-monitor";
 import { createEnhancedRequestContext } from "./request-context-utils";
 
-/**
- * React Query integration for network monitoring
- */
-
-// Enhanced query function wrapper that adds monitoring
 export const withQueryMonitoring = <T>(
   queryFn: (context: QueryFunctionContext) => Promise<T>,
   source: "frontend-api" | "backend-api" = "frontend-api"
@@ -49,7 +44,6 @@ export const withQueryMonitoring = <T>(
         result
       );
 
-      // Update duration
       const request = networkMonitor.getRequest(requestId);
       if (request) {
         request.duration = duration;
@@ -78,7 +72,6 @@ export const withQueryMonitoring = <T>(
   };
 };
 
-// Enhanced mutation function wrapper
 export const withMutationMonitoring = <TData, TVariables>(
   mutationFn: (variables: TVariables) => Promise<TData>,
   source: "frontend-api" | "backend-api" = "frontend-api"
@@ -113,7 +106,6 @@ export const withMutationMonitoring = <TData, TVariables>(
         result
       );
 
-      // Update duration
       const request = networkMonitor.getRequest(requestId);
       if (request) {
         request.duration = duration;
@@ -141,10 +133,8 @@ export const withMutationMonitoring = <TData, TVariables>(
   };
 };
 
-// DevTools integration for monitoring
 export const enableQueryMonitoringDevTools = () => {
   if (config.isDevelopment && typeof window !== "undefined") {
-    // Add global monitoring functions for debugging
     (
       window as typeof window & {
         __networkMonitor: {
