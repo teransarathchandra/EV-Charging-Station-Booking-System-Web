@@ -282,12 +282,12 @@ export function UserFormDialog({
                           {...field}
                           className="pl-9"
                           disabled={isLoading}
+                          type="password"
                           placeholder={
                             isEditing
                               ? "Leave blank to keep current"
                               : "Enter password"
                           }
-                          type="password"
                         />
                       </div>
                     </FormControl>
