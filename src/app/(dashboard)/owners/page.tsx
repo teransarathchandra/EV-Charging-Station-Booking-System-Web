@@ -85,16 +85,22 @@ export default function EvOwnersPage() {
       ),
     }),
     createColumn("phone", "Phone", {
-      width: "140px",
       render: (_value, row) => {
-        const phoneNumber = (row as unknown as Record<string, unknown>)
-          .PhoneNumber as string | null | undefined;
+        const evOwner = row as unknown as Record<string, unknown>;
+        // Backend sends phoneNumber (camelCase), fallback to other variations
+        const phoneNumber =
+          (evOwner.phoneNumber as string) ||
+          (evOwner.PhoneNumber as string) ||
+          (evOwner.phone as string) ||
+          "";
         return formatPhoneNumber(phoneNumber);
       },
     }),
     createStatusColumn("status", "Status", (_value, row) => {
-      // Convert boolean IsActive to EvOwnerStatus enum
-      const isActive = (row as unknown as Record<string, unknown>).IsActive;
+      // Convert boolean isActive to EvOwnerStatus enum
+      const evOwner = row as unknown as Record<string, unknown>;
+      const isActive =
+        (evOwner.isActive as boolean) || (evOwner.IsActive as boolean) || false;
       const status = isActive ? EvOwnerStatus.ACTIVE : EvOwnerStatus.INACTIVE;
       return <StatusBadge status={status} />;
     }),

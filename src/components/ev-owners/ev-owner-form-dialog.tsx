@@ -58,6 +58,8 @@ export function EvOwnerFormDialog({
           email: owner.email,
           phone:
             ((owner as unknown as Record<string, unknown>)
+              .phoneNumber as string) ||
+            ((owner as unknown as Record<string, unknown>)
               .PhoneNumber as string) ||
             owner.phone ||
             "",

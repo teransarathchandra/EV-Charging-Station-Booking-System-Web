@@ -146,7 +146,7 @@ export default function BookingsPage() {
     <div className="flex-1 space-y-8">
       {}
       <PageHeader
-        description="Manage EV charging station bookings and reservations"
+        description="Manage Charge Here bookings and reservations"
         title="Booking Management"
         breadcrumbs={[
           { label: "Dashboard", href: "/dashboard" },

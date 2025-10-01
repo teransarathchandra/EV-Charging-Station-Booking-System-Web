@@ -20,6 +20,20 @@ export const USER_ROLE_LABELS = {
   [UserRole.BACKOFFICE]: "Backoffice Staff",
   [UserRole.STATION_OPERATOR]: "Station Operator",
 } as const;
+
+export const USER_STATUS_CONFIG = {
+  ACTIVE: {
+    label: "Active",
+    color: "green",
+    variant: "success" as const,
+  },
+  INACTIVE: {
+    label: "Inactive",
+    color: "gray",
+    variant: "secondary" as const,
+  },
+} as const;
+
 export const STATION_TYPE_LABELS = {
   [StationType.AC]: "AC Charging",
   [StationType.DC]: "DC Fast Charging",

@@ -68,7 +68,7 @@ export default function DashboardPage() {
   return (
     <div className="flex-1 space-y-8">
       <PageHeader
-        description="Monitor your EV charging station operations at a glance"
+        description="Monitor your Charge Here operations at a glance"
         title="Dashboard"
       ></PageHeader>
       {}

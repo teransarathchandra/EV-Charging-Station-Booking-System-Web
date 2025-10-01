@@ -25,17 +25,17 @@ export interface User {
   updatedAt: Date;
 }
 export interface EvOwnerApiResponse {
-  NIC: string;
-  FirstName: string;
-  LastName: string;
-  Email: string;
-  PhoneNumber: string;
-  IsActive: boolean;
-  CreatedDate: string;
-  DeactivatedDate?: string;
-  DeactivatedBy?: string;
-  FullName: string;
-  IsProfileComplete: boolean;
+  nic: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  isActive: boolean;
+  createdDate: string;
+  deactivatedDate?: string;
+  deactivatedBy?: string;
+  fullName: string;
+  isProfileComplete: boolean;
 }
 
 // Frontend-expected structure (for compatibility)
@@ -46,9 +46,11 @@ export interface EvOwner {
   lastName: string;
   email: string;
   phone: string; // Frontend expects this
-  PhoneNumber: string;
+  phoneNumber: string; // Backend sends this
+  PhoneNumber: string; // Legacy support
   status: EvOwnerStatus;
-  IsActive: boolean;
+  isActive: boolean; // Backend sends this
+  IsActive: boolean; // Legacy support
   createdAt: Date;
   updatedAt: Date;
 }

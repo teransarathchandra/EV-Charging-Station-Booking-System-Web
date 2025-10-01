@@ -19,9 +19,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 export const metadata: Metadata = {
-  title: "EV Charging Station Management",
+  title: "Charge Here Management",
   description:
-    "Administrative dashboard for managing EV charging stations, bookings, and user accounts",
+    "Administrative dashboard for managing Charge Here stations, bookings, and user accounts",
   keywords: [
     "EV",
     "electric vehicle",

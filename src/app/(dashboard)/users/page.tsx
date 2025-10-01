@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { UserFormDialog } from "@/components/users";
+import { USER_STATUS_CONFIG } from "@/constants";
 import { useAuth } from "@/contexts/auth-context";
 import { useTableColumns } from "@/hooks/use-data-table";
 import { useToast } from "@/hooks/use-toast";
@@ -36,11 +37,10 @@ import {
 import { type TableFilter, type TableColumn } from "@/types";
 
 function StatusBadge({ isActive }: { isActive: boolean }) {
-  return (
-    <Badge variant={isActive ? "default" : "secondary"}>
-      {isActive ? "Active" : "Inactive"}
-    </Badge>
-  );
+  const config = isActive
+    ? USER_STATUS_CONFIG.ACTIVE
+    : USER_STATUS_CONFIG.INACTIVE;
+  return <Badge variant={config.variant}>{config.label}</Badge>;
 }
 
 export default function UsersPage() {
