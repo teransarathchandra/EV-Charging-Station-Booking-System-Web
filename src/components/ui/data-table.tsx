@@ -53,7 +53,17 @@ export function DataTable<T>({
   selectable = false,
   selectedItems = [],
   onSelectionChange,
-  getItemId = item => (item as { id: string }).id,
+  getItemId = item => {
+    if (item && typeof item === "object") {
+      if ("id" in item && typeof item.id === "string" && item.id) {
+        return item.id;
+      }
+      if ("id" in item && item.id != null) {
+        return String(item.id);
+      }
+    }
+    return `item-${Math.random().toString(36).substr(2, 9)}`;
+  },
   className,
   emptyMessage = "No data available",
   showHeader = true,
@@ -257,9 +267,7 @@ export function DataTable<T>({
                   </TableHead>
                 );
               })}
-              {actions.length > 0 && (
-                <TableHead className="text-right">Actions</TableHead>
-              )}
+              {actions.length > 0 && <TableHead>Actions</TableHead>}
             </TableRow>
           </TableHeader>
         )}
@@ -283,12 +291,25 @@ export function DataTable<T>({
               </TableCell>
             </TableRow>
           ) : (
-            data.map(item => {
+            data.map((item, index) => {
               const rowIsSelected = selectable && isSelected(item);
+              let itemKey: string;
+              try {
+                itemKey = getItemId(item);
+                if (
+                  typeof itemKey !== "string" ||
+                  itemKey === "[object Object]"
+                ) {
+                  itemKey = `row-${index}`;
+                }
+              } catch {
+                itemKey = `row-${index}`;
+              }
+
               return (
                 <TableRow
                   className={rowIsSelected ? "bg-muted/40" : undefined}
-                  key={getItemId(item)}
+                  key={itemKey}
                 >
                   {selectable && (
                     <TableCell>
@@ -325,7 +346,7 @@ export function DataTable<T>({
                     );
                   })}
                   {actions.length > 0 && (
-                    <TableCell className="text-right">
+                    <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button className="h-9 w-9 p-0" variant="ghost">

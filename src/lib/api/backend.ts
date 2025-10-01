@@ -4,7 +4,6 @@ import axios, {
   type AxiosError,
   type AxiosRequestConfig,
 } from "axios";
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import {
@@ -59,12 +58,15 @@ class BackendApiClient {
 
   private async getAuthHeaders(): Promise<Record<string, string>> {
     try {
-      const cookieStore = await cookies();
-      const token = cookieStore.get(authConfig.cookieName)?.value;
-      if (token) {
-        return {
-          Authorization: `Bearer ${token}`,
-        };
+      if (typeof window === "undefined") {
+        const { cookies } = await import("next/headers");
+        const cookieStore = await cookies();
+        const token = cookieStore.get(authConfig.cookieName)?.value;
+        if (token) {
+          return {
+            Authorization: `Bearer ${token}`,
+          };
+        }
       }
     } catch {}
     return {};

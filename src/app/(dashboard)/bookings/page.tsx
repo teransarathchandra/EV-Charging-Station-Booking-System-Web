@@ -1,5 +1,5 @@
 "use client";
-import { CalendarIcon, Clock, MapPin, User, Zap } from "lucide-react";
+import { CalendarIcon, Clock, MapPin, User, Zap, Search } from "lucide-react";
 import { useState } from "react";
 
 import { PermissionGate } from "@/components/auth/permission-gate";
@@ -167,8 +167,10 @@ export default function BookingsPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex gap-4">
-            <div className="flex-1">
+            <div className="relative flex-1">
+              <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
               <Input
+                className="pl-10"
                 placeholder="Search by booking ID, owner name, or station..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}

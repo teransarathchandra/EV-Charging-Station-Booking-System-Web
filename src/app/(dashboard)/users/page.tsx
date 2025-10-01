@@ -1,12 +1,20 @@
 "use client";
 
-import { CheckCircle, Edit, XCircle } from "lucide-react";
+import { Edit, XCircle, Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import { PermissionGate } from "@/components/auth/permission-gate";
+import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
 import {
   Dialog,
   DialogContent,
@@ -15,29 +23,34 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { UserFormDialog } from "@/components/users";
-import { TABLE_ALIGNMENT } from "@/constants";
 import { useAuth } from "@/contexts/auth-context";
+import { useTableColumns } from "@/hooks/use-data-table";
 import { useToast } from "@/hooks/use-toast";
 import {
   useUsers,
   useChangeUserStatus,
   type SystemUser,
+  type UserSearchParams,
 } from "@/hooks/use-users";
+import { type TableFilter, type TableColumn } from "@/types";
+
+function StatusBadge({ isActive }: { isActive: boolean }) {
+  return (
+    <Badge variant={isActive ? "default" : "secondary"}>
+      {isActive ? "Active" : "Inactive"}
+    </Badge>
+  );
+}
 
 export default function UsersPage() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [page, setPage] = useState(1);
+  const [searchParams, setSearchParams] = useState<UserSearchParams>({
+    page: 1,
+    limit: 10,
+    search: "",
+    sortBy: "firstName",
+    sortOrder: "asc",
+  });
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<SystemUser | null>(null);
   const [confirmStatusChange, setConfirmStatusChange] = useState<{
@@ -45,30 +58,81 @@ export default function UsersPage() {
     user: SystemUser | null;
     activate: boolean;
   }>({ show: false, user: null, activate: false });
-  const pageSize = 10;
 
   const { toast } = useToast();
   const { user: currentUser } = useAuth();
+  const { data, isLoading, error, refetch } = useUsers(searchParams);
   const changeStatusMutation = useChangeUserStatus();
 
-  const {
-    data: usersData,
-    isLoading,
-    error,
-    refetch,
-  } = useUsers({
-    page,
-    limit: pageSize,
-    search: searchTerm.length > 0 ? searchTerm : undefined,
-  });
+  const { createColumn, createStatusColumn } = useTableColumns<SystemUser>();
 
-  if (error) {
-    toast({
-      title: "Error",
-      description: error.message || "Failed to load users",
-      variant: "destructive",
-    });
-  }
+  const columns: TableColumn<SystemUser>[] = [
+    createColumn("firstName", "Full Name", {
+      width: "200px",
+      render: (_value, user) => (
+        <span className="font-medium">
+          {user.firstName} {user.lastName}
+        </span>
+      ),
+    }),
+    createColumn("email", "Email", {
+      width: "250px",
+      render: value => (
+        <span className="font-medium text-blue-600">{value as string}</span>
+      ),
+    }),
+    createColumn("roleName", "Role", {
+      width: "150px",
+      render: value => <Badge variant="outline">{value as string}</Badge>,
+    }),
+    createStatusColumn("isActive", "Status", value => (
+      <StatusBadge isActive={value as boolean} />
+    )),
+  ];
+
+  const filters: TableFilter[] = [
+    {
+      key: "role",
+      label: "Role",
+      type: "select",
+      options: [
+        { label: "Backoffice", value: "backoffice" },
+        { label: "Station Operator", value: "station_operator" },
+      ],
+    },
+    {
+      key: "isActive",
+      label: "Status",
+      type: "select",
+      options: [
+        { label: "Active", value: "true" },
+        { label: "Inactive", value: "false" },
+      ],
+    },
+  ];
+
+  const handleSearch = (value: string) => {
+    setSearchParams(prev => ({ ...prev, search: value, page: 1 }));
+  };
+
+  const handleFilterChange = (
+    key: string,
+    value: string | number | boolean | undefined
+  ) => {
+    setSearchParams(prev => ({
+      ...prev,
+      [key]: value,
+      page: 1,
+    }));
+  };
+
+  const handlePageChange = (page: number) => {
+    setSearchParams(prev => ({ ...prev, page }));
+  };
+
+  const handlePageSizeChange = (pageSize: number) => {
+    setSearchParams(prev => ({ ...prev, limit: pageSize, page: 1 }));
+  };
 
   const handleStatusChange = (user: SystemUser, activate: boolean) => {
     if (!activate && currentUser?.id === user.id) {
@@ -79,7 +143,6 @@ export default function UsersPage() {
       });
       return;
     }
-
     setConfirmStatusChange({ show: true, user, activate });
   };
 
@@ -91,12 +154,10 @@ export default function UsersPage() {
         id: confirmStatusChange.user.id,
         isActive: confirmStatusChange.activate,
       });
-
       toast({
         title: "Success",
         description: `User ${confirmStatusChange.activate ? "activated" : "deactivated"} successfully`,
       });
-
       refetch();
     } catch {
       toast({
@@ -109,167 +170,106 @@ export default function UsersPage() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
-          <p className="text-muted-foreground">
-            Manage system users and their roles
-          </p>
+  const actions = [
+    {
+      label: "Edit",
+      icon: Edit,
+      onClick: (user: SystemUser) => setSelectedUser(user),
+    },
+    {
+      label: "Toggle Status",
+      icon: XCircle,
+      onClick: (user: SystemUser) => handleStatusChange(user, !user.isActive),
+    },
+  ];
+
+  if (error) {
+    return (
+      <div className="flex-1 space-y-8">
+        <PageHeader
+          description="Manage system users and their roles"
+          title="User Management"
+          breadcrumbs={[
+            { label: "Dashboard", href: "/dashboard" },
+            { label: "Users" },
+          ]}
+        />
+        <div className="flex min-h-[400px] items-center justify-center">
+          <div className="text-center">
+            <h3 className="text-destructive text-lg font-semibold">
+              Error Loading Users
+            </h3>
+            <p className="text-muted-foreground mt-2">
+              Failed to load users data
+            </p>
+            <Button className="mt-4" onClick={() => refetch()}>
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Retry
+            </Button>
+          </div>
         </div>
-        <PermissionGate permission="canManageUsers">
-          <Button onClick={() => setIsCreateDialogOpen(true)}>Add User</Button>
-        </PermissionGate>
       </div>
+    );
+  }
+
+  return (
+    <div className="flex-1 space-y-8">
+      <PageHeader
+        description="Manage system users and their roles"
+        title="User Management"
+        breadcrumbs={[
+          { label: "Dashboard", href: "/dashboard" },
+          { label: "Users" },
+        ]}
+      >
+        <PermissionGate permission="canManageUsers">
+          <Button onClick={() => setIsCreateDialogOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add User
+          </Button>
+        </PermissionGate>
+      </PageHeader>
 
       <Card>
         <CardHeader>
           <CardTitle>System Users</CardTitle>
-          <div className="flex items-center space-x-2">
-            <Input
-              className="max-w-sm"
-              placeholder="Search users..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-            />
-          </div>
+          <CardDescription>
+            View and manage all system users and their access permissions.
+            {data && ` Total: ${data.pagination.total} users`}
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-full" />
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className={TABLE_ALIGNMENT.LEFT}>
-                    Full Name
-                  </TableHead>
-                  <TableHead className={TABLE_ALIGNMENT.LEFT}>Email</TableHead>
-                  <TableHead className={TABLE_ALIGNMENT.CENTER}>Role</TableHead>
-                  <TableHead className={TABLE_ALIGNMENT.CENTER}>
-                    Status
-                  </TableHead>
-                  <TableHead className={TABLE_ALIGNMENT.CENTER}>
-                    Assigned Stations
-                  </TableHead>
-                  <TableHead className={TABLE_ALIGNMENT.LEFT}>
-                    Created
-                  </TableHead>
-                  <TableHead className={TABLE_ALIGNMENT.RIGHT}>
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {usersData?.data?.map((user, index) => (
-                  <TableRow key={`${user.id}-${index}`}>
-                    <TableCell className={TABLE_ALIGNMENT.LEFT}>
-                      {user.fullName}
-                    </TableCell>
-                    <TableCell className={TABLE_ALIGNMENT.LEFT}>
-                      {user.email}
-                    </TableCell>
-                    <TableCell className={TABLE_ALIGNMENT.CENTER}>
-                      <Badge
-                        variant={
-                          user.roleName === "Backoffice"
-                            ? "default"
-                            : "secondary"
-                        }
-                      >
-                        {user.roleName}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className={TABLE_ALIGNMENT.CENTER}>
-                      <Badge
-                        variant={user.isActive ? "success" : "destructive"}
-                      >
-                        {user.isActive ? "Active" : "Inactive"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className={TABLE_ALIGNMENT.CENTER}>
-                      {user.assignedStationsCount}
-                    </TableCell>
-                    <TableCell className={TABLE_ALIGNMENT.LEFT}>
-                      {new Date(user.createdDate).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className={TABLE_ALIGNMENT.RIGHT}>
-                      <PermissionGate permission="canManageUsers">
-                        <div className="flex items-center gap-1">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => setSelectedUser(user)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-
-                          {user.isActive ? (
-                            <Button
-                              size="sm"
-                              title="Deactivate user"
-                              variant="ghost"
-                              onClick={() => handleStatusChange(user, false)}
-                            >
-                              <XCircle className="text-destructive h-4 w-4" />
-                            </Button>
-                          ) : (
-                            <Button
-                              size="sm"
-                              title="Activate user"
-                              variant="ghost"
-                              onClick={() => handleStatusChange(user, true)}
-                            >
-                              <CheckCircle className="h-4 w-4 text-green-600" />
-                            </Button>
-                          )}
-                        </div>
-                      </PermissionGate>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-
-          {usersData?.pagination && (
-            <div className="flex items-center justify-between pt-4">
-              <p className="text-muted-foreground text-sm">
-                Showing {usersData.data.length} of {usersData.pagination.total}{" "}
-                users
-              </p>
-              <div className="flex items-center space-x-2">
-                <Button
-                  disabled={page <= 1}
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous
-                </Button>
-                <span className="text-sm">
-                  Page {page} of {usersData.pagination.totalPages}
-                </span>
-                <Button
-                  disabled={page >= usersData.pagination.totalPages}
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          )}
+          <DataTable
+            actions={actions}
+            columns={columns}
+            data={data?.data || []}
+            emptyMessage="No users found. Click 'Add User' to create the first one."
+            error={error ? String(error) : undefined}
+            filters={filters}
+            loading={isLoading}
+            searchPlaceholder="Search by name or email..."
+            searchQuery={searchParams.search || ""}
+            sorting={[]}
+            filterValues={{
+              role: searchParams.role,
+              isActive: searchParams.isActive,
+            }}
+            pagination={{
+              page: searchParams.page || 1,
+              limit: searchParams.limit || 10,
+              total: data?.pagination.total || 0,
+              totalPages: data?.pagination.totalPages || 0,
+            }}
+            onFilterChange={handleFilterChange}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
+            onSearchChange={handleSearch}
+            onSelectionChange={() => {}}
+            onSortChange={() => {}}
+          />
         </CardContent>
       </Card>
 
-      {}
       <UserFormDialog
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
@@ -279,7 +279,6 @@ export default function UsersPage() {
         }}
       />
 
-      {}
       {selectedUser && (
         <UserFormDialog
           open={true}
@@ -294,7 +293,6 @@ export default function UsersPage() {
         />
       )}
 
-      {}
       <Dialog
         open={confirmStatusChange.show}
         onOpenChange={open =>
@@ -304,14 +302,13 @@ export default function UsersPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {confirmStatusChange.activate
-                ? "Activate User"
-                : "Deactivate User"}
+              {confirmStatusChange.activate ? "Activate" : "Deactivate"} User
             </DialogTitle>
             <DialogDescription>
-              {confirmStatusChange.activate
-                ? `Are you sure you want to activate ${confirmStatusChange.user?.firstName} ${confirmStatusChange.user?.lastName}? They will regain access to the system.`
-                : `Are you sure you want to deactivate ${confirmStatusChange.user?.firstName} ${confirmStatusChange.user?.lastName}? They will lose access to the system.`}
+              Are you sure you want to{" "}
+              {confirmStatusChange.activate ? "activate" : "deactivate"}{" "}
+              {confirmStatusChange.user?.firstName}{" "}
+              {confirmStatusChange.user?.lastName}?
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -328,15 +325,10 @@ export default function UsersPage() {
               Cancel
             </Button>
             <Button
-              disabled={changeStatusMutation.isPending}
               variant={confirmStatusChange.activate ? "default" : "destructive"}
               onClick={confirmStatusChangeAction}
             >
-              {changeStatusMutation.isPending
-                ? "Processing..."
-                : confirmStatusChange.activate
-                  ? "Activate"
-                  : "Deactivate"}
+              {confirmStatusChange.activate ? "Activate" : "Deactivate"}
             </Button>
           </DialogFooter>
         </DialogContent>
