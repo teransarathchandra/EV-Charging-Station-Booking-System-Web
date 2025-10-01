@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { LoadingState } from "@/components/ui/states";
 import {
   Table,
   TableBody,
@@ -204,7 +205,10 @@ export default function BookingsPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="p-6 text-center">Loading bookings...</div>
+            <LoadingState
+              description="Fetching the latest booking data..."
+              title="Loading bookings"
+            />
           ) : bookings.length === 0 ? (
             <div className="text-muted-foreground p-6 text-center">
               No bookings found.{" "}
