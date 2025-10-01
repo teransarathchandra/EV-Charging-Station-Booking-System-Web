@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,6 +41,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCreateStation, useUpdateStation } from "@/hooks/use-stations";
+import { useToast } from "@/hooks/use-toast";
 import {
   CreateStationSchema,
   UpdateStationSchema,
@@ -68,6 +68,7 @@ export function StationFormDialog({
   onOpenChange,
 }: StationFormDialogProps) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const { toast } = useToast();
   const createMutation = useCreateStation();
   const updateMutation = useUpdateStation();
   const isEditing = !!station;
@@ -109,17 +110,19 @@ export function StationFormDialog({
     try {
       if (isEditing) {
         await updateMutation.mutateAsync(data as UpdateStationInput);
-        toast.success("Station updated successfully");
+        toast({ title: "Station updated successfully", variant: "success" });
       } else {
         await createMutation.mutateAsync(data as CreateStationInput);
-        toast.success("Station created successfully");
+        toast({ title: "Station created successfully", variant: "success" });
       }
       setDialogOpen(false);
       form.reset();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to save station"
-      );
+      toast({
+        title:
+          error instanceof Error ? error.message : "Failed to save station",
+        variant: "destructive",
+      });
     }
   };
   const handleOpenChange = (newOpen: boolean) => {

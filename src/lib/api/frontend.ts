@@ -405,3 +405,55 @@ class FrontendApiClient {
   }
 }
 export const frontendApi = new FrontendApiClient();
+
+// Error handling utility for React Query and other error scenarios
+export const handleApiError = (
+  error: unknown
+): { message: string; status: number; code?: string; details?: unknown } => {
+  // Handle errors from our API responses
+  if (
+    error &&
+    typeof error === "object" &&
+    "status" in error &&
+    "message" in error
+  ) {
+    const errorObj = error as {
+      message: string;
+      status: number;
+      code?: string;
+      details?: unknown;
+    };
+    const result: {
+      message: string;
+      status: number;
+      code?: string;
+      details?: unknown;
+    } = {
+      message: String(errorObj.message),
+      status: Number(errorObj.status) || 500,
+    };
+    if (errorObj.code) {
+      result.code = String(errorObj.code);
+    }
+    if (errorObj.details) {
+      result.details = errorObj.details;
+    }
+    return result;
+  }
+
+  // Handle standard JavaScript errors
+  if (error instanceof Error) {
+    return {
+      message: error.message,
+      status: 500,
+      code: "UNKNOWN_ERROR",
+    };
+  }
+
+  // Fallback for unknown error types
+  return {
+    message: "An unexpected error occurred",
+    status: 500,
+    code: "UNKNOWN_ERROR",
+  };
+};

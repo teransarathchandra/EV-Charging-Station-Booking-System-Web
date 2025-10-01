@@ -1,5 +1,4 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import {
@@ -107,39 +106,4 @@ export function useLoginForm() {
       password: "",
     },
   });
-}
-export function useFormState() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const clearMessages = useCallback(() => {
-    setError(null);
-    setSuccess(null);
-  }, []);
-  const handleError = useCallback((errorMessage: string) => {
-    setError(errorMessage);
-    setSuccess(null);
-    setIsLoading(false);
-  }, []);
-  const handleSuccess = useCallback((successMessage?: string) => {
-    setSuccess(successMessage || "Operation completed successfully");
-    setError(null);
-    setIsLoading(false);
-  }, []);
-  const startLoading = useCallback(() => {
-    setIsLoading(true);
-    clearMessages();
-  }, [clearMessages]);
-  return {
-    isLoading,
-    error,
-    success,
-    setIsLoading,
-    setError,
-    setSuccess,
-    clearMessages,
-    handleError,
-    handleSuccess,
-    startLoading,
-  };
 }
