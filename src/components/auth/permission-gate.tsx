@@ -27,9 +27,33 @@ export function PermissionGate({
 }: PermissionGateProps) {
   const { user, isLoading } = useAuthStatus();
 
-  // Show fallback during loading or if no user
-  if (isLoading || !user) {
+  // During loading, show children for navigation items to prevent flickering
+  // This assumes that protected routes are already handled by middleware
+  if (isLoading) {
+    // For navigation items (when no fallback specified), show the children during loading
+    // This prevents the navigation from disappearing and reappearing
+    if (process.env.NODE_ENV === "development") {
+      console.log(
+        `PermissionGate: Loading state - permission: ${permission}, permissions: ${JSON.stringify(permissions)}`
+      );
+    }
+    return <>{fallback ?? children}</>;
+  }
+
+  // If no user, show fallback
+  if (!user) {
+    if (process.env.NODE_ENV === "development") {
+      console.log(
+        `PermissionGate: No user - permission: ${permission}, permissions: ${JSON.stringify(permissions)}`
+      );
+    }
     return <>{fallback}</>;
+  }
+
+  if (process.env.NODE_ENV === "development") {
+    console.log(
+      `PermissionGate: User found - ${user.name} (${user.role}) - permission: ${permission}, permissions: ${JSON.stringify(permissions)}`
+    );
   }
 
   let hasAccess = false;
@@ -42,6 +66,13 @@ export function PermissionGate({
       ? hasAllPermissions(user, permissions)
       : hasAnyPermission(user, permissions);
   }
+
+  if (process.env.NODE_ENV === "development") {
+    console.log(
+      `PermissionGate: Access decision - ${hasAccess} for permission: ${permission}, permissions: ${JSON.stringify(permissions)}`
+    );
+  }
+
   return hasAccess ? <>{children}</> : <>{fallback}</>;
 }
 interface RoleGateProps {
