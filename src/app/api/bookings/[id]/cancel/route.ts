@@ -5,6 +5,7 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/backend";
+import { API_ENDPOINTS } from "@/lib/api/config";
 
 export async function POST(
   request: NextRequest,
@@ -17,12 +18,12 @@ export async function POST(
     // Extract cancelledBy from request body for the backend
     const cancelledBy = body.cancelledBy || body.userId;
 
-    // Call backend cancel endpoint
-    const endpoint = `bookings/${id}/cancel`;
-
-    const { data, error, status } = await backendApi.post(endpoint, {
-      cancelledBy,
-    });
+    const { data, error, status } = await backendApi.post(
+      API_ENDPOINTS.BOOKINGS.CANCEL(id),
+      {
+        cancelledBy,
+      }
+    );
 
     if (error) {
       return createErrorResponse(error, status);

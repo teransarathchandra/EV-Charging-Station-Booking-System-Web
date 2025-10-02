@@ -5,6 +5,7 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/backend";
+import { API_ENDPOINTS } from "@/lib/api/config";
 
 export async function POST(
   _request: NextRequest,
@@ -13,10 +14,10 @@ export async function POST(
   try {
     const { id } = await params;
 
-    // Call backend approve endpoint - use bookings/{id}/approve directly
-    const endpoint = `bookings/${id}/approve`;
-
-    const { data, error, status } = await backendApi.post(endpoint, {});
+    const { data, error, status } = await backendApi.post(
+      API_ENDPOINTS.BOOKINGS.APPROVE(id),
+      {}
+    );
 
     if (error) {
       return createErrorResponse(error, status);
