@@ -7,6 +7,8 @@ import {
   DollarSign,
   Building2,
   Hash,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import React from "react";
 import { useForm } from "react-hook-form";
@@ -68,6 +70,7 @@ export function StationFormDialog({
   onOpenChange,
 }: StationFormDialogProps) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const [currentStep, setCurrentStep] = React.useState("basic");
   const { toast } = useToast();
   const createMutation = useCreateStation();
   const updateMutation = useUpdateStation();
@@ -126,10 +129,56 @@ export function StationFormDialog({
     }
   };
   const handleOpenChange = (newOpen: boolean) => {
-    if (!newOpen && !isLoading) {
+    if (!newOpen) {
       form.reset();
+      setCurrentStep("basic");
     }
     setDialogOpen(newOpen);
+  };
+
+  const steps = ["basic", "location", "schedule"];
+  const currentStepIndex = steps.indexOf(currentStep);
+  const isFirstStep = currentStepIndex === 0;
+  const isLastStep = currentStepIndex === steps.length - 1;
+
+  const handleNext = () => {
+    if (!isLastStep) {
+      setCurrentStep(steps[currentStepIndex + 1]);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (!isFirstStep) {
+      setCurrentStep(steps[currentStepIndex - 1]);
+    }
+  };
+
+  const validateCurrentStep = async () => {
+    let fieldsToValidate: string[] = [];
+
+    switch (currentStep) {
+      case "basic":
+        fieldsToValidate = ["name", "type", "totalSlots", "pricePerHour"];
+        break;
+      case "location":
+        fieldsToValidate = ["location"];
+        break;
+      case "schedule":
+        fieldsToValidate = ["schedule"];
+        break;
+    }
+
+    const isValid = await form.trigger(
+      fieldsToValidate as (keyof CreateStationInput)[]
+    );
+    return isValid;
+  };
+
+  const handleStepNext = async () => {
+    const isValid = await validateCurrentStep();
+    if (isValid) {
+      handleNext();
+    }
   };
   return (
     <Dialog open={dialogOpen} onOpenChange={handleOpenChange}>
@@ -150,7 +199,11 @@ export function StationFormDialog({
         </DialogHeader>
         <Form {...form}>
           <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
-            <Tabs className="w-full" defaultValue="basic">
+            <Tabs
+              className="w-full"
+              value={currentStep}
+              onValueChange={setCurrentStep}
+            >
               <TabsList className="mb-8 grid w-full grid-cols-3">
                 <TabsTrigger className="flex items-center gap-2" value="basic">
                   <Zap className="h-4 w-4" />
@@ -158,6 +211,7 @@ export function StationFormDialog({
                 </TabsTrigger>
                 <TabsTrigger
                   className="flex items-center gap-2"
+                  disabled={!isEditing && currentStepIndex < 1}
                   value="location"
                 >
                   <MapPin className="h-4 w-4" />
@@ -165,6 +219,7 @@ export function StationFormDialog({
                 </TabsTrigger>
                 <TabsTrigger
                   className="flex items-center gap-2"
+                  disabled={!isEditing && currentStepIndex < 2}
                   value="schedule"
                 >
                   <Clock className="h-4 w-4" />
@@ -542,34 +597,63 @@ export function StationFormDialog({
                 </Card>
               </TabsContent>
             </Tabs>
-            <div className="mt-6 flex justify-end gap-3 border-t pt-6">
-              <Button
-                disabled={isLoading}
-                size="lg"
-                type="button"
-                variant="outline"
-                onClick={() => handleOpenChange(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                className="min-w-[140px]"
-                disabled={isLoading}
-                size="lg"
-                type="submit"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Zap className="mr-2 h-4 w-4" />
-                    {isEditing ? "Update Station" : "Create Station"}
-                  </>
+            <div className="mt-6 flex justify-between border-t pt-6">
+              <div>
+                {!isFirstStep && (
+                  <Button
+                    disabled={isLoading}
+                    size="lg"
+                    type="button"
+                    variant="outline"
+                    onClick={handlePrevious}
+                  >
+                    <ChevronLeft className="mr-2 h-4 w-4" />
+                    Previous
+                  </Button>
                 )}
-              </Button>
+              </div>
+              <div className="flex gap-3">
+                <Button
+                  disabled={isLoading}
+                  size="lg"
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleOpenChange(false)}
+                >
+                  Cancel
+                </Button>
+                {!isLastStep ? (
+                  <Button
+                    className="min-w-[140px]"
+                    disabled={isLoading}
+                    size="lg"
+                    type="button"
+                    onClick={handleStepNext}
+                  >
+                    Next
+                    <ChevronRight className="ml-2 h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    className="min-w-[140px]"
+                    disabled={isLoading}
+                    size="lg"
+                    type="submit"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      <>
+                        <Zap className="mr-2 h-4 w-4" />
+                        {isEditing ? "Update Station" : "Create Station"}
+                      </>
+                    )}
+                  </Button>
+                )}
+              </div>
             </div>
           </form>
         </Form>
