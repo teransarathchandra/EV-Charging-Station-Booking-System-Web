@@ -118,7 +118,7 @@ export function EvOwnerFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-[600px]">
         <DialogHeader className="space-y-3 border-b pb-4">
           <DialogTitle className="flex items-center gap-3 text-lg">
             <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full">

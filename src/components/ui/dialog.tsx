@@ -58,6 +58,7 @@ function DialogContent({
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6",
+          "max-h-[90vh] overflow-y-auto",
           "rounded-2xl border border-[color:var(--border-subtle)] bg-[color:var(--card)] p-8 text-[color:var(--card-foreground)] shadow-xl",
           "duration-[var(--motion-duration-base)] ease-[var(--motion-ease-standard)]",
           "sm:max-w-md md:max-w-lg lg:max-w-xl",

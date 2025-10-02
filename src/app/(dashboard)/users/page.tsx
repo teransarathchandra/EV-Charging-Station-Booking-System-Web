@@ -170,6 +170,7 @@ export default function UsersPage() {
       toast({
         title: "Success",
         description: `User ${confirmStatusChange.activate ? "activated" : "deactivated"} successfully`,
+        variant: "success",
       });
       refetch();
     } catch {

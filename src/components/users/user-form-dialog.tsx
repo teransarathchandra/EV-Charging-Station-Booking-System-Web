@@ -112,12 +112,14 @@ export function UserFormDialog({
         toast({
           title: "Success",
           description: "User updated successfully",
+          variant: "success",
         });
       } else {
         await createMutation.mutateAsync(data as CreateUserInput);
         toast({
           title: "Success",
           description: "User created successfully",
+          variant: "success",
         });
       }
 
