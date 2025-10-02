@@ -88,10 +88,14 @@ export default function StationsPage() {
       </Badge>
     );
   }
-  function StationTypeBadge({ type }: { type: StationType }) {
+  function StationTypeBadge({ type }: { type: StationType | string }) {
+    const normalizedType =
+      typeof type === "string" ? (type.toLowerCase() as StationType) : type;
     return (
-      <Badge variant={type === StationType.DC ? "default" : "secondary"}>
-        {STATION_TYPE_LABELS[type]}
+      <Badge
+        variant={normalizedType === StationType.DC ? "default" : "secondary"}
+      >
+        {STATION_TYPE_LABELS[normalizedType] || type}
       </Badge>
     );
   }
