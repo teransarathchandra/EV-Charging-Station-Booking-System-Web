@@ -139,7 +139,7 @@ export function useChangeEvOwnerStatus() {
   return useMutation({
     mutationFn: async ({ id, status, ...data }: ChangeEvOwnerStatusInput) => {
       const response = await frontendApi.put<EvOwner>(
-        `${FRONTEND_API_ENDPOINTS.EV_OWNERS.DETAIL(id)}/status`,
+        FRONTEND_API_ENDPOINTS.EV_OWNERS.STATUS(id),
         { status, ...data }
       );
       if (response.error) {
@@ -168,7 +168,7 @@ export function useBulkChangeEvOwnerStatus() {
       const response = await frontendApi.put<{
         updated: EvOwner[];
         errors: string[];
-      }>(`${FRONTEND_API_ENDPOINTS.EV_OWNERS.LIST}/bulk-status`, data);
+      }>(FRONTEND_API_ENDPOINTS.EV_OWNERS.BULK_STATUS, data);
       if (response.error) {
         throw new Error(response.error);
       }

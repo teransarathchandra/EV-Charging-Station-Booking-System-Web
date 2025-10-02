@@ -86,6 +86,8 @@ export const FRONTEND_API_ENDPOINTS = {
     DELETE: (id: string) => `/ev-owners/${id}`,
     ACTIVATE: (id: string) => `/ev-owners/${id}/activate`,
     DEACTIVATE: (id: string) => `/ev-owners/${id}/deactivate`,
+    STATUS: (id: string) => `/ev-owners/${id}/status`,
+    BULK_STATUS: "/ev-owners/bulk-status",
   },
   BOOKINGS: {
     LIST: "/bookings",
