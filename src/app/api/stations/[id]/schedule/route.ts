@@ -29,7 +29,6 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    // Backend now returns data in the format frontend expects
     return createSuccessResponse(data, status);
   } catch (error) {
     console.error("[API] Failed to update station schedule:", error);

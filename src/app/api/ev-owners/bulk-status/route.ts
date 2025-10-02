@@ -12,7 +12,6 @@ export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
 
-    // Validate request body structure
     if (!body.ids || !Array.isArray(body.ids) || !body.status) {
       return createErrorResponse(
         "Invalid request body. Must include 'ids' array and 'status'",

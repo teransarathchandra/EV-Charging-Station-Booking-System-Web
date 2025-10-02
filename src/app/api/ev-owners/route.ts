@@ -37,7 +37,6 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    // Validate request body
     const validationResult = createEvOwnerSchema.safeParse(body);
     if (!validationResult.success) {
       const errorMessage = validationResult.error.issues

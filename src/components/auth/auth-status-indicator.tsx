@@ -23,7 +23,7 @@ export function AuthStatusIndicator({
     if (!user || !isAuthenticated) return;
 
     const checkSessionExpiry = () => {
-      const mockExpiryTime = Date.now() / 1000 + 24 * 60 * 60; // 24 hours from now
+      const mockExpiryTime = Date.now() / 1000 + 24 * 60 * 60;
       const warning = getSessionExpiryMessage(mockExpiryTime);
       setSessionWarning(warning);
     };

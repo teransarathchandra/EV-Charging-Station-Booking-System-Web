@@ -21,8 +21,8 @@ class NetworkMonitor {
 
   private constructor(monitorConfig: Partial<NetworkMonitorConfig> = {}) {
     this.config = {
-      enabled: true, // Always enable for production console logging
-      maxRequests: config.isDevelopment ? 100 : 50, // Fewer requests stored in production
+      enabled: true,
+      maxRequests: config.isDevelopment ? 100 : 50,
       persistLogs: false,
       showInConsole: true,
       ...monitorConfig,

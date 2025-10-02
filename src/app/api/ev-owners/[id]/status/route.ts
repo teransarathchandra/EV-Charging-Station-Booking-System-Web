@@ -45,8 +45,6 @@ export async function PUT(
       return createErrorResponse(error, apiStatus);
     }
 
-    // For now, return a success response without fetching updated data
-    // In a real implementation, we would fetch the updated EV owner
     return createSuccessResponse({ success: true }, 200);
   } catch (error) {
     console.error("[API] Failed to change EV owner status:", error);

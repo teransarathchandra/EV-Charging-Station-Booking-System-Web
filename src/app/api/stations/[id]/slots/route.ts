@@ -18,7 +18,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const body = await request.json();
 
     const { data, error, status } = await backendApi.put<ChargingStation>(
-      API_ENDPOINTS.STATIONS.UPDATE(id), // Use UPDATE endpoint for slot availability updates
+      API_ENDPOINTS.STATIONS.UPDATE(id),
       body
     );
 
@@ -29,7 +29,6 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    // Backend now returns data in the format frontend expects
     return createSuccessResponse(data, status);
   } catch (error) {
     console.error("[API] Failed to update station slots:", error);

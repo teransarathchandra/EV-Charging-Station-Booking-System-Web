@@ -74,11 +74,11 @@ export function getSessionExpiryMessage(expiresAt?: number): string | null {
 
 export const AUTH_ENHANCEMENT_CONFIG = {
   MAX_LOGIN_ATTEMPTS: 5,
-  LOCKOUT_DURATION: 15 * 60 * 1000, // 15 minutes
+  LOCKOUT_DURATION: 15 * 60 * 1000,
 
-  SESSION_WARNING_THRESHOLD: 5 * 60, // 5 minutes before expiry
-  SESSION_CRITICAL_THRESHOLD: 1 * 60, // 1 minute before expiry
+  SESSION_WARNING_THRESHOLD: 5 * 60,
+  SESSION_CRITICAL_THRESHOLD: 1 * 60,
 
-  ERROR_DISPLAY_DURATION: 5000, // 5 seconds
-  SUCCESS_DISPLAY_DURATION: 3000, // 3 seconds
+  ERROR_DISPLAY_DURATION: 5000,
+  SUCCESS_DISPLAY_DURATION: 3000,
 } as const;

@@ -29,12 +29,12 @@ class NetworkLogger {
   constructor(loggingConfig: Partial<LoggingConfig> = {}) {
     this.config = {
       level: config.isDevelopment ? "debug" : "info",
-      enableConsoleLogging: true, // Always enable console logging for Docker log monitoring
+      enableConsoleLogging: true,
       enablePersistence: false,
       maxStoredRequests: 1000,
       enablePerformanceLogging: config.isDevelopment,
       enableErrorReporting: true,
-      enableSuccessLogging: true, // Enable success logging in production for monitoring
+      enableSuccessLogging: true,
       ...loggingConfig,
     };
 

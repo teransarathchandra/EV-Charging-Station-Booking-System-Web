@@ -507,7 +507,6 @@ export const handleApiError = (
     return result;
   }
 
-  // Handle generic Error instances
   if (error instanceof Error) {
     return {
       message: error.message,
@@ -517,7 +516,6 @@ export const handleApiError = (
     };
   }
 
-  // Handle completely unknown errors
   return {
     message: "An unexpected error occurred",
     status: 500,

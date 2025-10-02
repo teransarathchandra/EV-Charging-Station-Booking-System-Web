@@ -38,19 +38,18 @@ export interface EvOwnerApiResponse {
   isProfileComplete: boolean;
 }
 
-// Frontend-expected structure (for compatibility)
 export interface EvOwner {
   id: string;
   nic: string;
   firstName: string;
   lastName: string;
   email: string;
-  phone: string; // Frontend expects this
-  phoneNumber: string; // Backend sends this
-  PhoneNumber: string; // Legacy support
+  phone: string;
+  phoneNumber: string;
+  PhoneNumber: string;
   status: EvOwnerStatus;
-  isActive: boolean; // Backend sends this
-  IsActive: boolean; // Legacy support
+  isActive: boolean;
+  IsActive: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

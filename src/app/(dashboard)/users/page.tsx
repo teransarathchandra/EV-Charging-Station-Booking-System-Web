@@ -124,7 +124,6 @@ export default function UsersPage() {
     setSearchParams(prev => {
       const newParams = { ...prev, page: 1 };
 
-      // Handle empty string as undefined for cleaner queries
       if (value === "" || value === null) {
         delete newParams[key as keyof UserSearchParams];
       } else {

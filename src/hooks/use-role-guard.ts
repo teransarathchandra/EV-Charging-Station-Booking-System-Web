@@ -25,7 +25,7 @@ export function useRoleAccessMessage(requiredRole: string): string | null {
     return getRoleAccessMessage(user.role, requiredRole);
   }
 
-  return null; // User has correct role
+  return null;
 }
 
 export function useRoleGuard() {

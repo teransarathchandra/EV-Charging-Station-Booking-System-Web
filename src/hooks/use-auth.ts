@@ -47,18 +47,18 @@ export function useUser() {
 
       if (result.error) {
         if (result.status === 401) {
-          return null; // User not authenticated
+          return null;
         }
         throw new Error(result.error || "Failed to fetch user data");
       }
 
       return result.data as User;
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes (renamed from cacheTime)
-    retry: false, // Don't retry on auth failures
-    refetchOnWindowFocus: false, // Don't refetch when window regains focus
-    refetchOnMount: false, // Don't always refetch on mount if we have cached data
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 }
 export function useLogout() {

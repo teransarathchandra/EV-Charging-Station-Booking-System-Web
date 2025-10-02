@@ -87,7 +87,6 @@ export default function EvOwnersPage() {
     createColumn("phone", "Phone", {
       render: (_value, row) => {
         const evOwner = row as unknown as Record<string, unknown>;
-        // Backend sends phoneNumber (camelCase), fallback to other variations
         const phoneNumber =
           (evOwner.phoneNumber as string) ||
           (evOwner.PhoneNumber as string) ||
@@ -97,7 +96,6 @@ export default function EvOwnersPage() {
       },
     }),
     createStatusColumn("status", "Status", (_value, row) => {
-      // Convert boolean isActive to EvOwnerStatus enum
       const evOwner = row as unknown as Record<string, unknown>;
       const isActive =
         (evOwner.isActive as boolean) || (evOwner.IsActive as boolean) || false;

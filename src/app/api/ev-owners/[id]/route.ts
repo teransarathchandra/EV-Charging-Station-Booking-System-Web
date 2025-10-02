@@ -43,7 +43,6 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
 
-    // Validate request body
     const validationResult = updateEvOwnerSchema.safeParse({ ...body, id });
     if (!validationResult.success) {
       const errorMessage = validationResult.error.issues
@@ -52,7 +51,6 @@ export async function PUT(
       return createErrorResponse(errorMessage, 400);
     }
 
-    // Remove id from the update data
     const { id: _, ...updateData } = validationResult.data;
 
     const { data, error, status } = await backendApi.put<EvOwner>(

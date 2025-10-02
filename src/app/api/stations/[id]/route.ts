@@ -25,7 +25,6 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
       return createErrorResponse(error || "Station not found", status);
     }
 
-    // Backend now returns data in the format frontend expects
     return createSuccessResponse(data, status);
   } catch (error) {
     console.error("[API] Failed to fetch station:", error);
@@ -38,7 +37,6 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const { id } = await params;
     const body = await request.json();
 
-    // Validate request body
     const validationResult = UpdateStationSchema.safeParse({ ...body, id });
     if (!validationResult.success) {
       const errorMessage = validationResult.error.issues
@@ -47,7 +45,6 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       return createErrorResponse(errorMessage, 400);
     }
 
-    // Remove id from the update data
     const { id: _, ...updateData } = validationResult.data;
 
     const { data, error, status } = await backendApi.put<ChargingStation>(
@@ -59,7 +56,6 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       return createErrorResponse(error || "Failed to update station", status);
     }
 
-    // Backend now returns data in the format frontend expects
     return createSuccessResponse(data, status);
   } catch (error) {
     console.error("[API] Failed to update station:", error);
@@ -79,7 +75,6 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
       return createErrorResponse(error || "Failed to delete station", status);
     }
 
-    // Backend now returns data in the format frontend expects
     return createSuccessResponse(data, status);
   } catch (error) {
     console.error("[API] Failed to delete station:", error);
