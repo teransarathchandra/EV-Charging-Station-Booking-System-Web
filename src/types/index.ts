@@ -6,6 +6,7 @@ import {
   StationStatus,
   BookingStatus,
 } from "./enums";
+
 export {
   UserRole,
   UserStatus,
@@ -14,6 +15,17 @@ export {
   StationStatus,
   BookingStatus,
 };
+
+export {
+  evOwnerSchema,
+  createEvOwnerSchema,
+  updateEvOwnerSchema,
+  evOwnerStatusSchema,
+  type EvOwner as EvOwnerSchemaType,
+  type CreateEvOwnerInput,
+  type UpdateEvOwnerInput,
+  type EvOwnerStatusInput,
+} from "../lib/validations/ev-owner-schema";
 export interface User {
   id: string;
   email: string;

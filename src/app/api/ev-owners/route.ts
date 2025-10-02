@@ -7,7 +7,7 @@ import {
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import type { EvOwner, PaginatedResponse } from "@/types";
-import { createEvOwnerSchema } from "@/types/ev-owner";
+import { createEvOwnerSchema } from "@/types";
 
 export async function GET(request: NextRequest) {
   try {
