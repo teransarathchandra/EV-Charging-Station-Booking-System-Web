@@ -18,6 +18,8 @@ interface BookingQueryParams {
   evOwnerId?: string;
   dateFrom?: string;
   dateTo?: string;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
 }
 const bookingKeys = {
   all: ["bookings"] as const,
@@ -40,6 +42,8 @@ export function useBookings(params: BookingQueryParams = {}) {
       if (params.evOwnerId) searchParams.set("evOwnerId", params.evOwnerId);
       if (params.dateFrom) searchParams.set("dateFrom", params.dateFrom);
       if (params.dateTo) searchParams.set("dateTo", params.dateTo);
+      if (params.sortBy) searchParams.set("sortBy", params.sortBy);
+      if (params.sortOrder) searchParams.set("sortOrder", params.sortOrder);
       const response = await frontendApi.get<{
         success: boolean;
         data: PaginatedResponse<Booking>;
