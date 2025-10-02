@@ -5,6 +5,7 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/backend";
+import { API_ENDPOINTS } from "@/lib/api/config";
 
 interface RouteContext {
   params: Promise<{
@@ -21,7 +22,7 @@ export async function POST(_request: NextRequest, context: RouteContext) {
     }
 
     const { data, error, status } = await backendApi.post(
-      `users/${id}/deactivate`,
+      API_ENDPOINTS.USERS.DEACTIVATE(id),
       {}
     );
 

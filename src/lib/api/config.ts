@@ -29,6 +29,8 @@ export const API_ENDPOINTS = {
     LIST: buildApiEndpoint("/users"),
     DETAIL: (id: string) => buildApiEndpoint(`/users/${id}`),
     PROFILE: buildApiEndpoint("/users/profile"),
+    ACTIVATE: (id: string) => buildApiEndpoint(`/users/${id}/activate`),
+    DEACTIVATE: (id: string) => buildApiEndpoint(`/users/${id}/deactivate`),
     ROLES: buildApiEndpoint("/user-roles"),
   },
   STATIONS: {
@@ -60,9 +62,6 @@ export const API_ENDPOINTS = {
     DELETE: (id: string) => buildApiEndpoint(`/bookings/${id}`),
   },
   HEALTH: buildApiEndpoint("/health"),
-  USER_ROLES: {
-    LIST: buildApiEndpoint("/user-roles"),
-  },
 } as const;
 
 export const FRONTEND_API_ENDPOINTS = {
@@ -82,7 +81,7 @@ export const FRONTEND_API_ENDPOINTS = {
     DELETE: (id: string) => `/users/${id}`,
     ACTIVATE: (id: string) => `/users/${id}/activate`,
     DEACTIVATE: (id: string) => `/users/${id}/deactivate`,
-    ROLES: "user-roles",
+    ROLES: "/users/roles",
   },
   STATIONS: {
     LIST: "/stations",
