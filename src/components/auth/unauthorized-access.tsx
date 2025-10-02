@@ -34,7 +34,6 @@ export function UnauthorizedAccess({
   const routeName = searchParams.get("route");
   const requiredRole = searchParams.get("requiredRole");
 
-  // Enhanced error messages based on URL parameters
   const enhancedMessage =
     error === "unauthorized" && routeName && requiredRole
       ? `Access to ${routeName} requires ${requiredRole} privileges. Your current role does not have permission to view this content.`

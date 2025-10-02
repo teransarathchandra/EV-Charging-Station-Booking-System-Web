@@ -5,6 +5,7 @@ import axios, {
   type AxiosRequestConfig,
 } from "axios";
 
+import { HTTP_METHODS, REQUEST_SOURCES } from "@/constants";
 import { featureFlags } from "@/lib/config";
 import {
   createRequestContext,
@@ -60,7 +61,6 @@ class FrontendApiClient {
     response: AxiosResponse<T>,
     result: ApiResponse<T>
   ) {
-    // Don't log auth errors as errors since they're expected behavior
     const isAuthError = response.status === 401;
     logRequestResponse(
       requestId,
@@ -79,19 +79,18 @@ class FrontendApiClient {
   ): Promise<ApiResponse<T>> {
     try {
       const { requestId } = createRequestContext(
-        "frontend-api",
+        REQUEST_SOURCES.FRONTEND_API,
         endpoint,
-        "POST",
+        HTTP_METHODS.POST,
         this.buildAxiosConfig(config).headers as Record<string, string>,
         body
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
-      // Add request tracking header
       axiosConfig.headers = {
         ...axiosConfig.headers,
         "X-Request-ID": requestId,
-        "X-Request-Source": "frontend-api",
+        "X-Request-Source": REQUEST_SOURCES.FRONTEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.post(
@@ -102,14 +101,12 @@ class FrontendApiClient {
 
       const result = this.handleResponse<T>(response);
 
-      // Log response
       this.logApiResponse(requestId, response, result);
 
       return result;
     } catch (error) {
       const result = this.handleError<T>(error);
 
-      // Try to extract request ID from error config if available
       let requestId = "unknown";
       if (
         axios.isAxiosError(error) &&
@@ -136,18 +133,17 @@ class FrontendApiClient {
   ): Promise<ApiResponse<T>> {
     try {
       const { requestId } = createRequestContext(
-        "frontend-api",
+        REQUEST_SOURCES.FRONTEND_API,
         endpoint,
-        "GET",
+        HTTP_METHODS.GET,
         this.buildAxiosConfig(config).headers as Record<string, string>
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
-      // Add request tracking header
       axiosConfig.headers = {
         ...axiosConfig.headers,
         "X-Request-ID": requestId,
-        "X-Request-Source": "frontend-api",
+        "X-Request-Source": REQUEST_SOURCES.FRONTEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.get(
@@ -157,7 +153,6 @@ class FrontendApiClient {
 
       const result = this.handleResponse<T>(response);
 
-      // Log response (don't log auth errors as errors)
       const isAuthError = response.status === 401;
       logRequestResponse(
         requestId,
@@ -172,7 +167,6 @@ class FrontendApiClient {
     } catch (error) {
       const result = this.handleError<T>(error);
 
-      // Try to extract request ID from error config if available
       let requestId = "unknown";
       if (
         axios.isAxiosError(error) &&
@@ -200,19 +194,18 @@ class FrontendApiClient {
   ): Promise<ApiResponse<T>> {
     try {
       const { requestId } = createRequestContext(
-        "frontend-api",
+        REQUEST_SOURCES.FRONTEND_API,
         endpoint,
-        "PUT",
+        HTTP_METHODS.PUT,
         this.buildAxiosConfig(config).headers as Record<string, string>,
         body
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
-      // Add request tracking header
       axiosConfig.headers = {
         ...axiosConfig.headers,
         "X-Request-ID": requestId,
-        "X-Request-Source": "frontend-api",
+        "X-Request-Source": REQUEST_SOURCES.FRONTEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.put(
@@ -223,14 +216,12 @@ class FrontendApiClient {
 
       const result = this.handleResponse<T>(response);
 
-      // Log response
       this.logApiResponse(requestId, response, result);
 
       return result;
     } catch (error) {
       const result = this.handleError<T>(error);
 
-      // Try to extract request ID from error config if available
       let requestId = "unknown";
       if (
         axios.isAxiosError(error) &&
@@ -257,18 +248,17 @@ class FrontendApiClient {
   ): Promise<ApiResponse<T>> {
     try {
       const { requestId } = createRequestContext(
-        "frontend-api",
+        REQUEST_SOURCES.FRONTEND_API,
         endpoint,
-        "DELETE",
+        HTTP_METHODS.DELETE,
         this.buildAxiosConfig(config).headers as Record<string, string>
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
-      // Add request tracking header
       axiosConfig.headers = {
         ...axiosConfig.headers,
         "X-Request-ID": requestId,
-        "X-Request-Source": "frontend-api",
+        "X-Request-Source": REQUEST_SOURCES.FRONTEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.delete(
@@ -278,14 +268,12 @@ class FrontendApiClient {
 
       const result = this.handleResponse<T>(response);
 
-      // Log response
       this.logApiResponse(requestId, response, result);
 
       return result;
     } catch (error) {
       const result = this.handleError<T>(error);
 
-      // Try to extract request ID from error config if available
       let requestId = "unknown";
       if (
         axios.isAxiosError(error) &&
@@ -413,11 +401,82 @@ class FrontendApiClient {
 }
 export const frontendApi = new FrontendApiClient();
 
-// Error handling utility for React Query and other error scenarios
 export const handleApiError = (
   error: unknown
 ): { message: string; status: number; code?: string; details?: unknown } => {
-  // Handle errors from our API responses
+  if (axios.isAxiosError(error)) {
+    const axiosError = error as AxiosError;
+
+    if (axiosError.response) {
+      const responseData = axiosError.response.data as Record<string, unknown>;
+      const errorMessage =
+        (typeof responseData?.message === "string"
+          ? responseData.message
+          : null) ||
+        (typeof responseData?.error === "string" ? responseData.error : null) ||
+        axiosError.message ||
+        `HTTP ${axiosError.response.status} Error`;
+
+      const errorCode =
+        (typeof responseData?.code === "string" ? responseData.code : null) ||
+        axiosError.code;
+
+      const result: {
+        message: string;
+        status: number;
+        code?: string;
+        details?: unknown;
+      } = {
+        message: errorMessage,
+        status: axiosError.response.status,
+        details: responseData,
+      };
+
+      if (errorCode) {
+        result.code = errorCode;
+      }
+
+      return result;
+    } else if (axiosError.request) {
+      const result: {
+        message: string;
+        status: number;
+        code?: string;
+        details?: unknown;
+      } = {
+        message: "Network error - no response received",
+        status: 0,
+        details: { request: axiosError.request },
+      };
+
+      if (axiosError.code) {
+        result.code = axiosError.code;
+      } else {
+        result.code = "NETWORK_ERROR";
+      }
+
+      return result;
+    } else {
+      const result: {
+        message: string;
+        status: number;
+        code?: string;
+        details?: unknown;
+      } = {
+        message: axiosError.message || "Request setup error",
+        status: 0,
+      };
+
+      if (axiosError.code) {
+        result.code = axiosError.code;
+      } else {
+        result.code = "REQUEST_ERROR";
+      }
+
+      return result;
+    }
+  }
+
   if (
     error &&
     typeof error === "object" &&
@@ -448,19 +507,19 @@ export const handleApiError = (
     return result;
   }
 
-  // Handle standard JavaScript errors
   if (error instanceof Error) {
     return {
       message: error.message,
       status: 500,
       code: "UNKNOWN_ERROR",
+      details: { stack: error.stack },
     };
   }
 
-  // Fallback for unknown error types
   return {
     message: "An unexpected error occurred",
     status: 500,
     code: "UNKNOWN_ERROR",
+    details: { originalError: error },
   };
 };

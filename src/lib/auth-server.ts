@@ -56,7 +56,6 @@ export function jwtPayloadToUser(payload: JwtPayload): User | null {
     return null;
   }
 
-  // Extract assigned stations for Station Operators (if available)
   const assignedStations = (payload.assignedStations as string[]) || [];
 
   const user: User = {
@@ -71,7 +70,6 @@ export function jwtPayloadToUser(payload: JwtPayload): User | null {
     lastLogin: new Date().toISOString(),
   };
 
-  // Only add assignedStations if there are any
   if (assignedStations.length > 0) {
     user.assignedStations = assignedStations;
   }

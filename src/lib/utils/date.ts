@@ -1,7 +1,3 @@
-/**
- * Date and time utility functions
- */
-
 export function formatDate(date: Date | string | number): string {
   return new Intl.DateTimeFormat("en-US", {
     year: "numeric",

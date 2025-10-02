@@ -7,6 +7,7 @@ import {
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import type { ChargingStation } from "@/types";
+import { UpdateStationSchema } from "@/types/station";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -36,9 +37,19 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const { id } = await params;
     const body = await request.json();
 
+    const validationResult = UpdateStationSchema.safeParse({ ...body, id });
+    if (!validationResult.success) {
+      const errorMessage = validationResult.error.issues
+        .map((issue: { message: string }) => issue.message)
+        .join(", ");
+      return createErrorResponse(errorMessage, 400);
+    }
+
+    const { id: _, ...updateData } = validationResult.data;
+
     const { data, error, status } = await backendApi.put<ChargingStation>(
       API_ENDPOINTS.STATIONS.UPDATE(id),
-      body
+      updateData
     );
 
     if (error || !data) {

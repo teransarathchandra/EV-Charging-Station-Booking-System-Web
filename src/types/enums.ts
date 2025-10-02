@@ -23,10 +23,9 @@ export enum StationStatus {
   MAINTENANCE = "maintenance",
 }
 export enum BookingStatus {
-  PENDING = "pending",
-  APPROVED = "approved",
-  REJECTED = "rejected",
-  COMPLETED = "completed",
-  CANCELLED = "cancelled",
-  NO_SHOW = "no_show",
+  PENDING = "Pending",
+  APPROVED = "Approved",
+  CANCELLED = "Cancelled",
+  COMPLETED = "Completed",
+  IN_PROGRESS = "InProgress",
 }

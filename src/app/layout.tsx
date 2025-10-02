@@ -7,7 +7,6 @@ import { AuthProvider } from "@/contexts/auth-context";
 import { enableQueryMonitoringDevTools } from "@/lib/react-query-monitoring";
 import { QueryProvider } from "@/providers/query-provider";
 
-// Initialize network monitoring
 import "@/lib/network-logger";
 
 import "./globals.css";
@@ -20,9 +19,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 export const metadata: Metadata = {
-  title: "EV Charging Station Management",
+  title: "Charge Here Management",
   description:
-    "Administrative dashboard for managing EV charging stations, bookings, and user accounts",
+    "Administrative dashboard for managing Charge Here stations, bookings, and user accounts",
   keywords: [
     "EV",
     "electric vehicle",
@@ -41,9 +40,6 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // User state now managed by React Query in AuthProvider
-
-  // Initialize dev tools in development
   if (process.env.NODE_ENV === "development") {
     enableQueryMonitoringDevTools();
   }

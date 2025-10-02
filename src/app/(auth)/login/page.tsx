@@ -95,7 +95,6 @@ export default function LoginPage() {
     try {
       const result = await loginMutation.mutateAsync({ email, password });
 
-      // Enhanced success message based on user role
       const welcomeMessage = result?.user
         ? getRoleWelcomeMessage(result.user as User)
         : "Welcome back! Redirecting to dashboard...";
@@ -109,13 +108,11 @@ export default function LoginPage() {
     } catch (error: unknown) {
       console.error("Login error:", error);
 
-      // Enhanced error handling with auth utilities
       let errorMessage = "Invalid credentials";
       let status: number | undefined;
 
       if (error instanceof Error) {
         errorMessage = error.message;
-        // Extract status code if available in error message
         const statusMatch = error.message.match(/status:\s*(\d+)/);
         if (statusMatch) {
           status = parseInt(statusMatch[1], 10);

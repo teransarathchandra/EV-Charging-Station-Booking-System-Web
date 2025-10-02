@@ -12,27 +12,20 @@ import {
   MutedText,
 } from "@/components/ui";
 import { useEvOwners } from "@/hooks/use-ev-owners";
-const statusStyles: Record<string, string> = {
-  active:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300",
-  inactive:
-    "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200",
-  deactivated:
-    "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200",
-  reactivated:
-    "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-200",
-};
-function toTitleCase(value: string) {
-  return value
-    .split("_")
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-function getInitials(firstName: string, lastName: string) {
+import type { EvOwnerStatus } from "@/types";
+import {
+  getEvOwnerStatusVariant,
+  getEvOwnerStatusText,
+} from "@/types/ev-owner";
+
+function getInitials(
+  firstName: string | null | undefined,
+  lastName: string | null | undefined
+): string {
   const initials = `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`;
   return initials.toUpperCase() || "EV";
 }
-export function DataLayerTest() {
+export function EvOwnersPreview() {
   const { data, isLoading, error } = useEvOwners({ page: 1, limit: 5 });
   if (isLoading) {
     return (
@@ -136,38 +129,44 @@ export function DataLayerTest() {
         </div>
         {hasOwners && (
           <div className="space-y-3">
-            {owners.map(owner => {
-              const status = owner.status?.toLowerCase() ?? "active";
-              return (
-                <div
-                  className="group flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/50 bg-white/70 px-4 py-3 text-sm shadow-sm transition-colors duration-300 hover:border-white/80 hover:bg-white/80 dark:border-white/10 dark:bg-slate-950/45 dark:hover:bg-slate-950/60"
-                  key={owner.id}
-                >
-                  <div className="flex min-w-[240px] flex-1 items-center gap-3">
-                    <div className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-indigo-500/15 text-sm font-semibold text-indigo-600 shadow-inner dark:bg-indigo-500/20 dark:text-indigo-200">
-                      {getInitials(owner.firstName, owner.lastName)}
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="font-medium text-[color:var(--foreground)]">
-                        {owner.firstName} {owner.lastName}
-                      </span>
-                      <span className="flex items-center gap-1 text-xs text-[color:var(--foreground-muted)]">
-                        <Mail className="h-3.5 w-3.5" />
-                        {owner.email}
-                      </span>
-                    </div>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className={`border px-3 py-1 text-xs font-semibold tracking-wide uppercase ${
-                      statusStyles[status] ?? statusStyles.active
-                    }`}
+            {owners
+              .filter(owner => owner && owner.id)
+              .map((owner, index) => {
+                const ownerWithBackendFields = owner as unknown as Record<
+                  string,
+                  unknown
+                >;
+                const isActive = ownerWithBackendFields.IsActive as boolean;
+                const uniqueKey = owner.id || owner.nic || `owner-${index}`;
+
+                const statusEnum = isActive
+                  ? ("active" as EvOwnerStatus)
+                  : ("inactive" as EvOwnerStatus);
+                const statusVariant = getEvOwnerStatusVariant(statusEnum);
+                const statusText = getEvOwnerStatusText(statusEnum);
+                return (
+                  <div
+                    className="group flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/50 bg-white/70 px-4 py-3 text-sm shadow-sm transition-colors duration-300 hover:border-white/80 hover:bg-white/80 dark:border-white/10 dark:bg-slate-950/45 dark:hover:bg-slate-950/60"
+                    key={uniqueKey}
                   >
-                    {toTitleCase(owner.status)}
-                  </Badge>
-                </div>
-              );
-            })}
+                    <div className="flex min-w-[240px] flex-1 items-center gap-3">
+                      <div className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-indigo-500/15 text-sm font-semibold text-indigo-600 shadow-inner dark:bg-indigo-500/20 dark:text-indigo-200">
+                        {getInitials(owner.firstName, owner.lastName)}
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-medium text-[color:var(--foreground)]">
+                          {owner.firstName || ""} {owner.lastName || ""}
+                        </span>
+                        <span className="flex items-center gap-1 text-xs text-[color:var(--foreground-muted)]">
+                          <Mail className="h-3.5 w-3.5" />
+                          {owner.email || "No email"}
+                        </span>
+                      </div>
+                    </div>
+                    <Badge variant={statusVariant}>{statusText}</Badge>
+                  </div>
+                );
+              })}
           </div>
         )}
         {!hasOwners && (

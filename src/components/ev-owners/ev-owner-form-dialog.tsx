@@ -1,6 +1,14 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, User, CreditCard, Mail, Phone, UserPlus } from "lucide-react";
+import {
+  Loader2,
+  User,
+  CreditCard,
+  Mail,
+  Phone,
+  UserPlus,
+  Lock,
+} from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -30,12 +38,14 @@ import {
   type UpdateEvOwnerInput,
   type EvOwner,
 } from "@/types";
+
 interface EvOwnerFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   owner?: EvOwner | undefined;
   onSuccess?: () => void;
 }
+
 export function EvOwnerFormDialog({
   open,
   onOpenChange,
@@ -45,6 +55,7 @@ export function EvOwnerFormDialog({
   const isEditing = !!owner;
   const createMutation = useCreateEvOwner();
   const updateMutation = useUpdateEvOwner();
+
   const form = useForm<CreateEvOwnerInput | UpdateEvOwnerInput>({
     resolver: zodResolver(
       isEditing ? updateEvOwnerSchema : createEvOwnerSchema
@@ -56,16 +67,24 @@ export function EvOwnerFormDialog({
           firstName: owner.firstName,
           lastName: owner.lastName,
           email: owner.email,
-          phone: owner.phone,
+          phoneNumber:
+            ((owner as unknown as Record<string, unknown>)
+              .phoneNumber as string) ||
+            ((owner as unknown as Record<string, unknown>)
+              .PhoneNumber as string) ||
+            ((owner as unknown as Record<string, unknown>).phone as string) ||
+            "",
         }
       : {
           nic: "",
           firstName: "",
           lastName: "",
           email: "",
-          phone: "",
+          phoneNumber: "",
+          password: "",
         },
   });
+
   const onSubmit = async (data: CreateEvOwnerInput | UpdateEvOwnerInput) => {
     try {
       if (isEditing) {
@@ -89,14 +108,17 @@ export function EvOwnerFormDialog({
       }
     }
   };
+
   const handleCancel = () => {
     form.reset();
     onOpenChange(false);
   };
+
   const isPending = createMutation.isPending || updateMutation.isPending;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-[600px]">
         <DialogHeader className="space-y-3 border-b pb-4">
           <DialogTitle className="flex items-center gap-3 text-lg">
             <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full">
@@ -110,6 +132,7 @@ export function EvOwnerFormDialog({
               : "Fill in the details below to create a new EV owner account. All fields are required."}
           </DialogDescription>
         </DialogHeader>
+
         <Form {...form}>
           <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
             <div className="grid grid-cols-2 gap-4">
@@ -146,6 +169,7 @@ export function EvOwnerFormDialog({
                 )}
               />
             </div>
+
             <FormField
               control={form.control}
               name="nic"
@@ -172,6 +196,7 @@ export function EvOwnerFormDialog({
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="email"
@@ -193,9 +218,10 @@ export function EvOwnerFormDialog({
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
-              name="phone"
+              name="phoneNumber"
               render={({ field }) => (
                 <FormItem className="space-y-2">
                   <FormLabel className="flex items-center gap-2 text-sm font-medium">
@@ -217,6 +243,34 @@ export function EvOwnerFormDialog({
                 </FormItem>
               )}
             />
+
+            {!isEditing && (
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem className="space-y-2">
+                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                      <Lock className="text-muted-foreground h-4 w-4" />
+                      Password
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        className="h-10"
+                        placeholder="Enter password (min. 8 characters)"
+                        type="password"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription className="text-xs">
+                      Password must be at least 8 characters long
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
             <DialogFooter className="mt-4 gap-3 border-t pt-4">
               <Button
                 disabled={isPending}

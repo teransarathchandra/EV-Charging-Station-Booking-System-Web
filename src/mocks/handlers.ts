@@ -33,7 +33,11 @@ const mockEvOwners: EvOwner[] = [
     lastName: "Doe",
     email: "john.doe@email.com",
     phone: "+94771234567",
+    phoneNumber: "+94771234567",
+    PhoneNumber: "+94771234567",
     status: EvOwnerStatus.ACTIVE,
+    isActive: true,
+    IsActive: true,
     createdAt: new Date("2024-01-15"),
     updatedAt: new Date("2024-01-20"),
   },
@@ -41,25 +45,19 @@ const mockEvOwners: EvOwner[] = [
     id: "2",
     nic: "987654321V",
     firstName: "Sarah",
-    lastName: "Johnson",
-    email: "sarah.j@email.com",
-    phone: "+94779876543",
-    status: EvOwnerStatus.ACTIVE,
-    createdAt: new Date("2024-01-10"),
+    lastName: "Wilson",
+    email: "sarah.wilson@email.com",
+    phone: "+94772345678",
+    phoneNumber: "+94772345678",
+    PhoneNumber: "+94772345678",
+    status: EvOwnerStatus.INACTIVE,
+    isActive: false,
+    IsActive: false,
+    createdAt: new Date("2024-01-18"),
     updatedAt: new Date("2024-01-19"),
   },
-  {
-    id: "3",
-    nic: "456789123V",
-    firstName: "Mike",
-    lastName: "Wilson",
-    email: "mike.w@email.com",
-    phone: "+94771111222",
-    status: EvOwnerStatus.INACTIVE,
-    createdAt: new Date("2024-01-05"),
-    updatedAt: new Date("2024-01-08"),
-  },
 ];
+
 const mockStations: ChargingStation[] = [
   {
     id: "1",
@@ -272,7 +270,6 @@ function searchItems<T>(items: T[], query: string, fields: (keyof T)[]): T[] {
   );
 }
 export const handlers = [
-  // Frontend auth API routes (what the frontend actually calls)
   http.post("/api/auth/login", async ({ request }) => {
     try {
       const body = (await request.json()) as {
@@ -296,7 +293,6 @@ export const handlers = [
           lastLogin: new Date().toISOString(),
         };
 
-        // Match the real API response format: { user, message }
         return new Response(
           JSON.stringify({
             user,
@@ -342,7 +338,6 @@ export const handlers = [
   }),
 
   http.get("/api/auth/me", async () => {
-    // Simulate checking session - in real implementation this would verify the cookie
     const user = {
       id: "admin1",
       name: "Teran Sarathchandra",
@@ -365,7 +360,6 @@ export const handlers = [
     );
   }),
 
-  // Original backend routes (keep for backend integration later)
   http.post("*/users/login", async ({ request }) => {
     try {
       const body = (await request.json()) as {
@@ -430,7 +424,19 @@ export const handlers = [
       ]);
     }
     if (status) {
-      filteredOwners = filteredOwners.filter(owner => owner.status === status);
+      if (status === "active") {
+        filteredOwners = filteredOwners.filter(
+          owner => owner.IsActive === true
+        );
+      } else if (status === "inactive") {
+        filteredOwners = filteredOwners.filter(
+          owner => owner.IsActive === false
+        );
+      } else {
+        filteredOwners = filteredOwners.filter(
+          owner => owner.status === status
+        );
+      }
     }
     const result = paginate(filteredOwners, page, limit);
     return HttpResponse.json({
@@ -456,7 +462,11 @@ export const handlers = [
       lastName: data.lastName || "",
       email: data.email || "",
       phone: data.phone || "",
+      phoneNumber: data.phone || "",
+      PhoneNumber: data.phone || "",
       status: EvOwnerStatus.ACTIVE,
+      isActive: true,
+      IsActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),
     };

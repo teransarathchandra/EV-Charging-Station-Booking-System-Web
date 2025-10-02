@@ -87,7 +87,8 @@ export function OverviewPerformanceChart() {
                   {segment.label}
                 </BodySmall>
                 <span className="text-[11px] font-medium text-[color:var(--foreground-muted)]">
-                  {((segment.value / total) * 100).toFixed(0)}% share
+                  {total > 0 ? ((segment.value / total) * 100).toFixed(0) : 0}%
+                  share
                 </span>
               </div>
             </div>

@@ -6,6 +6,7 @@ import {
   StationStatus,
   BookingStatus,
 } from "./enums";
+
 export {
   UserRole,
   UserStatus,
@@ -14,6 +15,17 @@ export {
   StationStatus,
   BookingStatus,
 };
+
+export {
+  evOwnerSchema,
+  createEvOwnerSchema,
+  updateEvOwnerSchema,
+  evOwnerStatusSchema,
+  type EvOwner as EvOwnerSchemaType,
+  type CreateEvOwnerInput,
+  type UpdateEvOwnerInput,
+  type EvOwnerStatusInput,
+} from "../lib/validations/ev-owner-schema";
 export interface User {
   id: string;
   email: string;
@@ -24,6 +36,20 @@ export interface User {
   createdAt: Date;
   updatedAt: Date;
 }
+export interface EvOwnerApiResponse {
+  nic: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  isActive: boolean;
+  createdDate: string;
+  deactivatedDate?: string;
+  deactivatedBy?: string;
+  fullName: string;
+  isProfileComplete: boolean;
+}
+
 export interface EvOwner {
   id: string;
   nic: string;
@@ -31,27 +57,28 @@ export interface EvOwner {
   lastName: string;
   email: string;
   phone: string;
+  phoneNumber: string;
+  PhoneNumber: string;
   status: EvOwnerStatus;
+  isActive: boolean;
+  IsActive: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
 export interface Booking {
   id: string;
-  evOwnerId: string;
-  evOwnerName: string;
-  evOwnerNic: string;
-  stationId: string;
-  stationName: string;
-  stationLocation: string;
-  slotNumber: number;
-  reservationDate: string;
-  reservationTime: string;
-  duration: number;
+  evOwnerNIC: string;
+  chargingStationId: string;
+  chargingStationName?: string;
+  bookingDate: string;
+  reservationDateTime: string;
   status: BookingStatus;
-  createdAt: string;
-  updatedAt: string;
   qrCode?: string;
-  notes?: string;
+  createdDate: string;
+  updatedDate?: string;
+  cancelledDate?: string;
+  cancelledBy?: string;
+  canBeModified?: boolean;
 }
 export interface ApiResponse<T> {
   data: T;

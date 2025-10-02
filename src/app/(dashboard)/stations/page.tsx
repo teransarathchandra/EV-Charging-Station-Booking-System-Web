@@ -88,10 +88,14 @@ export default function StationsPage() {
       </Badge>
     );
   }
-  function StationTypeBadge({ type }: { type: StationType }) {
+  function StationTypeBadge({ type }: { type: StationType | string }) {
+    const normalizedType =
+      typeof type === "string" ? (type.toLowerCase() as StationType) : type;
     return (
-      <Badge variant={type === StationType.DC ? "default" : "secondary"}>
-        {STATION_TYPE_LABELS[type]}
+      <Badge
+        variant={normalizedType === StationType.DC ? "default" : "secondary"}
+      >
+        {STATION_TYPE_LABELS[normalizedType] || type}
       </Badge>
     );
   }
@@ -100,12 +104,18 @@ export default function StationsPage() {
     createColumn("location", "Location", {
       width: "180px",
       render: value => {
-        const location = value as ChargingStation["location"];
+        const location = value as
+          | ChargingStation["location"]
+          | null
+          | undefined;
+        if (!location) {
+          return <div className="text-muted-foreground">N/A</div>;
+        }
         return (
           <div>
-            <div className="font-medium">{location.city}</div>
+            <div className="font-medium">{location.city || "Unknown"}</div>
             <div className="text-muted-foreground text-sm">
-              {location.address}
+              {location.address || "No address"}
             </div>
           </div>
         );
@@ -117,21 +127,30 @@ export default function StationsPage() {
     }),
     createColumn("totalSlots", "Slots", {
       width: "120px",
-      render: (_, item) => (
-        <div className="text-sm">
-          <div>
-            {item.availableSlots}/{item.totalSlots} available
+      render: (_, item) => {
+        const available = item.availableSlots || 0;
+        const total = item.totalSlots || 0;
+        const utilization =
+          total > 0 ? Math.round(((total - available) / total) * 100) : 0;
+
+        return (
+          <div className="text-sm">
+            <div>
+              {available}/{total} available
+            </div>
+            <div className="text-muted-foreground text-xs">
+              {utilization}% utilized
+            </div>
           </div>
-          <div className="text-muted-foreground text-xs">
-            {Math.round((item.availableSlots / item.totalSlots) * 100)}%
-            utilization
-          </div>
-        </div>
-      ),
+        );
+      },
     }),
     createColumn("pricePerHour", "Price", {
       width: "120px",
-      render: value => `LKR ${(value as number).toFixed(2)}/hr`,
+      render: value => {
+        const price = value as number | null | undefined;
+        return price != null ? `LKR ${price.toFixed(2)}/hr` : "N/A";
+      },
     }),
     createStatusColumn("status", "Status", value => (
       <StationStatusBadge status={value as StationStatus} />
