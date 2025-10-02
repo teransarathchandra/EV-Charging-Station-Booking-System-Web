@@ -69,6 +69,16 @@ export const FRONTEND_API_ENDPOINTS = {
     ME: "/auth/me",
     FORGOT_PASSWORD: "/auth/forgot-password",
   },
+  USERS: {
+    LIST: "/users",
+    DETAIL: (id: string) => `/users/${id}`,
+    CREATE: "/users",
+    REGISTER: "/users/register",
+    UPDATE: (id: string) => `/users/${id}`,
+    DELETE: (id: string) => `/users/${id}`,
+    ACTIVATE: (id: string) => `/users/${id}/activate`,
+    DEACTIVATE: (id: string) => `/users/${id}/deactivate`,
+  },
   STATIONS: {
     LIST: "/stations",
     DETAIL: (id: string) => `/stations/${id}`,

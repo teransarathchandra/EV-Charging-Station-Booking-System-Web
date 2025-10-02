@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { frontendApi } from "@/lib/api/frontend";
 import { queryKeys, type PaginatedResponse } from "@/lib/api/types";
 
@@ -67,7 +68,7 @@ export function useUsers(params: UserSearchParams = {}) {
       });
 
       const response = await frontendApi.get<PaginatedResponse<SystemUser>>(
-        `/users?${searchParams.toString()}`
+        `${FRONTEND_API_ENDPOINTS.USERS.LIST}?${searchParams.toString()}`
       );
 
       if (response.error) {
@@ -85,7 +86,9 @@ export function useUser(id: string) {
   return useQuery({
     queryKey: queryKeys.users.detail(id),
     queryFn: async () => {
-      const response = await frontendApi.get<SystemUser>(`/users/${id}`);
+      const response = await frontendApi.get<SystemUser>(
+        FRONTEND_API_ENDPOINTS.USERS.DETAIL(id)
+      );
 
       if (response.error) {
         throw new Error(response.error);
@@ -103,7 +106,7 @@ export function useCreateUser() {
   return useMutation({
     mutationFn: async (data: CreateUserInput) => {
       const response = await frontendApi.post<SystemUser>(
-        "/users/register",
+        FRONTEND_API_ENDPOINTS.USERS.REGISTER,
         data
       );
 
@@ -124,7 +127,10 @@ export function useUpdateUser() {
 
   return useMutation({
     mutationFn: async ({ id, ...data }: UpdateUserInput) => {
-      const response = await frontendApi.put<SystemUser>(`/users/${id}`, data);
+      const response = await frontendApi.put<SystemUser>(
+        FRONTEND_API_ENDPOINTS.USERS.UPDATE(id),
+        data
+      );
 
       if (response.error) {
         throw new Error(response.error);
@@ -145,8 +151,8 @@ export function useChangeUserStatus() {
   return useMutation({
     mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
       const endpoint = isActive
-        ? `/users/${id}/activate`
-        : `/users/${id}/deactivate`;
+        ? FRONTEND_API_ENDPOINTS.USERS.ACTIVATE(id)
+        : FRONTEND_API_ENDPOINTS.USERS.DEACTIVATE(id);
       const response = await frontendApi.post<SystemUser>(endpoint, {});
 
       if (response.error) {
@@ -167,7 +173,9 @@ export function useDeleteUser() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const response = await frontendApi.delete(`/users/${id}`);
+      const response = await frontendApi.delete(
+        FRONTEND_API_ENDPOINTS.USERS.DELETE(id)
+      );
 
       if (response.error) {
         throw new Error(response.error);

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { frontendApi } from "@/lib/api/frontend";
 import type { PaginatedResponse } from "@/lib/api/types";
 import type {
@@ -42,7 +43,7 @@ export function useBookings(params: BookingQueryParams = {}) {
       const response = await frontendApi.get<{
         success: boolean;
         data: PaginatedResponse<Booking>;
-      }>(`/bookings?${searchParams.toString()}`);
+      }>(`${FRONTEND_API_ENDPOINTS.BOOKINGS.LIST}?${searchParams.toString()}`);
       if (response.error) {
         throw new Error(response.error);
       }
@@ -85,7 +86,7 @@ export function useBooking(id: string, enabled = true) {
       const response = await frontendApi.get<{
         success: boolean;
         data: Booking;
-      }>(`/bookings/${id}`);
+      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.DETAIL(id));
       if (response.error) {
         throw new Error(response.error);
       }
@@ -104,7 +105,7 @@ export function useCreateBooking() {
       const response = await frontendApi.post<{
         success: boolean;
         data: Booking;
-      }>("/bookings", data);
+      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.CREATE, data);
       if (response.error) {
         throw new Error(response.error);
       }
@@ -128,7 +129,7 @@ export function useUpdateBooking() {
       const response = await frontendApi.put<{
         success: boolean;
         data: Booking;
-      }>(`/bookings/${params.id}`, params.data);
+      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.UPDATE(params.id), params.data);
       if (response.error) {
         throw new Error(response.error);
       }
@@ -152,7 +153,7 @@ export function useCancelBooking() {
       const response = await frontendApi.delete<{
         success: boolean;
         data: Booking;
-      }>(`/bookings/${id}`);
+      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.DELETE(id));
       if (response.error) {
         throw new Error(response.error);
       }
@@ -176,7 +177,7 @@ export function useApproveBooking() {
       const response = await frontendApi.post<{
         success: boolean;
         data: Booking;
-      }>(`/bookings/${id}/approve`, {});
+      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.APPROVE(id), {});
       if (response.error) {
         throw new Error(response.error);
       }
@@ -200,7 +201,7 @@ export function useRejectBooking() {
       const response = await frontendApi.post<{
         success: boolean;
         data: Booking;
-      }>(`/bookings/${id}/reject`, {});
+      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.REJECT(id), {});
       if (response.error) {
         throw new Error(response.error);
       }
