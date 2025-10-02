@@ -58,6 +58,7 @@ function DialogContent({
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6",
+          "max-h-[90vh] overflow-y-auto",
           "rounded-2xl border border-[color:var(--border-subtle)] bg-[color:var(--card)] p-8 text-[color:var(--card-foreground)] shadow-xl",
           "duration-[var(--motion-duration-base)] ease-[var(--motion-ease-standard)]",
           "sm:max-w-md md:max-w-lg lg:max-w-xl",
@@ -68,7 +69,7 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
-            className="focus-visible:ring-ring focus-visible:ring-offset-background absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-md border border-transparent bg-transparent text-[color:var(--muted-foreground)] opacity-70 transition-[background-color,color,opacity,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] hover:bg-[color:var(--accent)] hover:text-[color:var(--accent-foreground)] hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="focus-visible:ring-ring focus-visible:ring-offset-background absolute top-4 right-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-[color:var(--muted-foreground)] opacity-70 transition-[background-color,color,opacity,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] hover:bg-[color:var(--accent)] hover:text-[color:var(--accent-foreground)] hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
             data-slot="dialog-close"
           >
             <XIcon />

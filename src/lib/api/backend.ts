@@ -4,9 +4,14 @@ import axios, {
   type AxiosError,
   type AxiosRequestConfig,
 } from "axios";
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import {
+  HTTP_METHODS,
+  REQUEST_SOURCES,
+  HEADERS,
+  LOG_LEVELS,
+} from "@/constants";
 import { authConfig, featureFlags } from "@/lib/config";
 import {
   createRequestContext,
@@ -53,16 +58,17 @@ class BackendApiClient {
 
   private async getAuthHeaders(): Promise<Record<string, string>> {
     try {
-      const cookieStore = await cookies();
-      const token = cookieStore.get(authConfig.cookieName)?.value;
-      if (token) {
-        return {
-          Authorization: `Bearer ${token}`,
-        };
+      if (typeof window === "undefined") {
+        const { cookies } = await import("next/headers");
+        const cookieStore = await cookies();
+        const token = cookieStore.get(authConfig.cookieName)?.value;
+        if (token) {
+          return {
+            Authorization: `Bearer ${token}`,
+          };
+        }
       }
-    } catch {
-      // Ignore auth errors in non-server contexts
-    }
+    } catch {}
     return {};
   }
   async post<T = unknown>(
@@ -73,9 +79,9 @@ class BackendApiClient {
     try {
       const authHeaders = await this.getAuthHeaders();
       const { requestId } = createRequestContext(
-        "backend-api",
+        REQUEST_SOURCES.BACKEND_API,
         `${API_CONFIG.BACKEND_BASE_URL}${endpoint}`,
-        "POST",
+        HTTP_METHODS.POST,
         { ...this.buildAxiosConfig(config).headers, ...authHeaders } as Record<
           string,
           string
@@ -84,12 +90,11 @@ class BackendApiClient {
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
-      // Add request tracking header and auth
       axiosConfig.headers = {
         ...axiosConfig.headers,
         ...authHeaders,
         "X-Request-ID": requestId,
-        "X-Request-Source": "backend-api",
+        [HEADERS.X_REQUEST_SOURCE]: REQUEST_SOURCES.BACKEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.post(
@@ -100,7 +105,6 @@ class BackendApiClient {
 
       const result = this.handleResponse<T>(response);
 
-      // Log response
       logRequestResponse(
         requestId,
         response.status,
@@ -114,7 +118,6 @@ class BackendApiClient {
     } catch (error) {
       const result = this.handleError<T>(error);
 
-      // Try to extract request ID from error config if available
       let requestId = "unknown";
       if (
         axios.isAxiosError(error) &&
@@ -126,7 +129,7 @@ class BackendApiClient {
       logRequestResponse(
         requestId,
         result.status,
-        "Error",
+        LOG_LEVELS.ERROR,
         undefined,
         undefined,
         result.error || "Unknown error"
@@ -142,9 +145,9 @@ class BackendApiClient {
     try {
       const authHeaders = await this.getAuthHeaders();
       const { requestId } = createRequestContext(
-        "backend-api",
+        REQUEST_SOURCES.BACKEND_API,
         `${API_CONFIG.BACKEND_BASE_URL}${endpoint}`,
-        "GET",
+        HTTP_METHODS.GET,
         { ...this.buildAxiosConfig(config).headers, ...authHeaders } as Record<
           string,
           string
@@ -152,12 +155,11 @@ class BackendApiClient {
       );
 
       const axiosConfig = this.buildAxiosConfig(config);
-      // Add request tracking header and auth
       axiosConfig.headers = {
         ...axiosConfig.headers,
         ...authHeaders,
         "X-Request-ID": requestId,
-        "X-Request-Source": "backend-api",
+        "X-Request-Source": REQUEST_SOURCES.BACKEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.get(
@@ -167,7 +169,6 @@ class BackendApiClient {
 
       const result = this.handleResponse<T>(response);
 
-      // Log response
       logRequestResponse(
         requestId,
         response.status,
@@ -181,7 +182,6 @@ class BackendApiClient {
     } catch (error) {
       const result = this.handleError<T>(error);
 
-      // Try to extract request ID from error config if available
       let requestId = "unknown";
       if (
         axios.isAxiosError(error) &&
@@ -193,7 +193,7 @@ class BackendApiClient {
       logRequestResponse(
         requestId,
         result.status,
-        "Error",
+        LOG_LEVELS.ERROR,
         undefined,
         undefined,
         result.error || "Unknown error"
@@ -210,9 +210,9 @@ class BackendApiClient {
     try {
       const authHeaders = await this.getAuthHeaders();
       const { requestId } = createRequestContext(
-        "backend-api",
+        REQUEST_SOURCES.BACKEND_API,
         `${API_CONFIG.BACKEND_BASE_URL}${endpoint}`,
-        "PUT",
+        HTTP_METHODS.PUT,
         { ...this.buildAxiosConfig(config).headers, ...authHeaders } as Record<
           string,
           string
@@ -225,7 +225,7 @@ class BackendApiClient {
         ...axiosConfig.headers,
         ...authHeaders,
         "X-Request-ID": requestId,
-        "X-Request-Source": "backend-api",
+        "X-Request-Source": REQUEST_SOURCES.BACKEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.put(
@@ -257,7 +257,7 @@ class BackendApiClient {
       logRequestResponse(
         requestId,
         result.status,
-        "Error",
+        LOG_LEVELS.ERROR,
         undefined,
         undefined,
         result.error || "Unknown error"
@@ -273,9 +273,9 @@ class BackendApiClient {
     try {
       const authHeaders = await this.getAuthHeaders();
       const { requestId } = createRequestContext(
-        "backend-api",
+        REQUEST_SOURCES.BACKEND_API,
         `${API_CONFIG.BACKEND_BASE_URL}${endpoint}`,
-        "DELETE",
+        HTTP_METHODS.DELETE,
         { ...this.buildAxiosConfig(config).headers, ...authHeaders } as Record<
           string,
           string
@@ -287,7 +287,7 @@ class BackendApiClient {
         ...axiosConfig.headers,
         ...authHeaders,
         "X-Request-ID": requestId,
-        "X-Request-Source": "backend-api",
+        "X-Request-Source": REQUEST_SOURCES.BACKEND_API,
       };
 
       const response: AxiosResponse<T> = await this.client.delete(
@@ -318,7 +318,7 @@ class BackendApiClient {
       logRequestResponse(
         requestId,
         result.status,
-        "Error",
+        LOG_LEVELS.ERROR,
         undefined,
         undefined,
         result.error || "Unknown error"

@@ -11,7 +11,6 @@ export const API_CONFIG = {
   },
 } as const;
 
-// Backend API endpoints (for Next.js API routes → backend communication)
 const API_BASE_PATH = `/api/${API_CONFIG.API_VERSION}`;
 
 export const buildApiEndpoint = (path: string): string => {
@@ -30,22 +29,30 @@ export const API_ENDPOINTS = {
     LIST: buildApiEndpoint("/users"),
     DETAIL: (id: string) => buildApiEndpoint(`/users/${id}`),
     PROFILE: buildApiEndpoint("/users/profile"),
+    ACTIVATE: (id: string) => buildApiEndpoint(`/users/${id}/activate`),
+    DEACTIVATE: (id: string) => buildApiEndpoint(`/users/${id}/deactivate`),
+    ROLES: buildApiEndpoint("/user-roles"),
   },
   STATIONS: {
-    LIST: buildApiEndpoint("/stations"),
-    DETAIL: (id: string) => buildApiEndpoint(`/stations/${id}`),
-    CREATE: buildApiEndpoint("/stations"),
-    UPDATE: (id: string) => buildApiEndpoint(`/stations/${id}`),
-    DELETE: (id: string) => buildApiEndpoint(`/stations/${id}`),
-    SCHEDULE: (id: string) => buildApiEndpoint(`/stations/${id}/schedule`),
-    SLOTS: (id: string) => buildApiEndpoint(`/stations/${id}/slots`),
+    LIST: buildApiEndpoint("/charging-stations"),
+    DETAIL: (id: string) => buildApiEndpoint(`/charging-stations/${id}`),
+    CREATE: buildApiEndpoint("/charging-stations"),
+    UPDATE: (id: string) => buildApiEndpoint(`/charging-stations/${id}`),
+    DELETE: (id: string) => buildApiEndpoint(`/charging-stations/${id}`),
+    SCHEDULE: (id: string) =>
+      buildApiEndpoint(`/charging-stations/${id}/schedule`),
+    SLOTS: (id: string) => buildApiEndpoint(`/charging-stations/${id}/slots`),
   },
   EV_OWNERS: {
-    LIST: buildApiEndpoint("/ev-owners"),
-    DETAIL: (id: string) => buildApiEndpoint(`/ev-owners/${id}`),
-    CREATE: buildApiEndpoint("/ev-owners"),
-    UPDATE: (id: string) => buildApiEndpoint(`/ev-owners/${id}`),
-    DELETE: (id: string) => buildApiEndpoint(`/ev-owners/${id}`),
+    LIST: buildApiEndpoint("/evowners"),
+    DETAIL: (nic: string) => buildApiEndpoint(`/evowners/${nic}`),
+    CREATE: buildApiEndpoint("/evowners/register"),
+    UPDATE: (nic: string) => buildApiEndpoint(`/evowners/${nic}`),
+    DELETE: (nic: string) => buildApiEndpoint(`/evowners/${nic}`),
+    DEACTIVATE: (nic: string) =>
+      buildApiEndpoint(`/evowners/${nic}/deactivate`),
+    REACTIVATE: (nic: string) =>
+      buildApiEndpoint(`/evowners/${nic}/reactivate`),
   },
   BOOKINGS: {
     LIST: buildApiEndpoint("/bookings"),
@@ -53,11 +60,13 @@ export const API_ENDPOINTS = {
     CREATE: buildApiEndpoint("/bookings"),
     UPDATE: (id: string) => buildApiEndpoint(`/bookings/${id}`),
     DELETE: (id: string) => buildApiEndpoint(`/bookings/${id}`),
+    APPROVE: (id: string) => buildApiEndpoint(`/bookings/${id}/approve`),
+    CANCEL: (id: string) => buildApiEndpoint(`/bookings/${id}/cancel`),
+    REJECT: (id: string) => buildApiEndpoint(`/bookings/${id}/reject`),
   },
   HEALTH: buildApiEndpoint("/health"),
 } as const;
 
-// Frontend API endpoints (for frontend → Next.js API routes communication)
 export const FRONTEND_API_ENDPOINTS = {
   AUTH: {
     LOGIN: "/auth/login",
@@ -65,6 +74,17 @@ export const FRONTEND_API_ENDPOINTS = {
     LOGOUT: "/auth/logout",
     ME: "/auth/me",
     FORGOT_PASSWORD: "/auth/forgot-password",
+  },
+  USERS: {
+    LIST: "/users",
+    DETAIL: (id: string) => `/users/${id}`,
+    CREATE: "/users",
+    REGISTER: "/users/register",
+    UPDATE: (id: string) => `/users/${id}`,
+    DELETE: (id: string) => `/users/${id}`,
+    ACTIVATE: (id: string) => `/users/${id}/activate`,
+    DEACTIVATE: (id: string) => `/users/${id}/deactivate`,
+    ROLES: "/users/roles",
   },
   STATIONS: {
     LIST: "/stations",
@@ -83,6 +103,8 @@ export const FRONTEND_API_ENDPOINTS = {
     DELETE: (id: string) => `/ev-owners/${id}`,
     ACTIVATE: (id: string) => `/ev-owners/${id}/activate`,
     DEACTIVATE: (id: string) => `/ev-owners/${id}/deactivate`,
+    STATUS: (id: string) => `/ev-owners/${id}/status`,
+    BULK_STATUS: "/ev-owners/bulk-status",
   },
   BOOKINGS: {
     LIST: "/bookings",
@@ -91,6 +113,7 @@ export const FRONTEND_API_ENDPOINTS = {
     UPDATE: (id: string) => `/bookings/${id}`,
     DELETE: (id: string) => `/bookings/${id}`,
     APPROVE: (id: string) => `/bookings/${id}/approve`,
+    CANCEL: (id: string) => `/bookings/${id}/cancel`,
     REJECT: (id: string) => `/bookings/${id}/reject`,
   },
 } as const;

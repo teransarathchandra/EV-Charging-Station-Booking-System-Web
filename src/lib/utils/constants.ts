@@ -1,11 +1,7 @@
-/**
- * Shared constants for utility functions
- */
-
 export const VALIDATION_PATTERNS = {
   EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   PHONE: /^\+?[\d\s\-()]+$/,
-  NIC: /^(?:\d{9}[vVxX]|\d{12})$/, // Sri Lankan NIC format
+  NIC: /^(?:\d{9}[vVxX]|\d{12})$/,
 } as const;
 
 export const DATE_FORMATS = {

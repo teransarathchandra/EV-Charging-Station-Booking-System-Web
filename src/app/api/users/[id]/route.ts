@@ -9,20 +9,18 @@ import { API_ENDPOINTS } from "@/lib/api/config";
 import { updateUserSchema } from "@/lib/validations/user-schema";
 
 interface RouteContext {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 export async function PUT(request: NextRequest, context: RouteContext) {
   try {
-    const { id } = context.params;
+    const { id } = await context.params;
     const body = await request.json();
 
-    // Add the ID to the body for validation
     const dataWithId = { ...body, id };
 
-    // Validate request body
     const validationResult = updateUserSchema.safeParse(dataWithId);
     if (!validationResult.success) {
       const errorMessage = validationResult.error.issues

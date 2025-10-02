@@ -18,13 +18,13 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const body = await request.json();
 
     const { data, error, status } = await backendApi.put<ChargingStation>(
-      API_ENDPOINTS.STATIONS.SLOTS(id),
+      API_ENDPOINTS.STATIONS.UPDATE(id),
       body
     );
 
     if (error || !data) {
       return createErrorResponse(
-        error || "Failed to update station slots",
+        error || "Failed to update slot availability",
         status
       );
     }

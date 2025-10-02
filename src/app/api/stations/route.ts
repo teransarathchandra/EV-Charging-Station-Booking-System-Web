@@ -7,12 +7,12 @@ import {
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import type { ChargingStation, PaginatedResponse } from "@/types";
+import { CreateStationSchema } from "@/types/station";
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
 
-    // Forward all query parameters to backend
     const backendParams = new URLSearchParams();
     searchParams.forEach((value, key) => {
       backendParams.set(key, value);
@@ -37,9 +37,23 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
+    const validationResult = CreateStationSchema.safeParse(body);
+    if (!validationResult.success) {
+      const errorMessage = validationResult.error.issues
+        .map((issue: { message: string }) => issue.message)
+        .join(", ");
+      return createErrorResponse(errorMessage, 400);
+    }
+
+    const stationData = {
+      ...validationResult.data,
+      stationType: validationResult.data.type,
+      createdBy: "507f1f77bcf86cd799439011",
+    };
+
     const { data, error, status } = await backendApi.post<ChargingStation>(
       API_ENDPOINTS.STATIONS.CREATE,
-      body
+      stationData
     );
 
     if (error || !data) {

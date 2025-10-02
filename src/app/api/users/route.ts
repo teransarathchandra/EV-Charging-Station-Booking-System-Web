@@ -6,13 +6,11 @@ import {
   createSuccessResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
-import { createUserSchema } from "@/lib/validations/user-schema";
 
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
 
-    // Extract query parameters
     const page = searchParams.get("page") || "1";
     const pageSize = searchParams.get("pageSize") || "10";
     const search = searchParams.get("search") || undefined;
@@ -21,7 +19,6 @@ export async function GET(request: NextRequest) {
     const sortBy = searchParams.get("sortBy") || undefined;
     const sortOrder = searchParams.get("sortOrder") || "asc";
 
-    // Build backend URL
     const backendParams = new URLSearchParams();
     backendParams.set("page", page);
     backendParams.set("pageSize", pageSize);
@@ -59,7 +56,6 @@ export async function GET(request: NextRequest) {
       return createErrorResponse(error || "Failed to fetch users", status);
     }
 
-    // Transform backend response to frontend format if needed
     const transformedData = {
       data: data.data.map(user => ({
         id: user.id,
@@ -87,37 +83,6 @@ export async function GET(request: NextRequest) {
     return createSuccessResponse(transformedData);
   } catch (error) {
     console.error("Users API error:", error);
-    return createErrorResponse("An unexpected error occurred", 500);
-  }
-}
-
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-
-    // Validate request body
-    const validationResult = createUserSchema.safeParse(body);
-    if (!validationResult.success) {
-      const errorMessage = validationResult.error.issues
-        .map(issue => `${issue.path.join(".")}: ${issue.message}`)
-        .join(", ");
-      return createErrorResponse(errorMessage, 400);
-    }
-
-    const userData = validationResult.data;
-
-    const { data, error, status } = await backendApi.post(
-      API_ENDPOINTS.USERS.REGISTER,
-      userData
-    );
-
-    if (error || !data) {
-      return createErrorResponse(error || "Failed to create user", status);
-    }
-
-    return createSuccessResponse(data);
-  } catch (error) {
-    console.error("Create user API error:", error);
     return createErrorResponse("An unexpected error occurred", 500);
   }
 }

@@ -21,8 +21,8 @@ class NetworkMonitor {
 
   private constructor(monitorConfig: Partial<NetworkMonitorConfig> = {}) {
     this.config = {
-      enabled: true, // Always enable for production console logging
-      maxRequests: config.isDevelopment ? 100 : 50, // Fewer requests stored in production
+      enabled: true,
+      maxRequests: config.isDevelopment ? 100 : 50,
       persistLogs: false,
       showInConsole: true,
       ...monitorConfig,
@@ -42,29 +42,24 @@ class NetworkMonitor {
     return NetworkMonitor.instance;
   }
 
-  // Detect if we're running on server or client
   private getEnvironment(): "server" | "client" {
     return typeof window === "undefined" ? "server" : "client";
   }
 
-  // Generate unique request ID with environment prefix
   generateRequestId(): string {
     const env = this.getEnvironment();
     const id = nanoid(8);
     return `${env}-${id}`;
   }
 
-  // Add request interceptor
   addRequestInterceptor(interceptor: RequestInterceptor): void {
     this.requestInterceptors.push(interceptor);
   }
 
-  // Add response interceptor
   addResponseInterceptor(interceptor: ResponseInterceptor): void {
     this.responseInterceptors.push(interceptor);
   }
 
-  // Log request start
   logRequest(
     requestId: string,
     source: "frontend-api" | "backend-api",
@@ -92,7 +87,6 @@ class NetworkMonitor {
       startTime: Date.now(),
     };
 
-    // Cleanup old requests if we exceed max
     if (this.state.requests.size >= this.config.maxRequests) {
       const oldestKey = this.state.requests.keys().next().value;
       if (oldestKey) {
@@ -102,7 +96,6 @@ class NetworkMonitor {
 
     this.state.requests.set(requestId, entry);
 
-    // Execute request interceptors
     this.requestInterceptors.forEach(interceptor => {
       try {
         interceptor(context);
@@ -111,12 +104,10 @@ class NetworkMonitor {
       }
     });
 
-    // Console logging
     if (this.config.showInConsole) {
       const envIcon = context.environment === "server" ? "🔄" : "🌐";
       const sourceIcon = source === "backend-api" ? "🔗" : "📱";
 
-      // Verbose mode shows full details, normal mode shows just the request
       if (config.features.enableVerboseLogging) {
         console.group(
           `${envIcon} ${sourceIcon} [${context.environment.toUpperCase()}] ${method.toUpperCase()} ${url}`
@@ -133,7 +124,6 @@ class NetworkMonitor {
         }
         console.groupEnd();
       } else {
-        // Simple one-line log for normal mode
         console.log(
           `${envIcon} ${sourceIcon} [${source.toUpperCase()}] ${method.toUpperCase()} ${url}`
         );
@@ -141,7 +131,6 @@ class NetworkMonitor {
     }
   }
 
-  // Log response completion
   logResponse(
     requestId: string,
     status: number,
@@ -175,7 +164,6 @@ class NetworkMonitor {
 
     this.state.requests.set(requestId, entry);
 
-    // Execute response interceptors
     this.responseInterceptors.forEach(interceptor => {
       try {
         interceptor(requestId, response);
@@ -184,14 +172,12 @@ class NetworkMonitor {
       }
     });
 
-    // Console logging
     if (this.config.showInConsole) {
       const statusIcon =
         status >= 200 && status < 300 ? "✅" : status >= 400 ? "❌" : "⚠️";
       const envIcon = entry.request.environment === "server" ? "🔄" : "🌐";
       const sourceIcon = entry.request.source === "backend-api" ? "🔗" : "📱";
 
-      // Verbose mode shows full details, normal mode shows compact response
       if (config.features.enableVerboseLogging) {
         console.group(
           `${statusIcon} ${envIcon} ${sourceIcon} [${entry.request.environment.toUpperCase()}] ${status} ${entry.request.method} ${entry.request.url} (${responseTime}ms)`
@@ -200,7 +186,6 @@ class NetworkMonitor {
         console.log("Status:", `${status} ${statusText}`);
         console.log("Response Time:", `${responseTime}ms`);
         if (error) {
-          // Don't log authentication errors as errors in console - they're expected
           const isAuthError =
             status === 401 || error.toLowerCase().includes("not authenticated");
           if (isAuthError) {
@@ -217,14 +202,12 @@ class NetworkMonitor {
         }
         console.groupEnd();
       } else {
-        // Simple one-line log for normal mode
         const errorMsg = error ? ` - ${error}` : "";
         const isAuthError =
           status === 401 ||
           (error && error.toLowerCase().includes("not authenticated"));
 
         if (isAuthError) {
-          // Don't log auth errors in simple mode - they're expected
           return;
         }
 
@@ -233,7 +216,6 @@ class NetworkMonitor {
             `${statusIcon} ${envIcon} ${sourceIcon} [${entry.request.source.toUpperCase()}] ${status} ${entry.request.method} ${entry.request.url} (${responseTime}ms)${errorMsg}`
           );
         } else if (config.features.enableVerboseLogging || status >= 300) {
-          // Only show successful requests in verbose mode or if they're redirects
           console.log(
             `${statusIcon} ${envIcon} ${sourceIcon} [${entry.request.source.toUpperCase()}] ${status} ${entry.request.method} ${entry.request.url} (${responseTime}ms)`
           );
@@ -242,12 +224,10 @@ class NetworkMonitor {
     }
   }
 
-  // Get all requests
   getRequests(): RequestMonitoringEntry[] {
     return Array.from(this.state.requests.values());
   }
 
-  // Get filtered requests
   getFilteredRequests(): RequestMonitoringEntry[] {
     const requests = this.getRequests();
     const { filters } = this.state;
@@ -269,36 +249,29 @@ class NetworkMonitor {
     });
   }
 
-  // Set filters
   setFilters(filters: NetworkMonitorState["filters"]): void {
     this.state.filters = { ...filters };
   }
 
-  // Clear all requests
   clearRequests(): void {
     this.state.requests.clear();
   }
 
-  // Toggle monitoring
   setEnabled(enabled: boolean): void {
     this.state.isEnabled = enabled;
   }
 
-  // Get current state
   getState(): NetworkMonitorState {
     return { ...this.state };
   }
 
-  // Get request by ID
   getRequest(requestId: string): RequestMonitoringEntry | undefined {
     return this.state.requests.get(requestId);
   }
 
-  // Export requests as JSON (for debugging)
   exportRequests(): string {
     const requests = this.getRequests().map(entry => ({
       ...entry,
-      // Convert Map to object for JSON serialization
       request: { ...entry.request },
       response: entry.response ? { ...entry.response } : undefined,
     }));
@@ -309,7 +282,6 @@ class NetworkMonitor {
 
 export const networkMonitor = NetworkMonitor.getInstance();
 
-// Utility functions for creating request context
 export const createRequestContext = (
   source: "frontend-api" | "backend-api",
   url: string,

@@ -11,7 +11,6 @@ export function useLogin() {
       const result = await frontendApi.login(credentials);
 
       if (result.error) {
-        // Create enhanced error with status information
         const errorMessage = `${result.error}${result.status ? ` (status: ${result.status})` : ""}`;
         throw new Error(errorMessage);
       }
@@ -19,13 +18,10 @@ export function useLogin() {
       return result.data;
     },
     onSuccess: data => {
-      // Cache the user data immediately after successful login
-      // This prevents the need to refetch user data on dashboard load
       if (data && typeof data === "object" && "user" in data) {
         queryClient.setQueryData(["user"], data.user);
       }
 
-      // Also invalidate to ensure fresh data is fetched next time
       queryClient.invalidateQueries({ queryKey: ["user"] });
     },
   });
@@ -51,18 +47,18 @@ export function useUser() {
 
       if (result.error) {
         if (result.status === 401) {
-          return null; // User not authenticated
+          return null;
         }
         throw new Error(result.error || "Failed to fetch user data");
       }
 
       return result.data as User;
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes (renamed from cacheTime)
-    retry: false, // Don't retry on auth failures
-    refetchOnWindowFocus: false, // Don't refetch when window regains focus
-    refetchOnMount: false, // Don't always refetch on mount if we have cached data
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 }
 export function useLogout() {
@@ -77,9 +73,7 @@ export function useLogout() {
       }
     },
     onSuccess: () => {
-      // Clear all queries and reset cache
       queryClient.clear();
-      // This will trigger a redirect to login page in the AuthProvider
     },
   });
 }

@@ -30,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { EV_OWNER_STATUS_FILTERS } from "@/constants";
 import { useTableColumns } from "@/hooks/use-data-table";
 import {
   useEvOwners,
@@ -84,24 +85,30 @@ export default function EvOwnersPage() {
       ),
     }),
     createColumn("phone", "Phone", {
-      width: "140px",
-      render: value => formatPhoneNumber(value as string),
+      render: (_value, row) => {
+        const evOwner = row as unknown as Record<string, unknown>;
+        const phoneNumber =
+          (evOwner.phoneNumber as string) ||
+          (evOwner.PhoneNumber as string) ||
+          (evOwner.phone as string) ||
+          "";
+        return formatPhoneNumber(phoneNumber);
+      },
     }),
-    createStatusColumn("status", "Status", value => (
-      <StatusBadge status={value as EvOwnerStatus} />
-    )),
+    createStatusColumn("status", "Status", (_value, row) => {
+      const evOwner = row as unknown as Record<string, unknown>;
+      const isActive =
+        (evOwner.isActive as boolean) || (evOwner.IsActive as boolean) || false;
+      const status = isActive ? EvOwnerStatus.ACTIVE : EvOwnerStatus.INACTIVE;
+      return <StatusBadge status={status} />;
+    }),
   ];
   const filters: TableFilter[] = [
     {
       key: "status",
       label: "Status",
       type: "select",
-      options: [
-        { label: "Active", value: EvOwnerStatus.ACTIVE },
-        { label: "Inactive", value: EvOwnerStatus.INACTIVE },
-        { label: "Deactivated", value: EvOwnerStatus.DEACTIVATED },
-        { label: "Reactivated", value: EvOwnerStatus.REACTIVATED },
-      ],
+      options: EV_OWNER_STATUS_FILTERS.slice(0, 2),
     },
   ];
   const handleSearch = (value: string) => {
