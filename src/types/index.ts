@@ -67,21 +67,18 @@ export interface EvOwner {
 }
 export interface Booking {
   id: string;
-  evOwnerId: string;
-  evOwnerName: string;
-  evOwnerNic: string;
-  stationId: string;
-  stationName: string;
-  stationLocation: string;
-  slotNumber: number;
-  reservationDate: string;
-  reservationTime: string;
-  duration: number;
+  evOwnerNIC: string;
+  chargingStationId: string;
+  chargingStationName?: string;
+  bookingDate: string;
+  reservationDateTime: string;
   status: BookingStatus;
-  createdAt: string;
-  updatedAt: string;
   qrCode?: string;
-  notes?: string;
+  createdDate: string;
+  updatedDate?: string;
+  cancelledDate?: string;
+  cancelledBy?: string;
+  canBeModified?: boolean;
 }
 export interface ApiResponse<T> {
   data: T;

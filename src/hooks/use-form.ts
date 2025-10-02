@@ -14,10 +14,11 @@ export function useCreateEvOwnerForm() {
   return useForm({
     resolver: zodResolver(createEvOwnerSchema),
     defaultValues: {
-      name: "",
+      firstName: "",
+      lastName: "",
       email: "",
-      phone: "",
-      address: "",
+      phoneNumber: "",
+      password: "",
       nic: "",
     },
   });
@@ -27,10 +28,10 @@ export function useUpdateEvOwnerForm() {
     resolver: zodResolver(updateEvOwnerSchema),
     defaultValues: {
       id: "",
-      name: "",
+      firstName: "",
+      lastName: "",
       email: "",
-      phone: "",
-      address: "",
+      phoneNumber: "",
       nic: "",
       status: "ACTIVE" as const,
     },

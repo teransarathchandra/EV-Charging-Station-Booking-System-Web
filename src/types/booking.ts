@@ -1,77 +1,68 @@
 import { z } from "zod";
+
 export enum BookingStatus {
-  PENDING = "PENDING",
-  APPROVED = "APPROVED",
-  REJECTED = "REJECTED",
-  COMPLETED = "COMPLETED",
-  CANCELLED = "CANCELLED",
+  PENDING = "Pending",
+  APPROVED = "Approved",
+  CANCELLED = "Cancelled",
+  COMPLETED = "Completed",
+  IN_PROGRESS = "InProgress",
 }
+
 export interface Booking {
   id: string;
-  evOwnerId: string;
-  evOwnerName: string;
-  evOwnerNic: string;
-  stationId: string;
-  stationName: string;
-  stationLocation: string;
-  slotNumber: number;
-  reservationDate: string;
-  reservationTime: string;
-  duration: number;
+  evOwnerNIC: string;
+  chargingStationId: string;
+  chargingStationName: string;
+  bookingDate: string;
+  reservationDateTime: string;
   status: BookingStatus;
-  createdAt: string;
-  updatedAt: string;
   qrCode?: string;
-  notes?: string;
+  createdDate: string;
+  updatedDate?: string;
+  cancelledDate?: string;
+  cancelledBy?: string;
+  canBeModified: boolean;
 }
+
 export interface CreateBookingRequest {
-  evOwnerId: string;
-  stationId: string;
-  slotNumber: number;
-  reservationDate: string;
-  reservationTime: string;
-  duration: number;
-  notes?: string;
+  evOwnerNIC: string;
+  chargingStationId: string;
+  reservationDateTime: string;
 }
+
 export interface UpdateBookingRequest {
-  reservationDate?: string;
-  reservationTime?: string;
-  duration?: number;
-  notes?: string;
+  reservationDateTime?: string;
 }
+
 export interface BookingFilters {
   status?: BookingStatus;
-  evOwnerId?: string;
-  stationId?: string;
-  dateFrom?: string;
-  dateTo?: string;
+  evOwnerNIC?: string;
+  chargingStationId?: string;
+  fromDate?: string;
+  toDate?: string;
 }
+
 export const createBookingSchema = z.object({
-  evOwnerId: z.string().min(1, "EV Owner is required"),
-  stationId: z.string().min(1, "Station is required"),
-  slotNumber: z.number().min(1, "Slot number is required"),
+  evOwnerNIC: z.string().min(1, "EV Owner NIC is required"),
+  chargingStationId: z.string().min(1, "Charging Station is required"),
+  reservationDateTime: z.string().min(1, "Reservation date/time is required"),
+});
+
+// Extended schema for the form with additional UI fields
+export const createBookingFormSchema = z.object({
+  evOwnerNIC: z.string().min(1, "EV Owner NIC is required"),
+  chargingStationId: z.string().min(1, "Charging Station is required"),
   reservationDate: z.string().min(1, "Reservation date is required"),
-  reservationTime: z
-    .string()
-    .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format"),
-  duration: z
-    .number()
-    .min(15, "Minimum duration is 15 minutes")
-    .max(480, "Maximum duration is 8 hours"),
+  reservationTime: z.string().min(1, "Reservation time is required"),
+  slotNumber: z.number().min(1, "Slot number is required"),
+  duration: z.number().min(15, "Duration must be at least 15 minutes"),
   notes: z.string().optional(),
 });
+
 export const updateBookingSchema = z.object({
-  reservationDate: z.string().optional(),
-  reservationTime: z
-    .string()
-    .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format")
-    .optional(),
-  duration: z
-    .number()
-    .min(15, "Minimum duration is 15 minutes")
-    .max(480, "Maximum duration is 8 hours")
-    .optional(),
-  notes: z.string().optional(),
+  reservationDateTime: z.string().optional(),
 });
+
 export type CreateBookingFormData = z.infer<typeof createBookingSchema>;
+export type CreateBookingFormUIData = z.infer<typeof createBookingFormSchema>;
 export type UpdateBookingFormData = z.infer<typeof updateBookingSchema>;

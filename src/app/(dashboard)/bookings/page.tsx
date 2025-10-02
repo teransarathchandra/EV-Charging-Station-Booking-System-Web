@@ -44,10 +44,6 @@ import { BookingStatus, type Booking } from "@/types";
 const BOOKING_STATUS_LABELS = {
   [BookingStatus.PENDING]: { label: "Pending", variant: "secondary" as const },
   [BookingStatus.APPROVED]: { label: "Approved", variant: "default" as const },
-  [BookingStatus.REJECTED]: {
-    label: "Rejected",
-    variant: "destructive" as const,
-  },
   [BookingStatus.COMPLETED]: {
     label: "Completed",
     variant: "outline" as const,
@@ -56,9 +52,9 @@ const BOOKING_STATUS_LABELS = {
     label: "Cancelled",
     variant: "destructive" as const,
   },
-  [BookingStatus.NO_SHOW]: {
-    label: "No Show",
-    variant: "destructive" as const,
+  [BookingStatus.IN_PROGRESS]: {
+    label: "In Progress",
+    variant: "default" as const,
   },
 };
 export default function BookingsPage() {
@@ -117,20 +113,12 @@ export default function BookingsPage() {
     }
   };
   const canModifyBooking = (booking: Booking): boolean => {
-    const reservationDateTime = new Date(
-      `${booking.reservationDate}T${booking.reservationTime}`
-    );
+    const reservationDateTime = new Date(booking.reservationDateTime);
     const now = new Date();
     const twelveHoursFromNow = new Date(now.getTime() + 12 * 60 * 60 * 1000);
     return reservationDateTime > twelveHoursFromNow;
   };
-  const formatDuration = (minutes: number): string => {
-    const hours = Math.floor(minutes / 60);
-    const remainingMinutes = minutes % 60;
-    if (hours === 0) return `${remainingMinutes}m`;
-    if (remainingMinutes === 0) return `${hours}h`;
-    return `${hours}h ${remainingMinutes}m`;
-  };
+
   if (error) {
     return (
       <Card>
@@ -249,14 +237,12 @@ export default function BookingsPage() {
                     <TableRow key={booking.id}>
                       <TableCell className={TABLE_ALIGNMENT.LEFT}>
                         <div className="space-y-1">
-                          <div className="font-medium">#{booking.id}</div>
-                          <div className="text-muted-foreground text-sm">
-                            Slot {booking.slotNumber} •{" "}
-                            {formatDuration(booking.duration)}
+                          <div className="font-medium">
+                            #{booking.id.slice(-8)}
                           </div>
                           {booking.qrCode && (
                             <div className="text-xs text-blue-600">
-                              QR: {booking.qrCode}
+                              QR: {booking.qrCode.slice(-8)}
                             </div>
                           )}
                         </div>
@@ -265,12 +251,10 @@ export default function BookingsPage() {
                         <div className="space-y-1">
                           <div className="flex items-center gap-1">
                             <User className="h-3 w-3" />
-                            <span className="font-medium">
-                              {booking.evOwnerName}
-                            </span>
+                            <span className="font-medium">EV Owner</span>
                           </div>
                           <div className="text-muted-foreground text-sm">
-                            NIC: {booking.evOwnerNic}
+                            NIC: {booking.evOwnerNIC}
                           </div>
                         </div>
                       </TableCell>
@@ -279,12 +263,12 @@ export default function BookingsPage() {
                           <div className="flex items-center gap-1">
                             <Zap className="h-3 w-3" />
                             <span className="font-medium">
-                              {booking.stationName}
+                              {booking.chargingStationName}
                             </span>
                           </div>
                           <div className="text-muted-foreground flex items-center gap-1 text-sm">
                             <MapPin className="h-3 w-3" />
-                            {booking.stationLocation}
+                            Station ID: {booking.chargingStationId.slice(-8)}
                           </div>
                         </div>
                       </TableCell>
@@ -293,22 +277,29 @@ export default function BookingsPage() {
                           <div className="flex items-center gap-1">
                             <CalendarIcon className="h-3 w-3" />
                             <span className="font-medium">
-                              {booking.reservationDate}
+                              {new Date(
+                                booking.reservationDateTime
+                              ).toLocaleDateString()}
                             </span>
                           </div>
                           <div className="text-muted-foreground flex items-center gap-1 text-sm">
                             <Clock className="h-3 w-3" />
-                            {booking.reservationTime}
+                            {new Date(
+                              booking.reservationDateTime
+                            ).toLocaleTimeString()}
                           </div>
                         </div>
                       </TableCell>
                       <TableCell className={TABLE_ALIGNMENT.CENTER}>
                         <Badge
                           variant={
-                            BOOKING_STATUS_LABELS[booking.status].variant
+                            BOOKING_STATUS_LABELS[booking.status]?.variant ||
+                            "secondary"
                           }
                         >
-                          {BOOKING_STATUS_LABELS[booking.status].label}
+                          {BOOKING_STATUS_LABELS[booking.status]?.label ||
+                            booking.status ||
+                            "Unknown"}
                         </Badge>
                       </TableCell>
                       <TableCell className={TABLE_ALIGNMENT.RIGHT}>

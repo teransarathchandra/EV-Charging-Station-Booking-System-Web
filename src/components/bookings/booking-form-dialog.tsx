@@ -48,7 +48,13 @@ import {
   useStations,
   bookingValidation,
 } from "@/hooks";
-import { createBookingSchema, type CreateBookingFormData } from "@/types";
+import {
+  createBookingFormSchema,
+  type CreateBookingFormUIData,
+  type EvOwner,
+  type ChargingStation,
+} from "@/types";
+
 export function BookingFormDialog() {
   const [isOpen, setIsOpen] = useState(false);
   const { data: evOwnersResponse } = useEvOwners({ limit: 100 });
@@ -56,11 +62,12 @@ export function BookingFormDialog() {
   const evOwners = evOwnersResponse?.data || [];
   const stations = stationsResponse?.data || [];
   const createBooking = useCreateBooking();
-  const form = useForm<CreateBookingFormData>({
-    resolver: zodResolver(createBookingSchema),
+
+  const form = useForm<CreateBookingFormUIData>({
+    resolver: zodResolver(createBookingFormSchema),
     defaultValues: {
-      evOwnerId: "",
-      stationId: "",
+      evOwnerNIC: "",
+      chargingStationId: "",
       slotNumber: 1,
       reservationDate: "",
       reservationTime: "",
@@ -68,13 +75,15 @@ export function BookingFormDialog() {
       notes: "",
     },
   });
-  const handleSubmit = async (data: CreateBookingFormData) => {
+
+  const handleSubmit = async (data: CreateBookingFormUIData) => {
     if (!bookingValidation.isWithinSevenDays(data.reservationDate)) {
       form.setError("reservationDate", {
         message: "Booking must be within 7 days from today",
       });
       return;
     }
+
     const reservationDateTime = new Date(
       `${data.reservationDate}T${data.reservationTime}`
     );
@@ -85,15 +94,26 @@ export function BookingFormDialog() {
       });
       return;
     }
+
     try {
-      await createBooking.mutateAsync(data);
+      // Convert form data to API format
+      const bookingData = {
+        evOwnerNIC: data.evOwnerNIC,
+        chargingStationId: data.chargingStationId,
+        reservationDateTime: reservationDateTime.toISOString(),
+      };
+
+      await createBooking.mutateAsync(bookingData);
       setIsOpen(false);
       form.reset();
     } catch (error) {
       console.error("Failed to create booking:", error);
     }
   };
-  const selectedStation = stations.find(s => s.id === form.watch("stationId"));
+
+  const selectedStation = stations.find(
+    (s: ChargingStation) => s.id === form.watch("chargingStationId")
+  );
   const maxSlots = selectedStation?.totalSlots || 1;
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -126,7 +146,7 @@ export function BookingFormDialog() {
               {}
               <FormField
                 control={form.control}
-                name="evOwnerId"
+                name="evOwnerNIC"
                 render={({ field }) => (
                   <FormItem className="space-y-3">
                     <FormLabel className="flex items-center gap-2 text-sm font-medium">
@@ -140,8 +160,8 @@ export function BookingFormDialog() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {evOwners.map(owner => (
-                          <SelectItem key={owner.id} value={owner.id}>
+                        {evOwners.map((owner: EvOwner) => (
+                          <SelectItem key={owner.id} value={owner.nic}>
                             {owner.firstName} {owner.lastName} ({owner.nic})
                           </SelectItem>
                         ))}
@@ -154,7 +174,7 @@ export function BookingFormDialog() {
               {}
               <FormField
                 control={form.control}
-                name="stationId"
+                name="chargingStationId"
                 render={({ field }) => (
                   <FormItem className="space-y-3">
                     <FormLabel className="flex items-center gap-2 text-sm font-medium">
@@ -168,7 +188,7 @@ export function BookingFormDialog() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {stations.map(station => (
+                        {stations.map((station: ChargingStation) => (
                           <SelectItem key={station.id} value={station.id!}>
                             {station.name} - {station.location.city}
                           </SelectItem>
