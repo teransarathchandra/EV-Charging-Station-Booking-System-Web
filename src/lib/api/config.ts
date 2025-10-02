@@ -82,7 +82,7 @@ export const FRONTEND_API_ENDPOINTS = {
     DELETE: (id: string) => `/users/${id}`,
     ACTIVATE: (id: string) => `/users/${id}/activate`,
     DEACTIVATE: (id: string) => `/users/${id}/deactivate`,
-    ROLES: "users/roles",
+    ROLES: "user-roles",
   },
   STATIONS: {
     LIST: "/stations",

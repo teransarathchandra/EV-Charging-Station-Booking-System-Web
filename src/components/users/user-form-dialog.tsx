@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, User, Mail, Lock, UserPlus, Edit } from "lucide-react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   useCreateUser,
   useUpdateUser,
+  useUserRoles,
   type SystemUser,
 } from "@/hooks/use-users";
 import {
@@ -50,19 +52,6 @@ interface UserFormDialogProps {
   onSuccess?: () => void;
 }
 
-const USER_ROLES = [
-  {
-    id: "backoffice",
-    name: "Backoffice",
-    description: "Full system administration",
-  },
-  {
-    id: "station_operator",
-    name: "Station Operator",
-    description: "Limited station management",
-  },
-];
-
 export function UserFormDialog({
   open,
   onOpenChange,
@@ -73,28 +62,43 @@ export function UserFormDialog({
   const isEditing = !!user;
   const createMutation = useCreateUser();
   const updateMutation = useUpdateUser();
+  const { data: userRoles, isLoading: rolesLoading } = useUserRoles();
 
   const form = useForm<CreateUserInput | UpdateUserInput>({
     resolver: zodResolver(isEditing ? updateUserSchema : createUserSchema),
-    defaultValues: isEditing
-      ? {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          roleId: user.roleId,
-          password: "",
-          confirmPassword: "",
-        }
-      : {
-          email: "",
-          firstName: "",
-          lastName: "",
-          password: "",
-          confirmPassword: "",
-          roleId: "",
-        },
+    defaultValues: {
+      email: "",
+      firstName: "",
+      lastName: "",
+      password: "",
+      confirmPassword: "",
+      roleId: "",
+    },
   });
+
+  // Update form values when user prop changes (for editing)
+  useEffect(() => {
+    if (isEditing && user && open) {
+      form.reset({
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        roleId: user.roleId,
+        password: "",
+        confirmPassword: "",
+      });
+    } else if (!isEditing && open) {
+      form.reset({
+        email: "",
+        firstName: "",
+        lastName: "",
+        password: "",
+        confirmPassword: "",
+        roleId: "",
+      });
+    }
+  }, [user, isEditing, open, form]);
 
   const onSubmit = async (data: CreateUserInput | UpdateUserInput) => {
     try {
@@ -235,7 +239,7 @@ export function UserFormDialog({
                   <FormLabel>Role</FormLabel>
                   <Select
                     defaultValue={field.value}
-                    disabled={isLoading}
+                    disabled={isLoading || rolesLoading}
                     onValueChange={field.onChange}
                   >
                     <FormControl>
@@ -244,16 +248,24 @@ export function UserFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {USER_ROLES.map(role => (
+                      {userRoles?.map(role => (
                         <SelectItem key={role.id} value={role.id}>
                           <div className="flex flex-col">
                             <span>{role.name}</span>
-                            <span className="text-muted-foreground text-xs">
-                              {role.description}
-                            </span>
+                            {role.description && (
+                              <span className="text-muted-foreground text-xs">
+                                {role.description}
+                              </span>
+                            )}
                           </div>
                         </SelectItem>
-                      ))}
+                      )) || (
+                        <SelectItem disabled value="">
+                          {rolesLoading
+                            ? "Loading roles..."
+                            : "No roles available"}
+                        </SelectItem>
+                      )}
                     </SelectContent>
                   </Select>
                   <FormDescription>
