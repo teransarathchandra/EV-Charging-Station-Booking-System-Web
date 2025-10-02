@@ -31,13 +31,14 @@ export const API_ENDPOINTS = {
     PROFILE: buildApiEndpoint("/users/profile"),
   },
   STATIONS: {
-    LIST: buildApiEndpoint("/stations"),
-    DETAIL: (id: string) => buildApiEndpoint(`/stations/${id}`),
-    CREATE: buildApiEndpoint("/stations"),
-    UPDATE: (id: string) => buildApiEndpoint(`/stations/${id}`),
-    DELETE: (id: string) => buildApiEndpoint(`/stations/${id}`),
-    SCHEDULE: (id: string) => buildApiEndpoint(`/stations/${id}/schedule`),
-    SLOTS: (id: string) => buildApiEndpoint(`/stations/${id}/slots`),
+    LIST: buildApiEndpoint("/charging-stations"),
+    DETAIL: (id: string) => buildApiEndpoint(`/charging-stations/${id}`),
+    CREATE: buildApiEndpoint("/charging-stations"),
+    UPDATE: (id: string) => buildApiEndpoint(`/charging-stations/${id}`),
+    DELETE: (id: string) => buildApiEndpoint(`/charging-stations/${id}`),
+    SCHEDULE: (id: string) =>
+      buildApiEndpoint(`/charging-stations/${id}/schedule`),
+    SLOTS: (id: string) => buildApiEndpoint(`/charging-stations/${id}/slots`),
   },
   EV_OWNERS: {
     LIST: buildApiEndpoint("/evowners"),
