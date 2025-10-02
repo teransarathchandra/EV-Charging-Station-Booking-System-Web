@@ -31,6 +31,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   useUsers,
   useChangeUserStatus,
+  useUserRoles,
   type SystemUser,
   type UserSearchParams,
 } from "@/hooks/use-users";
@@ -64,6 +65,7 @@ export default function UsersPage() {
   const { toast } = useToast();
   const { user: currentUser } = useAuth();
   const { data, isLoading, error, refetch } = useUsers(searchParams);
+  const { data: userRoles } = useUserRoles();
   const changeStatusMutation = useChangeUserStatus();
 
   const { createColumn, createStatusColumn } = useTableColumns<SystemUser>();
@@ -97,7 +99,10 @@ export default function UsersPage() {
       key: "role",
       label: "Role",
       type: "select",
-      options: [
+      options: userRoles?.map(role => ({
+        label: role.name,
+        value: role.name,
+      })) || [
         { label: "Backoffice", value: "Backoffice" },
         { label: "Station Operator", value: "StationOperator" },
       ],

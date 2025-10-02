@@ -18,6 +18,14 @@ export interface SystemUser {
   assignedStationsCount: number;
 }
 
+export interface UserRole {
+  id: string;
+  name: string;
+  description?: string;
+  isActive: boolean;
+  createdDate: string;
+}
+
 export interface CreateUserInput {
   email: string;
   firstName: string;
@@ -189,5 +197,24 @@ export function useDeleteUser() {
         queryKey: queryKeys.users.detail(variables),
       });
     },
+  });
+}
+
+export function useUserRoles() {
+  return useQuery({
+    queryKey: queryKeys.userRoles.all(),
+    queryFn: async () => {
+      const response = await frontendApi.get<UserRole[]>(
+        FRONTEND_API_ENDPOINTS.USERS.ROLES
+      );
+
+      if (response.error) {
+        throw new Error(response.error);
+      }
+
+      return response.data;
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes - roles don't change frequently
+    gcTime: 10 * 60 * 1000, // 10 minutes
   });
 }
