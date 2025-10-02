@@ -9,7 +9,7 @@ import { API_ENDPOINTS } from "@/lib/api/config";
 import { EvOwnerStatus } from "@/types";
 
 interface RouteParams {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export async function PUT(
@@ -17,7 +17,7 @@ export async function PUT(
   { params }: RouteParams
 ): Promise<Response> {
   try {
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
     const { status } = body;
 

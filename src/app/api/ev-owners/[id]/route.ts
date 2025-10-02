@@ -10,7 +10,7 @@ import type { EvOwner } from "@/types";
 import { updateEvOwnerSchema } from "@/types/ev-owner";
 
 interface RouteParams {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export async function GET(
@@ -18,7 +18,7 @@ export async function GET(
   { params }: RouteParams
 ): Promise<Response> {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     const { data, error, status } = await backendApi.get<EvOwner>(
       API_ENDPOINTS.EV_OWNERS.DETAIL(id)
@@ -40,7 +40,7 @@ export async function PUT(
   { params }: RouteParams
 ): Promise<Response> {
   try {
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
 
     // Validate request body
@@ -76,7 +76,7 @@ export async function DELETE(
   { params }: RouteParams
 ): Promise<Response> {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     const { data, error, status } = await backendApi.delete(
       API_ENDPOINTS.EV_OWNERS.DELETE(id)

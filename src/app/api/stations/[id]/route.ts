@@ -6,10 +6,7 @@ import {
   createSuccessResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
-import {
-  transformStationResponse,
-  type BackendStation,
-} from "@/lib/api/station-transformer";
+import type { ChargingStation } from "@/types";
 import { UpdateStationSchema } from "@/types/station";
 
 interface RouteParams {
@@ -20,7 +17,7 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
 
-    const { data, error, status } = await backendApi.get<BackendStation>(
+    const { data, error, status } = await backendApi.get<ChargingStation>(
       API_ENDPOINTS.STATIONS.DETAIL(id)
     );
 
@@ -28,10 +25,8 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
       return createErrorResponse(error || "Station not found", status);
     }
 
-    // Transform backend response to frontend format
-    const transformedStation = transformStationResponse(data);
-
-    return createSuccessResponse(transformedStation, status);
+    // Backend now returns data in the format frontend expects
+    return createSuccessResponse(data, status);
   } catch (error) {
     console.error("[API] Failed to fetch station:", error);
     return createErrorResponse("Internal server error", 500);
@@ -55,7 +50,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     // Remove id from the update data
     const { id: _, ...updateData } = validationResult.data;
 
-    const { data, error, status } = await backendApi.put<BackendStation>(
+    const { data, error, status } = await backendApi.put<ChargingStation>(
       API_ENDPOINTS.STATIONS.UPDATE(id),
       updateData
     );
@@ -64,10 +59,8 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       return createErrorResponse(error || "Failed to update station", status);
     }
 
-    // Transform backend response to frontend format
-    const transformedStation = transformStationResponse(data);
-
-    return createSuccessResponse(transformedStation, status);
+    // Backend now returns data in the format frontend expects
+    return createSuccessResponse(data, status);
   } catch (error) {
     console.error("[API] Failed to update station:", error);
     return createErrorResponse("Internal server error", 500);
@@ -78,7 +71,7 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
 
-    const { data, error, status } = await backendApi.delete<BackendStation>(
+    const { data, error, status } = await backendApi.delete<ChargingStation>(
       API_ENDPOINTS.STATIONS.DELETE(id)
     );
 
@@ -86,10 +79,8 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
       return createErrorResponse(error || "Failed to delete station", status);
     }
 
-    // Transform backend response to frontend format if data exists
-    const transformedStation = data ? transformStationResponse(data) : null;
-
-    return createSuccessResponse(transformedStation, status);
+    // Backend now returns data in the format frontend expects
+    return createSuccessResponse(data, status);
   } catch (error) {
     console.error("[API] Failed to delete station:", error);
     return createErrorResponse("Internal server error", 500);

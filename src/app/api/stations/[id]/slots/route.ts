@@ -6,10 +6,7 @@ import {
   createSuccessResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
-import {
-  transformStationResponse,
-  type BackendStation,
-} from "@/lib/api/station-transformer";
+import type { ChargingStation } from "@/types";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -20,22 +17,20 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const { id } = await params;
     const body = await request.json();
 
-    const { data, error, status } = await backendApi.put<BackendStation>(
-      API_ENDPOINTS.STATIONS.SLOTS(id),
+    const { data, error, status } = await backendApi.put<ChargingStation>(
+      API_ENDPOINTS.STATIONS.UPDATE(id), // Use UPDATE endpoint for slot availability updates
       body
     );
 
     if (error || !data) {
       return createErrorResponse(
-        error || "Failed to update station slots",
+        error || "Failed to update slot availability",
         status
       );
     }
 
-    // Transform backend response to frontend format
-    const transformedStation = transformStationResponse(data);
-
-    return createSuccessResponse(transformedStation, status);
+    // Backend now returns data in the format frontend expects
+    return createSuccessResponse(data, status);
   } catch (error) {
     console.error("[API] Failed to update station slots:", error);
     return createErrorResponse("Internal server error", 500);
