@@ -37,30 +37,54 @@ import {
   useChangeEvOwnerStatus,
   useDeleteEvOwner,
 } from "@/hooks/use-ev-owners";
+import { useTableState } from "@/hooks/use-table-state";
 import {
   EvOwnerStatus,
   getEvOwnerStatusVariant,
   getEvOwnerStatusText,
   formatPhoneNumber,
-  type EvOwnerSearchParams,
   type EvOwner,
   type TableFilter,
   type TableColumn,
 } from "@/types";
+
+// Extended interface for table state compatibility
+interface ExtendedEvOwnerSearchParams {
+  page: number;
+  limit: number;
+  search?: string;
+  status?: EvOwnerStatus;
+  sortBy?:
+    | "firstName"
+    | "lastName"
+    | "email"
+    | "nic"
+    | "createdAt"
+    | "updatedAt";
+  sortOrder?: "asc" | "desc";
+  [key: string]: string | number | boolean | undefined;
+}
+
 function StatusBadge({ status }: { status: EvOwnerStatus }) {
   const variant = getEvOwnerStatusVariant(status);
   const text = getEvOwnerStatusText(status);
   return <Badge variant={variant}>{text}</Badge>;
 }
 export default function EvOwnersPage() {
-  const [searchParams, setSearchParams] = useState<EvOwnerSearchParams>({
+  const {
+    searchParams,
+    memoizedSearchParams,
+    handleSearch,
+    handleFilterChange,
+    handlePageChange,
+    handlePageSizeChange,
+  } = useTableState<ExtendedEvOwnerSearchParams>({
     page: 1,
     limit: 10,
-    search: "",
-    status: undefined,
     sortBy: "firstName",
     sortOrder: "asc",
   });
+
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
     ownerId?: string;
@@ -70,7 +94,7 @@ export default function EvOwnersPage() {
     open: boolean;
     owner?: EvOwner;
   }>({ open: false });
-  const { data, isLoading, error, refetch } = useEvOwners(searchParams);
+  const { data, isLoading, error, refetch } = useEvOwners(memoizedSearchParams);
   const changeStatusMutation = useChangeEvOwnerStatus();
   const deleteMutation = useDeleteEvOwner();
   const { createColumn, createStatusColumn } = useTableColumns<EvOwner>();
@@ -111,25 +135,7 @@ export default function EvOwnersPage() {
       options: EV_OWNER_STATUS_FILTERS.slice(0, 2),
     },
   ];
-  const handleSearch = (value: string) => {
-    setSearchParams(prev => ({ ...prev, search: value, page: 1 }));
-  };
-  const handleFilterChange = (
-    key: string,
-    value: string | number | boolean | undefined
-  ) => {
-    setSearchParams(prev => ({
-      ...prev,
-      [key]: value,
-      page: 1,
-    }));
-  };
-  const handlePageChange = (page: number) => {
-    setSearchParams(prev => ({ ...prev, page }));
-  };
-  const handlePageSizeChange = (pageSize: number) => {
-    setSearchParams(prev => ({ ...prev, limit: pageSize, page: 1 }));
-  };
+
   const handleStatusChange = async (
     ownerId: string,
     newStatus: EvOwnerStatus

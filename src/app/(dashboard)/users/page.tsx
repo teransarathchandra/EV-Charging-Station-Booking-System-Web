@@ -27,15 +27,27 @@ import { UserFormDialog } from "@/components/users";
 import { USER_STATUS_CONFIG } from "@/constants";
 import { useAuth } from "@/contexts/auth-context";
 import { useTableColumns } from "@/hooks/use-data-table";
+import { useTableState } from "@/hooks/use-table-state";
 import { useToast } from "@/hooks/use-toast";
 import {
   useUsers,
   useChangeUserStatus,
   useUserRoles,
   type SystemUser,
-  type UserSearchParams,
 } from "@/hooks/use-users";
 import { type TableFilter, type TableColumn } from "@/types";
+
+// Compatible interface for useTableState
+interface ExtendedUserSearchParams {
+  page: number;
+  limit: number;
+  search?: string;
+  role?: string;
+  isActive?: boolean;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  [key: string]: string | number | boolean | undefined;
+}
 
 function StatusBadge({ isActive }: { isActive: boolean }) {
   const config = isActive
@@ -45,15 +57,20 @@ function StatusBadge({ isActive }: { isActive: boolean }) {
 }
 
 export default function UsersPage() {
-  const [searchParams, setSearchParams] = useState<UserSearchParams>({
+  const {
+    searchParams,
+    memoizedSearchParams,
+    handleSearch,
+    handleFilterChange,
+    handlePageChange,
+    handlePageSizeChange,
+  } = useTableState<ExtendedUserSearchParams>({
     page: 1,
     limit: 10,
-    search: "",
-    role: undefined,
-    isActive: undefined,
     sortBy: "firstName",
     sortOrder: "asc",
   });
+
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<SystemUser | null>(null);
   const [confirmStatusChange, setConfirmStatusChange] = useState<{
@@ -64,7 +81,7 @@ export default function UsersPage() {
 
   const { toast } = useToast();
   const { user: currentUser } = useAuth();
-  const { data, isLoading, error, refetch } = useUsers(searchParams);
+  const { data, isLoading, error, refetch } = useUsers(memoizedSearchParams);
   const { data: userRoles } = useUserRoles();
   const changeStatusMutation = useChangeUserStatus();
 
@@ -117,35 +134,6 @@ export default function UsersPage() {
       ],
     },
   ];
-
-  const handleSearch = (value: string) => {
-    setSearchParams(prev => ({ ...prev, search: value, page: 1 }));
-  };
-
-  const handleFilterChange = (
-    key: string,
-    value: string | number | boolean | undefined
-  ) => {
-    setSearchParams(prev => {
-      const newParams = { ...prev, page: 1 };
-
-      if (value === "" || value === null) {
-        delete newParams[key as keyof UserSearchParams];
-      } else {
-        newParams[key as keyof UserSearchParams] = value as never;
-      }
-
-      return newParams;
-    });
-  };
-
-  const handlePageChange = (page: number) => {
-    setSearchParams(prev => ({ ...prev, page }));
-  };
-
-  const handlePageSizeChange = (pageSize: number) => {
-    setSearchParams(prev => ({ ...prev, limit: pageSize, page: 1 }));
-  };
 
   const handleStatusChange = (user: SystemUser, activate: boolean) => {
     if (!activate && currentUser?.id === user.id) {

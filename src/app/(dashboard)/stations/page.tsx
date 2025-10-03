@@ -28,6 +28,7 @@ import {
 import { DataTable } from "@/components/ui/data-table";
 import { useTableColumns } from "@/hooks/use-data-table";
 import { useStations, useDeactivateStation } from "@/hooks/use-stations";
+import { useTableState } from "@/hooks/use-table-state";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { StationStatus, StationType } from "@/types/enums";
@@ -37,17 +38,36 @@ import {
   type ChargingStation,
 } from "@/types/station";
 import type { TableColumn, TableFilter } from "@/types/table";
+
+// Interface for station search parameters
+interface StationSearchParams {
+  page: number;
+  limit: number;
+  search?: string;
+  status?: string;
+  type?: string;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  [key: string]: string | number | boolean | undefined;
+}
+
 export default function StationsPage() {
   const { toast } = useToast();
-  const [searchParams, setSearchParams] = useState({
+
+  const {
+    searchParams,
+    memoizedSearchParams,
+    handleSearch,
+    handleFilterChange,
+    handlePageChange,
+    handlePageSizeChange,
+  } = useTableState<StationSearchParams>({
     page: 1,
     limit: 10,
-    search: "",
-    status: undefined as string | undefined,
-    type: undefined as string | undefined,
-    sortBy: "name" as const,
-    sortOrder: "asc" as const,
+    sortBy: "name",
+    sortOrder: "asc",
   });
+
   const [editingStation, setEditingStation] = useState<
     ChargingStation | undefined
   >();
@@ -55,17 +75,12 @@ export default function StationsPage() {
     ChargingStation | undefined
   >();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const queryParams = React.useMemo(() => {
-    const params: Record<string, unknown> = {
-      page: searchParams.page,
-      limit: searchParams.limit,
-    };
-    if (searchParams.search) params.search = searchParams.search;
-    if (searchParams.status) params.status = searchParams.status;
-    if (searchParams.type) params.type = searchParams.type;
-    return params;
-  }, [searchParams]);
-  const { data: stationsResponse, isLoading, error } = useStations(queryParams);
+
+  const {
+    data: stationsResponse,
+    isLoading,
+    error,
+  } = useStations(memoizedSearchParams);
   const deactivateStationMutation = useDeactivateStation();
   const { createColumn, createStatusColumn } =
     useTableColumns<ChargingStation>();
@@ -176,25 +191,7 @@ export default function StationsPage() {
       })),
     },
   ];
-  const handleSearch = (value: string) => {
-    setSearchParams(prev => ({ ...prev, search: value, page: 1 }));
-  };
-  const handleFilterChange = (
-    key: string,
-    value: string | number | boolean | undefined
-  ) => {
-    setSearchParams(prev => ({
-      ...prev,
-      [key]: value,
-      page: 1,
-    }));
-  };
-  const handlePageChange = (page: number) => {
-    setSearchParams(prev => ({ ...prev, page }));
-  };
-  const handlePageSizeChange = (pageSize: number) => {
-    setSearchParams(prev => ({ ...prev, limit: pageSize, page: 1 }));
-  };
+
   const handleDeactivate = async (id: string, name: string) => {
     if (!confirm(`Are you sure you want to deactivate "${name}"?`)) {
       return;
@@ -388,7 +385,7 @@ export default function StationsPage() {
             filters={filters}
             loading={isLoading}
             searchPlaceholder="Search by station name or location..."
-            searchQuery={searchParams.search}
+            searchQuery={searchParams.search || ""}
             sorting={[]}
             filterValues={{
               status: searchParams.status,

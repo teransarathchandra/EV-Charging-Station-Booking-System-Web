@@ -32,6 +32,7 @@ import {
   useCancelBooking,
   useApproveBooking,
   useRejectBooking,
+  useTableState,
 } from "@/hooks";
 import { useTableColumns } from "@/hooks/use-data-table";
 import { useToast } from "@/hooks/use-toast";
@@ -58,13 +59,20 @@ interface BookingSearchParams {
   dateTo?: string;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
+  [key: string]: string | number | boolean | undefined;
 }
 
 export default function BookingsPage() {
-  const [searchParams, setSearchParams] = useState<BookingSearchParams>({
+  const {
+    searchParams,
+    memoizedSearchParams,
+    handleSearch,
+    handleFilterChange,
+    handlePageChange,
+    handlePageSizeChange,
+  } = useTableState<BookingSearchParams>({
     page: 1,
     limit: 10,
-    search: "",
     sortBy: "reservationDateTime",
     sortOrder: "desc",
   });
@@ -77,7 +85,8 @@ export default function BookingsPage() {
 
   const { toast } = useToast();
   const { user } = useAuth();
-  const { data, isLoading, error, refetch } = useBookings(searchParams);
+
+  const { data, isLoading, error, refetch } = useBookings(memoizedSearchParams);
   const cancelMutation = useCancelBooking();
   const approveMutation = useApproveBooking();
   const rejectMutation = useRejectBooking();
@@ -136,29 +145,6 @@ export default function BookingsPage() {
       })),
     },
   ];
-
-  const handleSearch = (value: string) => {
-    setSearchParams(prev => ({ ...prev, search: value, page: 1 }));
-  };
-
-  const handleFilterChange = (
-    key: string,
-    value: string | number | boolean | undefined
-  ) => {
-    setSearchParams(prev => ({
-      ...prev,
-      [key]: value,
-      page: 1,
-    }));
-  };
-
-  const handlePageChange = (page: number) => {
-    setSearchParams(prev => ({ ...prev, page }));
-  };
-
-  const handlePageSizeChange = (pageSize: number) => {
-    setSearchParams(prev => ({ ...prev, limit: pageSize, page: 1 }));
-  };
 
   const handleAction = async () => {
     if (!confirmDialog.booking) return;
