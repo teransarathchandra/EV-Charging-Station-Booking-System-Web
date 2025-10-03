@@ -1,4 +1,7 @@
 import type React from "react";
+
+import type { HighlightOptions } from "@/lib/utils/highlight";
+
 export interface TableColumn<T> {
   key: keyof T | string;
   label: string;
@@ -7,6 +10,8 @@ export interface TableColumn<T> {
   render?: (value: unknown, item: T) => React.ReactNode;
   width?: string;
   align?: "left" | "center" | "right";
+  highlightable?: boolean;
+  highlightOptions?: HighlightOptions;
 }
 export interface TableFilter {
   key: string;
@@ -73,6 +78,8 @@ export interface DataTableProps<T> {
   className?: string;
   emptyMessage?: string;
   showHeader?: boolean;
+  enableHighlighting?: boolean;
+  highlightOptions?: HighlightOptions;
 }
 export const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100] as const;
 export type PageSizeOption = (typeof PAGE_SIZE_OPTIONS)[number];

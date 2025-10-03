@@ -87,6 +87,12 @@ export { DataTable } from "./data-table";
 export { DataTablePagination } from "./data-table-pagination";
 export { DataTableFilters } from "./data-table-filters";
 export {
+  HighlightedText,
+  TableCellHighlight,
+  MultiFieldHighlight,
+  ConditionalHighlight,
+} from "./highlight";
+export {
   PageTitle,
   SectionTitle,
   CardTitle as TypographyCardTitle,

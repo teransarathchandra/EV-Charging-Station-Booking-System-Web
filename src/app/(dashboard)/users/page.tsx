@@ -23,8 +23,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { HighlightedText } from "@/components/ui/highlight";
 import { UserFormDialog } from "@/components/users";
-import { USER_STATUS_CONFIG } from "@/constants";
+import { USER_STATUS_CONFIG, HIGHLIGHT_TYPES } from "@/constants";
 import { useAuth } from "@/contexts/auth-context";
 import { useTableColumns } from "@/hooks/use-data-table";
 import { useTableState } from "@/hooks/use-table-state";
@@ -90,20 +91,48 @@ export default function UsersPage() {
   const columns: TableColumn<SystemUser>[] = [
     createColumn("firstName", "Full Name", {
       width: "200px",
-      render: (_value, user) => (
-        <span className="font-medium">
-          {user.firstName} {user.lastName}
-        </span>
-      ),
+      highlightable: false,
+      render: (_value, user) => {
+        const fullName = `${user.firstName} ${user.lastName}`;
+        const searchTerm = searchParams.search || "";
+
+        if (searchTerm) {
+          return (
+            <HighlightedText
+              className="font-medium"
+              searchTerm={searchTerm}
+              text={fullName}
+            />
+          );
+        }
+
+        return <span className="font-medium">{fullName}</span>;
+      },
     }),
     createColumn("email", "Email", {
       width: "250px",
-      render: value => (
-        <span className="font-medium text-blue-600">{value as string}</span>
-      ),
+      highlightable: false,
+      render: value => {
+        const email = value as string;
+        const searchTerm = searchParams.search || "";
+
+        if (searchTerm) {
+          return (
+            <HighlightedText
+              className="font-medium text-blue-600"
+              options={{ type: HIGHLIGHT_TYPES.SECONDARY }}
+              searchTerm={searchTerm}
+              text={email}
+            />
+          );
+        }
+
+        return <span className="font-medium text-blue-600">{email}</span>;
+      },
     }),
     createColumn("roleName", "Role", {
       width: "150px",
+      highlightable: false,
       render: value => <Badge variant="outline">{value as string}</Badge>,
     }),
     createStatusColumn("isActive", "Status", value => (
@@ -246,8 +275,10 @@ export default function UsersPage() {
             columns={columns}
             data={data?.data || []}
             emptyMessage="No users found. Click 'Add User' to create the first one."
+            enableHighlighting={true}
             error={error ? String(error) : undefined}
             filters={filters}
+            highlightOptions={{ type: HIGHLIGHT_TYPES.PRIMARY }}
             loading={isLoading}
             searchPlaceholder="Search by name or email..."
             searchQuery={searchParams.search || ""}

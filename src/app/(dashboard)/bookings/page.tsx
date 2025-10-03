@@ -25,7 +25,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { BOOKING_STATUS_CONFIG } from "@/constants";
+import { HighlightedText } from "@/components/ui/highlight";
+import { BOOKING_STATUS_CONFIG, HIGHLIGHT_TYPES } from "@/constants";
 import { useAuth } from "@/contexts/auth-context";
 import {
   useBookings,
@@ -98,28 +99,78 @@ export default function BookingsPage() {
   const columns: TableColumn<Booking>[] = [
     createColumn("id", "Booking ID", {
       width: "120px",
-      render: value => (
-        <span className="font-mono text-sm">{(value as string).slice(-8)}</span>
-      ),
+      highlightable: false,
+      render: value => {
+        const id = (value as string).slice(-8);
+        const searchTerm = searchParams.search || "";
+
+        if (searchTerm) {
+          return (
+            <HighlightedText
+              className="font-mono text-sm"
+              options={{ type: HIGHLIGHT_TYPES.ACCENT }}
+              searchTerm={searchTerm}
+              text={id}
+            />
+          );
+        }
+
+        return <span className="font-mono text-sm">{id}</span>;
+      },
     }),
     createColumn("evOwnerFullName", "EV Owner", {
       width: "200px",
-      render: (value, booking) => (
-        <div className="space-y-1">
-          <span className="font-medium">{value as string}</span>
-          <div className="text-muted-foreground font-mono text-sm">
-            {booking.evOwnerNIC}
+      highlightable: false,
+      render: (value, booking) => {
+        const searchTerm = searchParams.search || "";
+
+        return (
+          <div className="space-y-1">
+            {searchTerm ? (
+              <HighlightedText
+                className="font-medium"
+                searchTerm={searchTerm}
+                text={value as string}
+              />
+            ) : (
+              <span className="font-medium">{value as string}</span>
+            )}
+            <div className="text-muted-foreground font-mono text-sm">
+              {searchTerm ? (
+                <HighlightedText
+                  options={{ type: HIGHLIGHT_TYPES.SECONDARY }}
+                  searchTerm={searchTerm}
+                  text={booking.evOwnerNIC}
+                />
+              ) : (
+                booking.evOwnerNIC
+              )}
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
     }),
     createColumn("chargingStationName", "Station", {
       width: "200px",
-      render: value => (
-        <div className="space-y-1">
-          <span className="font-medium">{value as string}</span>
-        </div>
-      ),
+      highlightable: false,
+      render: value => {
+        const searchTerm = searchParams.search || "";
+
+        return (
+          <div className="space-y-1">
+            {searchTerm ? (
+              <HighlightedText
+                className="font-medium"
+                options={{ type: HIGHLIGHT_TYPES.SECONDARY }}
+                searchTerm={searchTerm}
+                text={value as string}
+              />
+            ) : (
+              <span className="font-medium">{value as string}</span>
+            )}
+          </div>
+        );
+      },
     }),
     createColumn("reservationDateTime", "Schedule", {
       width: "180px",
@@ -308,9 +359,11 @@ export default function BookingsPage() {
             columns={columns}
             data={data?.data || []}
             emptyMessage="No bookings found. Click 'Create Booking' to add the first one."
+            enableHighlighting={true}
             error={error ? String(error) : undefined}
             filterValues={{ status: searchParams.status }}
             filters={filters}
+            highlightOptions={{ type: HIGHLIGHT_TYPES.PRIMARY }}
             loading={isLoading}
             searchPlaceholder="Search by ID, owner, station..."
             searchQuery={searchParams.search || ""}
