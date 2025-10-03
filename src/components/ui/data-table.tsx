@@ -356,12 +356,12 @@ export function DataTable<T>({
                           column.render(value, item)
                         ) : shouldHighlight ? (
                           <TableCellHighlight
+                            searchTerm={sanitizeSearchTerm(searchQuery)}
+                            value={value}
                             options={{
                               ...highlightOptions,
                               ...column.highlightOptions,
                             }}
-                            searchTerm={sanitizeSearchTerm(searchQuery)}
-                            value={value}
                           />
                         ) : (
                           String(value ?? "")
