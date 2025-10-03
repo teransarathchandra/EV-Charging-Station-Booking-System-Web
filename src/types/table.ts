@@ -13,6 +13,7 @@ export interface TableFilter {
   label: string;
   type: "text" | "select" | "date";
   options?: { label: string; value: string }[];
+  placeholder?: string;
 }
 export interface PaginationInfo {
   page: number;

@@ -11,6 +11,9 @@ export enum BookingStatus {
 export interface Booking {
   id: string;
   evOwnerNIC: string;
+  evOwnerFirstName: string;
+  evOwnerLastName: string;
+  evOwnerFullName: string;
   chargingStationId: string;
   chargingStationName: string;
   bookingDate: string;
@@ -37,6 +40,7 @@ export interface UpdateBookingRequest {
 export interface BookingFilters {
   status?: BookingStatus;
   evOwnerNIC?: string;
+  evOwnerName?: string;
   chargingStationId?: string;
   fromDate?: string;
   toDate?: string;

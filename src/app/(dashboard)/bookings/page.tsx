@@ -55,6 +55,8 @@ interface BookingSearchParams {
   status?: BookingStatus;
   stationId?: string;
   evOwnerId?: string;
+  evOwnerSearch?: string;
+  stationSearch?: string;
   dateFrom?: string;
   dateTo?: string;
   sortBy?: string;
@@ -100,11 +102,14 @@ export default function BookingsPage() {
         <span className="font-mono text-sm">{(value as string).slice(-8)}</span>
       ),
     }),
-    createColumn("evOwnerNIC", "EV Owner", {
-      width: "180px",
-      render: value => (
+    createColumn("evOwnerFullName", "EV Owner", {
+      width: "200px",
+      render: (value, booking) => (
         <div className="space-y-1">
           <span className="font-medium">{value as string}</span>
+          <div className="text-muted-foreground font-mono text-sm">
+            {booking.evOwnerNIC}
+          </div>
         </div>
       ),
     }),
@@ -143,6 +148,18 @@ export default function BookingsPage() {
         label: BOOKING_STATUS_CONFIG[status].label,
         value: status,
       })),
+    },
+    {
+      key: "evOwnerSearch",
+      label: "EV Owner",
+      type: "text",
+      placeholder: "Search by name or NIC...",
+    },
+    {
+      key: "stationSearch",
+      label: "Station",
+      type: "text",
+      placeholder: "Search station name...",
     },
   ];
 
