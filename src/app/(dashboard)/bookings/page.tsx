@@ -50,7 +50,7 @@ function StatusBadge({ status }: { status: BookingStatus }) {
 
 interface BookingSearchParams {
   page: number;
-  limit: number;
+  pageSize: number;
   search?: string;
   status?: BookingStatus;
   stationId?: string;
@@ -72,7 +72,7 @@ export default function BookingsPage() {
     handlePageSizeChange,
   } = useTableState<BookingSearchParams>({
     page: 1,
-    limit: 10,
+    pageSize: 10,
     sortBy: "reservationDateTime",
     sortOrder: "desc",
   });
@@ -300,7 +300,7 @@ export default function BookingsPage() {
             sorting={[]}
             pagination={{
               page: searchParams.page || 1,
-              limit: searchParams.limit || 10,
+              limit: searchParams.pageSize || 10,
               total: data?.pagination.total || 0,
               totalPages: data?.pagination.totalPages || 0,
             }}

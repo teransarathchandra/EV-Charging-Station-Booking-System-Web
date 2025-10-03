@@ -6,6 +6,7 @@ import {
   createSuccessResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
+import { buildApiEndpointWithParams } from "@/lib/api/parameter-mapper";
 import type { ChargingStation, PaginatedResponse } from "@/types";
 import { CreateStationSchema } from "@/types/station";
 
@@ -13,12 +14,21 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
 
-    const backendParams = new URLSearchParams();
+    const frontendParams: Record<string, string | number> = {};
     searchParams.forEach((value, key) => {
-      backendParams.set(key, value);
+      if (key === "page" || key === "pageSize") {
+        frontendParams[key] = parseInt(value, 10);
+      } else {
+        frontendParams[key] = value;
+      }
     });
 
-    const endpoint = `${API_ENDPOINTS.STATIONS.LIST}?${backendParams}`;
+    const endpoint = buildApiEndpointWithParams(
+      API_ENDPOINTS.STATIONS.LIST,
+      frontendParams,
+      "stations"
+    );
+
     const { data, error, status } =
       await backendApi.get<PaginatedResponse<ChargingStation>>(endpoint);
 

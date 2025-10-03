@@ -50,7 +50,7 @@ export const evOwnerSearchSchema = z
     search: z.string().optional(),
     status: z.nativeEnum(EvOwnerStatus).optional(),
     page: z.number().min(1).optional(),
-    limit: z.number().min(1).max(100).optional(),
+    pageSize: z.number().min(1).max(100).optional(),
     sortBy: z
       .enum(["firstName", "lastName", "email", "nic", "createdAt", "updatedAt"])
       .optional(),

@@ -6,6 +6,7 @@ import {
   createSuccessResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
+import { buildApiEndpointWithParams } from "@/lib/api/parameter-mapper";
 import type { Booking, PaginatedResponse } from "@/types";
 import { createBookingSchema } from "@/types";
 
@@ -13,21 +14,20 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
 
-    const backendParams = new URLSearchParams();
+    const frontendParams: Record<string, string | number> = {};
     searchParams.forEach((value, key) => {
-      // Map frontend query params to backend expected params
-      if (key === "limit") {
-        backendParams.set("pageSize", value);
-      } else if (key === "dateFrom") {
-        backendParams.set("fromDate", value);
-      } else if (key === "dateTo") {
-        backendParams.set("toDate", value);
+      if (key === "page" || key === "pageSize") {
+        frontendParams[key] = parseInt(value, 10);
       } else {
-        backendParams.set(key, value);
+        frontendParams[key] = value;
       }
     });
 
-    const endpoint = `${API_ENDPOINTS.BOOKINGS.LIST}?${backendParams}`;
+    const endpoint = buildApiEndpointWithParams(
+      API_ENDPOINTS.BOOKINGS.LIST,
+      frontendParams,
+      "bookings"
+    );
     const { data, error, status } =
       await backendApi.get<PaginatedResponse<Booking>>(endpoint);
 

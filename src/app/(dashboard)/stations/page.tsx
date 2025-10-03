@@ -42,7 +42,7 @@ import type { TableColumn, TableFilter } from "@/types/table";
 // Interface for station search parameters
 interface StationSearchParams {
   page: number;
-  limit: number;
+  pageSize: number;
   search?: string;
   status?: string;
   type?: string;
@@ -63,7 +63,7 @@ export default function StationsPage() {
     handlePageSizeChange,
   } = useTableState<StationSearchParams>({
     page: 1,
-    limit: 10,
+    pageSize: 10,
     sortBy: "name",
     sortOrder: "asc",
   });
@@ -393,7 +393,7 @@ export default function StationsPage() {
             }}
             pagination={{
               page: searchParams.page,
-              limit: searchParams.limit,
+              limit: searchParams.pageSize,
               total: pagination?.total || 0,
               totalPages: pagination?.totalPages || 0,
             }}

@@ -40,7 +40,7 @@ import { type TableFilter, type TableColumn } from "@/types";
 // Compatible interface for useTableState
 interface ExtendedUserSearchParams {
   page: number;
-  limit: number;
+  pageSize: number;
   search?: string;
   role?: string;
   isActive?: boolean;
@@ -66,7 +66,7 @@ export default function UsersPage() {
     handlePageSizeChange,
   } = useTableState<ExtendedUserSearchParams>({
     page: 1,
-    limit: 10,
+    pageSize: 10,
     sortBy: "firstName",
     sortOrder: "asc",
   });
@@ -258,7 +258,7 @@ export default function UsersPage() {
             }}
             pagination={{
               page: searchParams.page || 1,
-              limit: searchParams.limit || 10,
+              limit: searchParams.pageSize || 10,
               total: data?.pagination.total || 0,
               totalPages: data?.pagination.totalPages || 0,
             }}

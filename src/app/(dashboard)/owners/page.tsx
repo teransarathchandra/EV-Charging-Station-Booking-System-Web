@@ -51,7 +51,7 @@ import {
 // Extended interface for table state compatibility
 interface ExtendedEvOwnerSearchParams {
   page: number;
-  limit: number;
+  pageSize: number;
   search?: string;
   status?: EvOwnerStatus;
   sortBy?:
@@ -80,7 +80,7 @@ export default function EvOwnersPage() {
     handlePageSizeChange,
   } = useTableState<ExtendedEvOwnerSearchParams>({
     page: 1,
-    limit: 10,
+    pageSize: 10,
     sortBy: "firstName",
     sortOrder: "asc",
   });
@@ -279,7 +279,7 @@ export default function EvOwnersPage() {
             sorting={[]}
             pagination={{
               page: searchParams.page || 1,
-              limit: searchParams.limit || 10,
+              limit: searchParams.pageSize || 10,
               total: data?.pagination.total || 0,
               totalPages: data?.pagination.totalPages || 0,
             }}

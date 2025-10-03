@@ -26,11 +26,12 @@ export interface RequestConfig {
   headers?: Record<string, string>;
 }
 export interface PaginationParams {
-  page?: number;
-  limit?: number;
-  search?: string;
-  sort?: string;
-  order?: "asc" | "desc";
+  page?: number | undefined;
+  pageSize?: number | undefined;
+  search?: string | undefined;
+  sort?: string | undefined;
+  order?: "asc" | "desc" | undefined;
+  [key: string]: string | number | boolean | undefined;
 }
 export interface PaginatedResponse<T> {
   data: T[];

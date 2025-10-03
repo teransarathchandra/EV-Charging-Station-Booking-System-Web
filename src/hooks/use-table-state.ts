@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback } from "react";
 
 export interface TableSearchParams {
   page: number;
-  limit: number;
+  pageSize: number;
   search?: string;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
@@ -63,7 +63,7 @@ export function useTableState<T extends TableSearchParams>(
   }, []);
 
   const handlePageSizeChange = useCallback((pageSize: number) => {
-    setSearchParams(prev => ({ ...prev, limit: pageSize, page: 1 }) as T);
+    setSearchParams(prev => ({ ...prev, pageSize: pageSize, page: 1 }) as T);
   }, []);
 
   const handleSortChange = useCallback(

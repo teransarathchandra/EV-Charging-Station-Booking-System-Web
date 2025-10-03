@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { frontendApi } from "@/lib/api/frontend";
+import { mapFrontendToBackendParamsEnhanced } from "@/lib/api/parameter-mapper";
 import type {
   ChargingStation,
   CreateStationInput,
@@ -12,26 +13,20 @@ import type {
 
 interface StationListParams {
   page?: number;
-  limit?: number;
+  pageSize?: number;
   search?: string;
   status?: string;
   type?: string;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
+  [key: string]: string | number | boolean | undefined;
 }
 
 const stationsApi = {
   getStations: async (
     params: StationListParams = {}
   ): Promise<PaginatedResponse<ChargingStation>> => {
-    const searchParams = new URLSearchParams();
-    if (params.page) searchParams.set("page", params.page.toString());
-    if (params.limit) searchParams.set("limit", params.limit.toString());
-    if (params.search) searchParams.set("search", params.search);
-    if (params.status) searchParams.set("status", params.status);
-    if (params.sortBy) searchParams.set("sortBy", params.sortBy);
-    if (params.sortOrder) searchParams.set("sortOrder", params.sortOrder);
-
+    const searchParams = mapFrontendToBackendParamsEnhanced(params, "stations");
     const endpoint = `${FRONTEND_API_ENDPOINTS.STATIONS.LIST}?${searchParams}`;
     const response =
       await frontendApi.get<PaginatedResponse<ChargingStation>>(endpoint);
