@@ -193,3 +193,67 @@ export const TABLE_ALIGNMENT = {
   CENTER: "text-center",
   RIGHT: "text-right",
 } as const;
+
+export const HIGHLIGHT_CONFIG = {
+  COLORS: {
+    PRIMARY: {
+      bg: "bg-warning-200/90",
+      text: "text-warning-900",
+      border: "border-warning-300",
+      dark: {
+        bg: "dark:bg-warning-300/20",
+        text: "dark:text-warning-100",
+        border: "dark:border-warning-400/30",
+      },
+    },
+    SECONDARY: {
+      bg: "bg-brand-100/60",
+      text: "text-brand-800",
+      border: "border-brand-200",
+      dark: {
+        bg: "dark:bg-brand-400/10",
+        text: "dark:text-brand-200",
+        border: "dark:border-brand-500/20",
+      },
+    },
+    ACCENT: {
+      bg: "bg-emerald-100/70",
+      text: "text-emerald-800",
+      border: "border-emerald-200",
+      dark: {
+        bg: "dark:bg-emerald-400/15",
+        text: "dark:text-emerald-200",
+        border: "dark:border-emerald-500/25",
+      },
+    },
+  },
+  ANIMATIONS: {
+    FADE_IN: "animate-in fade-in duration-300",
+    SLIDE_IN: "animate-in slide-in-from-bottom-1 duration-200",
+    GLOW: "animate-pulse duration-1000",
+    NONE: "",
+  },
+  STYLES: {
+    BASE: "inline-block rounded-sm px-0.5 transition-all duration-200 ease-in-out",
+    WITH_BORDER: "border",
+    HIGHLIGHTED: "font-medium",
+    HOVER: "hover:scale-105 hover:shadow-sm cursor-default",
+  },
+  SETTINGS: {
+    MAX_HIGHLIGHTS_PER_TEXT: 100,
+    MIN_SEARCH_LENGTH: 1,
+    CASE_SENSITIVE: false,
+    WORD_BOUNDARIES: false,
+    ANIMATION_DELAY_MS: 50,
+    DEBOUNCE_MS: 150,
+  },
+} as const;
+
+export const HIGHLIGHT_TYPES = {
+  PRIMARY: "primary",
+  SECONDARY: "secondary",
+  ACCENT: "accent",
+} as const;
+
+export type HighlightType =
+  (typeof HIGHLIGHT_TYPES)[keyof typeof HIGHLIGHT_TYPES];

@@ -26,6 +26,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
+import { HighlightedText } from "@/components/ui/highlight";
+import { HIGHLIGHT_TYPES } from "@/constants";
 import { useTableColumns } from "@/hooks/use-data-table";
 import { useStations, useDeactivateStation } from "@/hooks/use-stations";
 import { useTableState } from "@/hooks/use-table-state";
@@ -115,22 +117,47 @@ export default function StationsPage() {
     );
   }
   const columns: TableColumn<ChargingStation>[] = [
-    createColumn("name", "Station Name", { width: "200px" }),
+    createColumn("name", "Station Name", {
+      width: "200px",
+      highlightable: true,
+    }),
     createColumn("location", "Location", {
       width: "180px",
+      highlightable: false,
       render: value => {
         const location = value as
           | ChargingStation["location"]
           | null
           | undefined;
+        const searchTerm = searchParams.search || "";
+
         if (!location) {
           return <div className="text-muted-foreground">N/A</div>;
         }
+
         return (
           <div>
-            <div className="font-medium">{location.city || "Unknown"}</div>
+            <div className="font-medium">
+              {searchTerm && location.city ? (
+                <HighlightedText
+                  options={{ type: HIGHLIGHT_TYPES.SECONDARY }}
+                  searchTerm={searchTerm}
+                  text={location.city || "Unknown"}
+                />
+              ) : (
+                location.city || "Unknown"
+              )}
+            </div>
             <div className="text-muted-foreground text-sm">
-              {location.address || "No address"}
+              {searchTerm && location.address ? (
+                <HighlightedText
+                  options={{ type: HIGHLIGHT_TYPES.ACCENT }}
+                  searchTerm={searchTerm}
+                  text={location.address || "No address"}
+                />
+              ) : (
+                location.address || "No address"
+              )}
             </div>
           </div>
         );
@@ -381,8 +408,10 @@ export default function StationsPage() {
             columns={columns}
             data={stations}
             emptyMessage="No charging stations found. Click 'Add Station' to create the first one."
+            enableHighlighting={true}
             error={error ? String(error) : undefined}
             filters={filters}
+            highlightOptions={{ type: HIGHLIGHT_TYPES.PRIMARY }}
             loading={isLoading}
             searchPlaceholder="Search by station name or location..."
             searchQuery={searchParams.search || ""}

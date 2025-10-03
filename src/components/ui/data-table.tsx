@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { sanitizeSearchTerm, validateSearchTerm } from "@/lib/utils/highlight";
 import type { DataTableProps, SortConfig } from "@/types/table";
 
 import { Button } from "./button";
@@ -20,6 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
+import { TableCellHighlight } from "./highlight";
 import { Input } from "./input";
 import { Skeleton } from "./skeleton";
 import {
@@ -70,6 +72,8 @@ export function DataTable<T>({
   density,
   stickyHeader = true,
   tableContainerClassName,
+  enableHighlighting = true,
+  highlightOptions = {},
 }: DataTableProps<T>) {
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
   useEffect(() => {
@@ -336,14 +340,32 @@ export function DataTable<T>({
                         : column.align === "right"
                           ? "text-right"
                           : undefined;
+
+                    const shouldHighlight =
+                      enableHighlighting &&
+                      column.highlightable !== false &&
+                      searchQuery &&
+                      validateSearchTerm(searchQuery);
+
                     return (
                       <TableCell
                         className={cellAlignment}
                         key={`${String(columnKey)}-${colIndex}`}
                       >
-                        {column.render
-                          ? column.render(value, item)
-                          : String(value ?? "")}
+                        {column.render ? (
+                          column.render(value, item)
+                        ) : shouldHighlight ? (
+                          <TableCellHighlight
+                            options={{
+                              ...highlightOptions,
+                              ...column.highlightOptions,
+                            }}
+                            searchTerm={sanitizeSearchTerm(searchQuery)}
+                            value={value}
+                          />
+                        ) : (
+                          String(value ?? "")
+                        )}
                       </TableCell>
                     );
                   })}

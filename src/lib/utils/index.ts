@@ -8,3 +8,4 @@ export function cn(...inputs: ClassValue[]) {
 export * from "./date";
 export * from "./format";
 export * from "./constants";
+export * from "./highlight";
