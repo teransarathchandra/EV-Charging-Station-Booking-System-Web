@@ -10,9 +10,12 @@ import {
 import { useState } from "react";
 
 import { PermissionGate } from "@/components/auth/permission-gate";
-import { EvOwnerFormDialog } from "@/components/ev-owners";
+import {
+  EvOwnerFormDialog,
+  StatusBadge,
+  getNextStatus,
+} from "@/components/ev-owners";
 import { PageHeader } from "@/components/layout/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -45,8 +48,6 @@ import {
 import { useTableState } from "@/hooks/use-table-state";
 import {
   EvOwnerStatus,
-  getEvOwnerStatusVariant,
-  getEvOwnerStatusText,
   formatPhoneNumber,
   type EvOwner,
   type TableFilter,
@@ -70,11 +71,6 @@ interface ExtendedEvOwnerSearchParams {
   [key: string]: string | number | boolean | undefined;
 }
 
-function StatusBadge({ status }: { status: EvOwnerStatus }) {
-  const variant = getEvOwnerStatusVariant(status);
-  const text = getEvOwnerStatusText(status);
-  return <Badge variant={variant}>{text}</Badge>;
-}
 export default function EvOwnersPage() {
   const {
     searchParams,
@@ -98,6 +94,7 @@ export default function EvOwnersPage() {
   const [formDialog, setFormDialog] = useState<{
     open: boolean;
     owner?: EvOwner;
+    mode?: "view" | "edit" | "create";
   }>({ open: false });
   const { data, isLoading, error, refetch } = useEvOwners(memoizedSearchParams);
   const changeStatusMutation = useChangeEvOwnerStatus();
@@ -173,12 +170,12 @@ export default function EvOwnersPage() {
   ];
 
   const handleStatusChange = async (
-    ownerId: string,
+    ownerNic: string,
     newStatus: EvOwnerStatus
   ) => {
     try {
       await changeStatusMutation.mutateAsync({
-        id: ownerId,
+        id: ownerNic,
         status: newStatus,
         reason: `Status changed to ${newStatus}`,
       });
@@ -195,32 +192,18 @@ export default function EvOwnersPage() {
       console.error("Failed to delete owner:", error);
     }
   };
-  const getNextStatus = (
-    currentStatus: EvOwnerStatus
-  ): EvOwnerStatus | null => {
-    switch (currentStatus) {
-      case EvOwnerStatus.ACTIVE:
-        return EvOwnerStatus.INACTIVE;
-      case EvOwnerStatus.INACTIVE:
-        return EvOwnerStatus.ACTIVE;
-      case EvOwnerStatus.DEACTIVATED:
-        return EvOwnerStatus.REACTIVATED;
-      case EvOwnerStatus.REACTIVATED:
-        return EvOwnerStatus.INACTIVE;
-      default:
-        return null;
-    }
-  };
   const actions = [
     {
       label: "View Details",
       icon: Eye,
-      onClick: (item: EvOwner) => setFormDialog({ open: true, owner: item }),
+      onClick: (item: EvOwner) =>
+        setFormDialog({ open: true, owner: item, mode: "view" }),
     },
     {
       label: "Edit",
       icon: Edit,
-      onClick: (item: EvOwner) => setFormDialog({ open: true, owner: item }),
+      onClick: (item: EvOwner) =>
+        setFormDialog({ open: true, owner: item, mode: "edit" }),
     },
     {
       label: "Change Status",
@@ -228,7 +211,7 @@ export default function EvOwnersPage() {
       onClick: (item: EvOwner) => {
         const nextStatus = getNextStatus(item.status);
         if (nextStatus) {
-          handleStatusChange(item.id, nextStatus);
+          handleStatusChange(item.nic, nextStatus);
         }
       },
       disabled: (item: EvOwner) => getNextStatus(item.status) === null,
@@ -239,7 +222,7 @@ export default function EvOwnersPage() {
       onClick: (item: EvOwner) =>
         setDeleteDialog({
           open: true,
-          ownerId: item.id,
+          ownerId: item.nic,
           ownerName: `${item.firstName} ${item.lastName}`,
         }),
       variant: "destructive" as const,
@@ -332,9 +315,11 @@ export default function EvOwnersPage() {
       </Card>
       {}
       <EvOwnerFormDialog
+        mode={formDialog.mode || "create"}
         open={formDialog.open}
         owner={formDialog.owner}
         onOpenChange={open => setFormDialog({ ...formDialog, open })}
+        onSuccess={refetch}
       />
       {}
       <Dialog
