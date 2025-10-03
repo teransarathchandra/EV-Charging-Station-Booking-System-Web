@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { frontendApi } from "@/lib/api/frontend";
+import { mapFrontendToBackendParamsEnhanced } from "@/lib/api/parameter-mapper";
 import type { PaginatedResponse } from "@/lib/api/types";
 import type {
   Booking,
@@ -11,13 +12,16 @@ import type {
 } from "@/types";
 interface BookingQueryParams {
   page?: number;
-  limit?: number;
+  pageSize?: number;
   search?: string;
   status?: BookingStatus;
   stationId?: string;
   evOwnerId?: string;
   dateFrom?: string;
   dateTo?: string;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  [key: string]: string | number | boolean | undefined;
 }
 const bookingKeys = {
   all: ["bookings"] as const,
@@ -31,15 +35,10 @@ export function useBookings(params: BookingQueryParams = {}) {
   return useQuery({
     queryKey: bookingKeys.list(params),
     queryFn: async (): Promise<PaginatedResponse<Booking>> => {
-      const searchParams = new URLSearchParams();
-      if (params.page) searchParams.set("page", params.page.toString());
-      if (params.limit) searchParams.set("limit", params.limit.toString());
-      if (params.search) searchParams.set("search", params.search);
-      if (params.status) searchParams.set("status", params.status);
-      if (params.stationId) searchParams.set("stationId", params.stationId);
-      if (params.evOwnerId) searchParams.set("evOwnerId", params.evOwnerId);
-      if (params.dateFrom) searchParams.set("dateFrom", params.dateFrom);
-      if (params.dateTo) searchParams.set("dateTo", params.dateTo);
+      const searchParams = mapFrontendToBackendParamsEnhanced(
+        params,
+        "bookings"
+      );
       const response = await frontendApi.get<{
         success: boolean;
         data: PaginatedResponse<Booking>;

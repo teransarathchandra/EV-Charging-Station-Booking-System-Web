@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { frontendApi } from "@/lib/api/frontend";
+import { mapFrontendToBackendParamsEnhanced } from "@/lib/api/parameter-mapper";
 import { queryKeys, type PaginatedResponse } from "@/lib/api/types";
 
 export interface SystemUser {
@@ -45,36 +46,20 @@ export interface UpdateUserInput {
 
 export interface UserSearchParams {
   page?: number;
-  limit?: number;
+  pageSize?: number;
   search?: string | undefined;
   role?: string | undefined;
   isActive?: boolean | undefined;
   sortBy?: string | undefined;
   sortOrder?: "asc" | "desc" | undefined;
+  [key: string]: string | number | boolean | undefined;
 }
 
 export function useUsers(params: UserSearchParams = {}) {
-  const normalizedParams = {
-    page: params.page || 1,
-    pageSize: params.limit || 10,
-    ...(params.search &&
-      params.search.trim() && { search: params.search.trim() }),
-    ...(params.role && { role: params.role }),
-    ...(params.isActive !== undefined && { isActive: params.isActive }),
-    ...(params.sortBy && { sortBy: params.sortBy }),
-    ...(params.sortOrder && { sortOrder: params.sortOrder }),
-  };
-
   return useQuery({
-    queryKey: queryKeys.users.list(normalizedParams),
+    queryKey: queryKeys.users.list(params),
     queryFn: async () => {
-      const searchParams = new URLSearchParams();
-      Object.entries(normalizedParams).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== "") {
-          searchParams.set(key, String(value));
-        }
-      });
-
+      const searchParams = mapFrontendToBackendParamsEnhanced(params, "users");
       const response = await frontendApi.get<PaginatedResponse<SystemUser>>(
         `${FRONTEND_API_ENDPOINTS.USERS.LIST}?${searchParams.toString()}`
       );

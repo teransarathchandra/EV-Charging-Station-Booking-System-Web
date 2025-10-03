@@ -6,83 +6,36 @@ import {
   createSuccessResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
+import { buildApiEndpointWithParams } from "@/lib/api/parameter-mapper";
 
 export async function GET(request: NextRequest) {
   try {
-    const searchParams = request.nextUrl.searchParams;
+    const { searchParams } = new URL(request.url);
 
-    const page = searchParams.get("page") || "1";
-    const pageSize = searchParams.get("pageSize") || "10";
-    const search = searchParams.get("search") || undefined;
-    const role = searchParams.get("role") || undefined;
-    const isActive = searchParams.get("isActive");
-    const sortBy = searchParams.get("sortBy") || undefined;
-    const sortOrder = searchParams.get("sortOrder") || "asc";
+    const frontendParams: Record<string, string | number> = {};
+    searchParams.forEach((value, key) => {
+      if (key === "page" || key === "pageSize") {
+        frontendParams[key] = parseInt(value, 10);
+      } else {
+        frontendParams[key] = value;
+      }
+    });
 
-    const backendParams = new URLSearchParams();
-    backendParams.set("page", page);
-    backendParams.set("pageSize", pageSize);
-    if (search) backendParams.set("search", search);
-    if (role) backendParams.set("role", role);
-    if (isActive !== null) backendParams.set("isActive", isActive || "");
-    if (sortBy) backendParams.set("sortBy", sortBy);
-    backendParams.set("sortOrder", sortOrder);
+    const endpoint = buildApiEndpointWithParams(
+      API_ENDPOINTS.USERS.LIST,
+      frontendParams,
+      "users"
+    );
 
-    const { data, error, status } = await backendApi.get<{
-      data: Array<{
-        id: string;
-        email: string;
-        firstName: string;
-        lastName: string;
-        fullName: string;
-        roleName: string;
-        roleId: string;
-        isActive: boolean;
-        createdDate: string;
-        lastLoginDate?: string;
-        assignedStationsCount: number;
-      }>;
-      pagination: {
-        page: number;
-        pageSize: number;
-        total: number;
-        totalPages: number;
-        hasNext: boolean;
-        hasPrev: boolean;
-      };
-    }>(`${API_ENDPOINTS.USERS.LIST}?${backendParams.toString()}`);
+    const { data, error, status } = await backendApi.get(endpoint);
 
     if (error || !data) {
       return createErrorResponse(error || "Failed to fetch users", status);
     }
 
-    const transformedData = {
-      data: data.data.map(user => ({
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        fullName: user.fullName,
-        roleName: user.roleName,
-        roleId: user.roleId,
-        isActive: user.isActive,
-        createdDate: user.createdDate,
-        lastLoginDate: user.lastLoginDate,
-        assignedStationsCount: user.assignedStationsCount || 0,
-      })),
-      pagination: {
-        page: data.pagination.page,
-        limit: data.pagination.pageSize,
-        total: data.pagination.total,
-        totalPages: data.pagination.totalPages,
-        hasNext: data.pagination.hasNext,
-        hasPrev: data.pagination.hasPrev,
-      },
-    };
-
-    return createSuccessResponse(transformedData);
+    return createSuccessResponse(data, status);
   } catch (error) {
-    console.error("Users API error:", error);
-    return createErrorResponse("An unexpected error occurred", 500);
+    console.error("[API] Failed to fetch users:", error);
+    return createErrorResponse("Internal server error", 500);
   }
 }

@@ -45,16 +45,23 @@ export const changeEvOwnerStatusSchema = z.object({
   status: z.nativeEnum(EvOwnerStatus),
   reason: z.string().optional(),
 });
-export const evOwnerSearchSchema = z.object({
-  search: z.string().optional(),
-  status: z.nativeEnum(EvOwnerStatus).optional(),
-  page: z.number().min(1).optional(),
-  limit: z.number().min(1).max(100).optional(),
-  sortBy: z
-    .enum(["firstName", "lastName", "email", "nic", "createdAt", "updatedAt"])
-    .optional(),
-  sortOrder: z.enum(["asc", "desc"]).optional(),
-});
+export const evOwnerSearchSchema = z
+  .object({
+    search: z.string().optional(),
+    status: z.nativeEnum(EvOwnerStatus).optional(),
+    page: z.number().min(1).optional(),
+    pageSize: z.number().min(1).max(100).optional(),
+    sortBy: z
+      .enum(["firstName", "lastName", "email", "nic", "createdAt", "updatedAt"])
+      .optional(),
+    sortOrder: z.enum(["asc", "desc"]).optional(),
+  })
+  .and(
+    z.record(
+      z.string(),
+      z.union([z.string(), z.number(), z.boolean()]).optional()
+    )
+  );
 export type CreateEvOwnerInput = z.infer<typeof createEvOwnerSchema>;
 export type UpdateEvOwnerInput = z.infer<typeof updateEvOwnerSchema>;
 export type ChangeEvOwnerStatusInput = z.infer<

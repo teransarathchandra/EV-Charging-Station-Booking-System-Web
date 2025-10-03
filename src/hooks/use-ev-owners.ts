@@ -2,11 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { FRONTEND_API_ENDPOINTS } from "@/lib/api/config";
 import { frontendApi } from "@/lib/api/frontend";
-import {
-  queryKeys,
-  type PaginatedResponse,
-  type PaginationParams,
-} from "@/lib/api/types";
+import { mapFrontendToBackendParamsEnhanced } from "@/lib/api/parameter-mapper";
+import { queryKeys, type PaginatedResponse } from "@/lib/api/types";
 import type {
   EvOwner,
   CreateEvOwnerInput,
@@ -14,29 +11,13 @@ import type {
   ChangeEvOwnerStatusInput,
   EvOwnerSearchParams,
 } from "@/types";
-function transformSearchParams(
-  params: EvOwnerSearchParams
-): Partial<PaginationParams> {
-  return {
-    ...(params.page && { page: params.page }),
-    ...(params.limit && { limit: params.limit }),
-    ...(params.search && { search: params.search }),
-    ...(params.sortBy && { sort: params.sortBy }),
-    ...(params.sortOrder && { order: params.sortOrder }),
-  };
-}
 export function useEvOwners(params: EvOwnerSearchParams = {}) {
-  const apiParams = transformSearchParams(params);
   return useQuery({
-    queryKey: queryKeys.evOwners.list(apiParams),
+    queryKey: queryKeys.evOwners.list(params),
     queryFn: async () => {
-      const searchParams = new URLSearchParams();
-      Object.entries({ ...apiParams, status: params.status }).forEach(
-        ([key, value]) => {
-          if (value !== undefined && value !== null) {
-            searchParams.set(key, String(value));
-          }
-        }
+      const searchParams = mapFrontendToBackendParamsEnhanced(
+        params,
+        "ev-owners"
       );
       const response = await frontendApi.get<PaginatedResponse<EvOwner>>(
         `${FRONTEND_API_ENDPOINTS.EV_OWNERS.LIST}?${searchParams.toString()}`
