@@ -108,7 +108,7 @@ export function DateTimePicker({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent align="start" className="z-[100] w-auto p-0">
         <div className="space-y-3 p-3">
           <Calendar
             required
@@ -198,7 +198,7 @@ export function DatePicker({
           {value ? format(value, "PPP") : <span>{placeholder}</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent align="start" className="z-[100] w-auto p-0">
         <Calendar
           required
           mode="single"
@@ -258,7 +258,7 @@ export function TimePicker({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-3">
+      <PopoverContent align="start" className="z-[100] w-auto p-3">
         <div className="flex items-center space-x-2">
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-2">
