@@ -48,6 +48,7 @@ import {
   useStations,
   bookingValidation,
 } from "@/hooks";
+import { useToast } from "@/hooks/use-toast";
 import {
   createBookingFormSchema,
   type CreateBookingFormUIData,
@@ -57,6 +58,7 @@ import {
 
 export function BookingFormDialog() {
   const [isOpen, setIsOpen] = useState(false);
+  const { toast } = useToast();
   const { data: evOwnersResponse } = useEvOwners({ limit: 100 });
   const { data: stationsResponse } = useStations({ limit: 100 });
   const evOwners = evOwnersResponse?.data || [];
@@ -84,11 +86,9 @@ export function BookingFormDialog() {
       return;
     }
 
-    const reservationDateTime = new Date(
-      `${data.reservationDate}T${data.reservationTime}`
-    );
-    const now = new Date();
-    if (reservationDateTime <= now) {
+    if (
+      !bookingValidation.isNotInPast(data.reservationDate, data.reservationTime)
+    ) {
       form.setError("reservationTime", {
         message: "Reservation cannot be in the past",
       });
@@ -96,7 +96,10 @@ export function BookingFormDialog() {
     }
 
     try {
-      // Convert form data to API format
+      const reservationDateTime = new Date(
+        `${data.reservationDate}T${data.reservationTime}`
+      );
+
       const bookingData = {
         evOwnerNIC: data.evOwnerNIC,
         chargingStationId: data.chargingStationId,
@@ -104,10 +107,41 @@ export function BookingFormDialog() {
       };
 
       await createBooking.mutateAsync(bookingData);
+      toast({
+        title: "Success",
+        description: "Booking created successfully",
+        variant: "default",
+      });
       setIsOpen(false);
       form.reset();
     } catch (error) {
       console.error("Failed to create booking:", error);
+
+      let errorMessage = "Failed to create booking";
+
+      if (error && typeof error === "object" && "message" in error) {
+        const message = error.message as string;
+        if (message.includes("Booking.ActiveBookingExists")) {
+          errorMessage =
+            "You already have an active booking. Please complete or cancel your existing booking before creating a new one.";
+        } else if (message.includes("Booking.TooFarInAdvance")) {
+          errorMessage = "Bookings can only be made up to 7 days in advance.";
+        } else if (message.includes("Booking.InThePast")) {
+          errorMessage = "Cannot create a booking for a past date and time.";
+        } else if (message.includes("ChargingStation.NotFound")) {
+          errorMessage = "The selected charging station is not available.";
+        } else if (message.includes("EVOwner.NotFound")) {
+          errorMessage = "EV Owner not found. Please check the selected owner.";
+        } else {
+          errorMessage = message;
+        }
+      }
+
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      });
     }
   };
 
@@ -161,7 +195,7 @@ export function BookingFormDialog() {
                       </FormControl>
                       <SelectContent>
                         {evOwners.map((owner: EvOwner) => (
-                          <SelectItem key={owner.id} value={owner.nic}>
+                          <SelectItem key={owner.nic} value={owner.nic}>
                             {owner.firstName} {owner.lastName} ({owner.nic})
                           </SelectItem>
                         ))}
@@ -245,13 +279,18 @@ export function BookingFormDialog() {
                       Reservation Date
                     </FormLabel>
                     <FormControl>
-                      <DatePicker
-                        placeholder="Select date"
-                        value={field.value ? new Date(field.value) : undefined}
-                        onChange={date =>
-                          field.onChange(date?.toISOString().split("T")[0])
-                        }
-                      />
+                      <div className="relative">
+                        <DatePicker
+                          className="z-50"
+                          placeholder="Select date"
+                          value={
+                            field.value ? new Date(field.value) : undefined
+                          }
+                          onChange={date =>
+                            field.onChange(date?.toISOString().split("T")[0])
+                          }
+                        />
+                      </div>
                     </FormControl>
                     <FormDescription className="text-xs">
                       Must be within 7 days
@@ -271,11 +310,14 @@ export function BookingFormDialog() {
                       Time
                     </FormLabel>
                     <FormControl>
-                      <TimePicker
-                        placeholder="Select time"
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
+                      <div className="relative">
+                        <TimePicker
+                          className="z-50"
+                          placeholder="Select time"
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>

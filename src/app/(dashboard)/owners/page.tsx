@@ -30,13 +30,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { EV_OWNER_STATUS_FILTERS } from "@/constants";
+import { HighlightedText } from "@/components/ui/highlight";
+import { EV_OWNER_STATUS_FILTERS, HIGHLIGHT_TYPES } from "@/constants";
 import { useTableColumns } from "@/hooks/use-data-table";
 import {
   useEvOwners,
   useChangeEvOwnerStatus,
   useDeleteEvOwner,
 } from "@/hooks/use-ev-owners";
+import {
+  createHighlightableColumns,
+  TABLE_HIGHLIGHT_PRESETS,
+} from "@/hooks/use-table-highlight";
 import { useTableState } from "@/hooks/use-table-state";
 import {
   EvOwnerStatus,
@@ -98,17 +103,43 @@ export default function EvOwnersPage() {
   const changeStatusMutation = useChangeEvOwnerStatus();
   const deleteMutation = useDeleteEvOwner();
   const { createColumn, createStatusColumn } = useTableColumns<EvOwner>();
-  const columns: TableColumn<EvOwner>[] = [
-    createColumn("nic", "NIC", { width: "120px" }),
-    createColumn("firstName", "First Name", { width: "150px" }),
-    createColumn("lastName", "Last Name", { width: "150px" }),
+  const baseColumns: TableColumn<EvOwner>[] = [
+    createColumn("nic", "NIC", {
+      width: "120px",
+      highlightable: true,
+      highlightOptions: TABLE_HIGHLIGHT_PRESETS.emphasis.options,
+    }),
+    createColumn("firstName", "First Name", {
+      width: "150px",
+      highlightable: true,
+    }),
+    createColumn("lastName", "Last Name", {
+      width: "150px",
+      highlightable: true,
+    }),
     createColumn("email", "Email", {
       width: "200px",
-      render: value => (
-        <span className="font-medium text-blue-600">{value as string}</span>
-      ),
+      highlightable: false,
+      render: value => {
+        const email = value as string;
+        const searchTerm = searchParams.search || "";
+
+        if (searchTerm) {
+          return (
+            <HighlightedText
+              className="font-medium text-blue-600"
+              options={{ type: HIGHLIGHT_TYPES.SECONDARY }}
+              searchTerm={searchTerm}
+              text={email}
+            />
+          );
+        }
+
+        return <span className="font-medium text-blue-600">{email}</span>;
+      },
     }),
     createColumn("phone", "Phone", {
+      highlightable: false,
       render: (_value, row) => {
         const evOwner = row as unknown as Record<string, unknown>;
         const phoneNumber =
@@ -127,6 +158,11 @@ export default function EvOwnersPage() {
       return <StatusBadge status={status} />;
     }),
   ];
+
+  const columns = createHighlightableColumns(baseColumns.slice(0, -2), {
+    columns: ["nic", "firstName", "lastName"],
+    preset: "default",
+  }).concat(baseColumns.slice(-2));
   const filters: TableFilter[] = [
     {
       key: "status",
@@ -270,9 +306,11 @@ export default function EvOwnersPage() {
             columns={columns}
             data={data?.data || []}
             emptyMessage="No EV owners found. Click 'Add Owner' to create the first one."
+            enableHighlighting={true}
             error={error ? String(error) : undefined}
             filterValues={{ status: searchParams.status }}
             filters={filters}
+            highlightOptions={{ type: HIGHLIGHT_TYPES.PRIMARY }}
             loading={isLoading}
             searchPlaceholder="Search by name, email, or NIC..."
             searchQuery={searchParams.search || ""}
