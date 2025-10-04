@@ -4,6 +4,7 @@ import {
   backendApi,
   createErrorResponse,
   createSuccessResponse,
+  handleApiResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import type { ChargingStation } from "@/types";
@@ -52,11 +53,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       updateData
     );
 
-    if (error || !data) {
-      return createErrorResponse(error || "Failed to update station", status);
-    }
-
-    return createSuccessResponse(data, status);
+    return handleApiResponse(data, error, status, "Failed to update station");
   } catch (error) {
     console.error("[API] Failed to update station:", error);
     return createErrorResponse("Internal server error", 500);

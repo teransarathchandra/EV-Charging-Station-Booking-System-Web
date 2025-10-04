@@ -403,5 +403,25 @@ export function createErrorResponse(message: string, status: number = 400) {
   return NextResponse.json({ error: message }, { status });
 }
 export function createSuccessResponse<T>(data: T, status: number = 200) {
+  if (status === 204) {
+    return new NextResponse(null, { status: 204 });
+  }
   return NextResponse.json(data, { status });
+}
+
+export function handleApiResponse<T>(
+  data: T,
+  error: string | null,
+  status: number,
+  errorMessage: string = "Operation failed"
+) {
+  if (error) {
+    return createErrorResponse(error || errorMessage, status);
+  }
+
+  if (status === 204 || !error) {
+    return createSuccessResponse(data, status);
+  }
+
+  return createErrorResponse(errorMessage, status);
 }
