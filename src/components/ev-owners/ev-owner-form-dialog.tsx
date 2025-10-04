@@ -186,19 +186,62 @@ export function EvOwnerFormDialog({
       onOpenChange(false);
       onSuccess?.();
     } catch (error) {
-      if (
-        error instanceof Error &&
-        error.message.includes("NIC_ALREADY_EXISTS")
-      ) {
-        form.setError("nic", {
-          type: "manual",
-          message: "An EV Owner with this NIC already exists",
+      if (error && typeof error === "object" && "message" in error) {
+        const errorMessage = error.message as string;
+        const errorStatus =
+          "status" in error ? (error as { status?: number }).status : undefined;
+
+        if (
+          errorMessage.toLowerCase().includes("nic") &&
+          (errorMessage.toLowerCase().includes("already") ||
+            errorMessage.toLowerCase().includes("exists") ||
+            errorMessage.toLowerCase().includes("duplicate") ||
+            errorStatus === 409)
+        ) {
+          form.setError("nic", {
+            type: "manual",
+            message:
+              "This NIC number is already registered. Please use a different NIC number.",
+          });
+          toast({
+            title: "Duplicate NIC Number",
+            description:
+              "This NIC number is already registered in the system. Please use a different NIC number.",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        if (
+          errorMessage.toLowerCase().includes("email") &&
+          (errorMessage.toLowerCase().includes("already") ||
+            errorMessage.toLowerCase().includes("exists") ||
+            errorMessage.toLowerCase().includes("duplicate"))
+        ) {
+          form.setError("email", {
+            type: "manual",
+            message:
+              "This email address is already registered. Please use a different email address.",
+          });
+          toast({
+            title: "Duplicate Email Address",
+            description:
+              "This email address is already registered in the system. Please use a different email address.",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        toast({
+          title: "Error",
+          description: errorMessage || "Failed to save EV Owner",
+          variant: "destructive",
         });
       } else {
         toast({
           title: "Error",
           description:
-            error instanceof Error ? error.message : "Failed to save EV Owner",
+            "An unexpected error occurred while saving the EV Owner. Please try again.",
           variant: "destructive",
         });
       }
