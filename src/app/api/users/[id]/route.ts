@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import {
   backendApi,
   createErrorResponse,
-  createSuccessResponse,
+  handleApiResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import { updateUserSchema } from "@/lib/validations/user-schema";
@@ -36,11 +36,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       userData
     );
 
-    if (error || !data) {
-      return createErrorResponse(error || "Failed to update user", status);
-    }
-
-    return createSuccessResponse(data);
+    return handleApiResponse(data, error, status, "Failed to update user");
   } catch (error) {
     console.error("Update user API error:", error);
     return createErrorResponse("An unexpected error occurred", 500);
