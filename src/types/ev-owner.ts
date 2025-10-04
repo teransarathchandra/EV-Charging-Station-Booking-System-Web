@@ -29,16 +29,109 @@ export const createEvOwnerSchema = z.object({
     .min(1, "Email is required")
     .email("Invalid email address")
     .max(100, "Email must not exceed 100 characters"),
-  phone: z
+  phoneNumber: z
     .string()
     .min(1, "Phone number is required")
     .regex(
       phoneRegex,
       "Invalid phone number format. Use +94XXXXXXXXX or 0XXXXXXXXX"
     ),
+  password: z
+    .string()
+    .min(1, "Password is required")
+    .min(8, "Password must be at least 8 characters")
+    .max(100, "Password must not exceed 100 characters"),
 });
-export const updateEvOwnerSchema = createEvOwnerSchema.partial().extend({
+export const updateEvOwnerSchemaNew = z.object({
   id: z.string().min(1, "ID is required"),
+  nic: z
+    .string()
+    .min(1, "NIC is required")
+    .regex(
+      nicRegex,
+      "Invalid NIC format. Must be 9 digits followed by V/X or 12 digits"
+    )
+    .transform(val => val.toUpperCase())
+    .optional(),
+  firstName: z
+    .string()
+    .min(1, "First name is required")
+    .min(2, "First name must be at least 2 characters")
+    .max(50, "First name must not exceed 50 characters")
+    .regex(/^[a-zA-Z\s]+$/, "First name can only contain letters and spaces")
+    .optional(),
+  lastName: z
+    .string()
+    .min(1, "Last name is required")
+    .min(2, "Last name must be at least 2 characters")
+    .max(50, "Last name must not exceed 50 characters")
+    .regex(/^[a-zA-Z\s]+$/, "Last name can only contain letters and spaces")
+    .optional(),
+  email: z
+    .string()
+    .min(1, "Email is required")
+    .email("Invalid email address")
+    .max(100, "Email must not exceed 100 characters")
+    .optional(),
+  phoneNumber: z
+    .string()
+    .min(1, "Phone number is required")
+    .regex(
+      phoneRegex,
+      "Invalid phone number format. Use +94XXXXXXXXX or 0XXXXXXXXX"
+    )
+    .optional(),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(100, "Password must not exceed 100 characters")
+    .optional(),
+});
+
+export const updateEvOwnerSchema = z.object({
+  id: z.string().min(1, "ID is required"),
+  nic: z
+    .string()
+    .min(1, "NIC is required")
+    .regex(
+      nicRegex,
+      "Invalid NIC format. Must be 9 digits followed by V/X or 12 digits"
+    )
+    .transform(val => val.toUpperCase())
+    .optional(),
+  firstName: z
+    .string()
+    .min(1, "First name is required")
+    .min(2, "First name must be at least 2 characters")
+    .max(50, "First name must not exceed 50 characters")
+    .regex(/^[a-zA-Z\s]+$/, "First name can only contain letters and spaces")
+    .optional(),
+  lastName: z
+    .string()
+    .min(1, "Last name is required")
+    .min(2, "Last name must be at least 2 characters")
+    .max(50, "Last name must not exceed 50 characters")
+    .regex(/^[a-zA-Z\s]+$/, "Last name can only contain letters and spaces")
+    .optional(),
+  email: z
+    .string()
+    .min(1, "Email is required")
+    .email("Invalid email address")
+    .max(100, "Email must not exceed 100 characters")
+    .optional(),
+  phoneNumber: z
+    .string()
+    .min(1, "Phone number is required")
+    .regex(
+      phoneRegex,
+      "Invalid phone number format. Use +94XXXXXXXXX or 0XXXXXXXXX"
+    )
+    .optional(),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(100, "Password must not exceed 100 characters")
+    .optional(),
 });
 export const changeEvOwnerStatusSchema = z.object({
   id: z.string().min(1, "ID is required"),
@@ -63,7 +156,7 @@ export const evOwnerSearchSchema = z
     )
   );
 export type CreateEvOwnerInput = z.infer<typeof createEvOwnerSchema>;
-export type UpdateEvOwnerInput = z.infer<typeof updateEvOwnerSchema>;
+export type UpdateEvOwnerInput = z.infer<typeof updateEvOwnerSchemaNew>;
 export type ChangeEvOwnerStatusInput = z.infer<
   typeof changeEvOwnerStatusSchema
 >;

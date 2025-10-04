@@ -4,6 +4,7 @@ import {
   backendApi,
   createErrorResponse,
   createSuccessResponse,
+  handleApiResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import type { EvOwner } from "@/types";
@@ -58,11 +59,7 @@ export async function PUT(
       updateData
     );
 
-    if (error || !data) {
-      return createErrorResponse(error || "Failed to update EV owner", status);
-    }
-
-    return createSuccessResponse(data, status);
+    return handleApiResponse(data, error, status, "Failed to update EV owner");
   } catch (error) {
     console.error("[API] Failed to update EV owner:", error);
     return createErrorResponse("Internal server error", 500);

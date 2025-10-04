@@ -41,7 +41,7 @@ import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/utils/date";
 import {
   createEvOwnerSchema,
-  updateEvOwnerSchema,
+  updateEvOwnerSchemaNew,
   type CreateEvOwnerInput,
   type UpdateEvOwnerInput,
   type EvOwner,
@@ -76,9 +76,9 @@ export function EvOwnerFormDialog({
   const createMutation = useCreateEvOwner();
   const updateMutation = useUpdateEvOwner();
 
-  const form = useForm<CreateEvOwnerInput | UpdateEvOwnerInput>({
+  const form = useForm({
     resolver: zodResolver(
-      isEditing ? updateEvOwnerSchema : createEvOwnerSchema
+      isEditing ? updateEvOwnerSchemaNew : createEvOwnerSchema
     ),
     defaultValues: {
       nic: "",
@@ -90,11 +90,31 @@ export function EvOwnerFormDialog({
     },
   });
 
+  // Update mode when props change
+  useEffect(() => {
+    if (open) {
+      if (owner && initialMode) {
+        setMode(initialMode);
+      } else if (owner) {
+        setMode("view");
+      } else {
+        setMode("create");
+      }
+    }
+  }, [owner, initialMode, open]);
+
   // Update form values when owner prop changes or mode changes
   useEffect(() => {
     if ((isEditing || isViewing) && owner && open) {
+      const ownerId =
+        owner.id ||
+        ((owner as unknown as Record<string, unknown>)._id as string) ||
+        ((owner as unknown as Record<string, unknown>).ID as string) ||
+        ((owner as unknown as Record<string, unknown>).ownerId as string) ||
+        owner.nic;
+
       form.reset({
-        id: owner.id,
+        id: ownerId,
         nic: owner.nic,
         firstName: owner.firstName,
         lastName: owner.lastName,
@@ -119,28 +139,53 @@ export function EvOwnerFormDialog({
     }
   }, [owner, isEditing, isViewing, isCreating, open, form]);
 
-  const onSubmit = async (data: CreateEvOwnerInput | UpdateEvOwnerInput) => {
+  const onSubmit = async (data: Record<string, unknown>) => {
     try {
+      const formData = data;
+
+      const cleanedData = isEditing
+        ? ({
+            id: formData.id as string,
+            nic: formData.nic as string,
+            firstName: formData.firstName as string,
+            lastName: formData.lastName as string,
+            email: formData.email as string,
+            phoneNumber: formData.phoneNumber as string,
+            ...(formData.password
+              ? { password: formData.password as string }
+              : {}),
+          } as UpdateEvOwnerInput)
+        : ({
+            nic: formData.nic as string,
+            firstName: formData.firstName as string,
+            lastName: formData.lastName as string,
+            email: formData.email as string,
+            phoneNumber: formData.phoneNumber as string,
+            password: formData.password as string,
+          } as CreateEvOwnerInput);
+
       if (isEditing) {
-        await updateMutation.mutateAsync(data as UpdateEvOwnerInput);
+        await updateMutation.mutateAsync(
+          cleanedData as UpdateEvOwnerInput & { nic: string }
+        );
         toast({
           title: "Success",
           description: "EV Owner updated successfully",
           variant: "success",
         });
       } else {
-        await createMutation.mutateAsync(data as CreateEvOwnerInput);
+        await createMutation.mutateAsync(cleanedData as CreateEvOwnerInput);
         toast({
           title: "Success",
           description: "EV Owner created successfully",
           variant: "success",
         });
       }
+
       form.reset();
       onOpenChange(false);
       onSuccess?.();
     } catch (error) {
-      console.error("Form submission error:", error);
       if (
         error instanceof Error &&
         error.message.includes("NIC_ALREADY_EXISTS")
@@ -162,25 +207,31 @@ export function EvOwnerFormDialog({
 
   const handleCancel = () => {
     form.reset();
+    setMode("view");
     onOpenChange(false);
   };
 
-  const handleEditMode = () => {
+  const handleEdit = () => {
     setMode("edit");
   };
 
   const getViewModeFooter = () => (
-    <DialogFooter className="mt-6 gap-3 border-t pt-4">
+    <DialogFooter className="mt-8 flex gap-3 border-t bg-gray-50/50 p-6 dark:bg-gray-800/20">
       <Button
-        size="default"
+        className="flex-1"
+        size="lg"
         variant="outline"
         onClick={() => onOpenChange(false)}
       >
         Close
       </Button>
-      <Button size="default" onClick={handleEditMode}>
+      <Button
+        className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+        size="lg"
+        onClick={handleEdit}
+      >
         <Edit className="mr-2 h-4 w-4" />
-        Edit
+        Edit Profile
       </Button>
     </DialogFooter>
   );
@@ -208,156 +259,201 @@ export function EvOwnerFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-[600px]">
         <DialogHeader className="space-y-3 border-b pb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full">
-                {isViewing ? (
-                  <Eye className="text-primary h-4 w-4" />
-                ) : isEditing ? (
-                  <Edit className="text-primary h-4 w-4" />
-                ) : (
-                  <UserPlus className="text-primary h-4 w-4" />
-                )}
-              </div>
-              <div>
-                <DialogTitle className="text-lg">
-                  {isViewing
-                    ? "EV Owner Details"
-                    : isEditing
-                      ? "Edit EV Owner"
-                      : "Create New EV Owner"}
-                </DialogTitle>
-                <DialogDescription className="text-sm">
-                  {isViewing
-                    ? `View ${owner?.firstName} ${owner?.lastName}'s information`
-                    : isEditing
-                      ? "Update the EV owner's information. Note that NIC cannot be changed after creation."
-                      : "Fill in the details below to create a new EV owner account. All fields are required."}
-                </DialogDescription>
-              </div>
+          <div className="flex items-center gap-3">
+            <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
+              {isViewing ? (
+                <Eye className="text-primary h-5 w-5" />
+              ) : isEditing ? (
+                <Edit className="text-primary h-5 w-5" />
+              ) : (
+                <UserPlus className="text-primary h-5 w-5" />
+              )}
             </div>
-            {isViewing && (
-              <Button size="sm" variant="outline" onClick={handleEditMode}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </Button>
-            )}
+            <div>
+              <DialogTitle className="text-xl font-semibold">
+                {isViewing
+                  ? "EV Owner Details"
+                  : isEditing
+                    ? "Edit EV Owner"
+                    : "Create New EV Owner"}
+              </DialogTitle>
+              <DialogDescription className="text-muted-foreground text-sm">
+                {isViewing
+                  ? `View ${owner?.firstName} ${owner?.lastName}'s information`
+                  : isEditing
+                    ? "Update the EV owner's information. Note that NIC cannot be changed after creation."
+                    : "Fill in the details below to create a new EV owner account. All fields are required."}
+              </DialogDescription>
+            </div>
           </div>
         </DialogHeader>
 
         {isViewing ? (
-          // View Mode - Read-only information display
-          <div className="space-y-6">
-            {/* Personal Information Section */}
-            <div>
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                <User className="h-4 w-4" />
-                Personal Information
-              </h3>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="text-muted-foreground text-xs font-medium">
-                    First Name
-                  </label>
-                  <p className="mt-1 text-sm">{owner?.firstName}</p>
+          // View Mode - Modern card-based layout
+          <div className="space-y-6 py-2">
+            {/* Profile Header Card */}
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 p-6 dark:from-blue-950/20 dark:to-indigo-950/20">
+              <div className="flex items-center gap-4">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg">
+                  <User className="h-8 w-8" />
                 </div>
-                <div>
-                  <label className="text-muted-foreground text-xs font-medium">
-                    Last Name
-                  </label>
-                  <p className="mt-1 text-sm">{owner?.lastName}</p>
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="text-muted-foreground text-xs font-medium">
-                    National Identity Card (NIC)
-                  </label>
-                  <p className="mt-1 font-mono text-sm">{owner?.nic}</p>
+                <div className="flex-1">
+                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {owner?.firstName} {owner?.lastName}
+                  </h2>
+                  <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
+                    EV Owner
+                  </p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <StatusBadge status={getCurrentStatus()} />
+                    <span className="text-muted-foreground text-xs">
+                      {getStatusDescription(getCurrentStatus())}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-border h-px"></div>
-
-            {/* Contact Information Section */}
-            <div>
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                <Mail className="h-4 w-4" />
-                Contact Information
-              </h3>
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <Mail className="text-muted-foreground h-4 w-4" />
-                  <div>
-                    <label className="text-muted-foreground text-xs font-medium">
-                      Email Address
-                    </label>
-                    <p className="mt-1 text-sm text-blue-600">{owner?.email}</p>
+            {/* Information Sections - Beautiful gradient cards like header */}
+            <div className="space-y-6">
+              {/* Personal Information Card */}
+              <div className="rounded-xl bg-gradient-to-br from-emerald-50 to-green-50 p-6 dark:from-emerald-950/20 dark:to-green-950/20">
+                <div className="mb-6 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-green-600 text-white shadow-md">
+                    <CreditCard className="h-5 w-5" />
                   </div>
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    Personal Details
+                  </h3>
                 </div>
-
-                <div className="flex items-center gap-3">
-                  <Phone className="text-muted-foreground h-4 w-4" />
+                <div className="space-y-6">
+                  {/* NIC */}
                   <div>
-                    <label className="text-muted-foreground text-xs font-medium">
-                      Phone Number
+                    <label className="text-muted-foreground mb-2 block text-sm font-medium tracking-wide uppercase">
+                      National Identity Card
                     </label>
-                    <p className="mt-1 text-sm">
-                      {formatPhoneNumber(getPhoneNumber())}
+                    <p className="font-mono text-2xl font-bold text-gray-900 dark:text-white">
+                      {owner?.nic}
                     </p>
                   </div>
+
+                  {/* Name Information */}
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                      <label className="text-muted-foreground mb-2 block text-sm font-medium tracking-wide uppercase">
+                        First Name
+                      </label>
+                      <p className="text-lg font-semibold text-gray-900 dark:text-white">
+                        {owner?.firstName}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-muted-foreground mb-2 block text-sm font-medium tracking-wide uppercase">
+                        Last Name
+                      </label>
+                      <p className="text-lg font-semibold text-gray-900 dark:text-white">
+                        {owner?.lastName}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="bg-border h-px"></div>
-
-            {/* Account Status Section */}
-            <div>
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                <Shield className="h-4 w-4" />
-                Account Status
-              </h3>
-              <div className="space-y-4">
-                <div>
-                  <label className="text-muted-foreground text-xs font-medium">
-                    Current Status
-                  </label>
-                  <div className="mt-1 flex items-center gap-2">
-                    <StatusBadge status={getCurrentStatus()} />
+              {/* Contact Information Card */}
+              <div className="rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 p-6 dark:from-blue-950/20 dark:to-indigo-950/20">
+                <div className="mb-6 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-600 text-white shadow-md">
+                    <Mail className="h-5 w-5" />
                   </div>
-                  <p className="text-muted-foreground mt-2 text-xs">
-                    {getStatusDescription(getCurrentStatus())}
-                  </p>
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    Contact Information
+                  </h3>
                 </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="flex items-center gap-3">
-                    <Calendar className="text-muted-foreground h-4 w-4" />
-                    <div>
-                      <label className="text-muted-foreground text-xs font-medium">
-                        Created Date
+                <div className="space-y-6">
+                  {/* Email */}
+                  <div className="flex items-start gap-4">
+                    <Mail className="mt-1 h-5 w-5 text-blue-500" />
+                    <div className="min-w-0 flex-1">
+                      <label className="text-muted-foreground mb-2 block text-sm font-medium tracking-wide uppercase">
+                        Email Address
                       </label>
-                      <p className="mt-1 text-sm">
-                        {owner?.createdAt ? formatDate(owner.createdAt) : "N/A"}
+                      <p className="text-lg font-medium break-all text-blue-600 dark:text-blue-400">
+                        {owner?.email}
                       </p>
                     </div>
                   </div>
 
-                  {owner?.updatedAt && (
-                    <div className="flex items-center gap-3">
-                      <Calendar className="text-muted-foreground h-4 w-4" />
-                      <div>
-                        <label className="text-muted-foreground text-xs font-medium">
-                          Last Updated
+                  {/* Phone */}
+                  <div className="flex items-start gap-4">
+                    <Phone className="mt-1 h-5 w-5 text-green-500" />
+                    <div className="min-w-0 flex-1">
+                      <label className="text-muted-foreground mb-2 block text-sm font-medium tracking-wide uppercase">
+                        Phone Number
+                      </label>
+                      <p className="text-lg font-medium text-gray-900 dark:text-white">
+                        {formatPhoneNumber(getPhoneNumber())}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Account Status & Activity Card */}
+              <div className="rounded-xl bg-gradient-to-br from-purple-50 to-indigo-50 p-6 dark:from-purple-950/20 dark:to-indigo-950/20">
+                <div className="mb-6 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-md">
+                    <Shield className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    Account Status & Activity
+                  </h3>
+                </div>
+                <div className="space-y-6">
+                  {/* Current Status */}
+                  <div className="flex items-start gap-4">
+                    <Shield className="mt-1 h-5 w-5 text-purple-500" />
+                    <div className="flex-1">
+                      <label className="text-muted-foreground mb-2 block text-sm font-medium tracking-wide uppercase">
+                        Current Status
+                      </label>
+                      <div className="flex items-center gap-3">
+                        <StatusBadge status={getCurrentStatus()} />
+                        <span className="text-muted-foreground text-sm">
+                          {getStatusDescription(getCurrentStatus())}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Activity Dates */}
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div className="flex items-start gap-4">
+                      <Calendar className="mt-1 h-5 w-5 text-orange-500" />
+                      <div className="min-w-0 flex-1">
+                        <label className="text-muted-foreground mb-2 block text-sm font-medium tracking-wide uppercase">
+                          Created Date
                         </label>
-                        <p className="mt-1 text-sm">
-                          {owner?.updatedAt
-                            ? formatDate(owner.updatedAt)
+                        <p className="text-base font-medium text-gray-900 dark:text-white">
+                          {owner?.createdAt
+                            ? formatDate(owner.createdAt)
                             : "N/A"}
                         </p>
                       </div>
                     </div>
-                  )}
+                    {owner?.updatedAt && (
+                      <div className="flex items-start gap-4">
+                        <Calendar className="mt-1 h-5 w-5 text-indigo-500" />
+                        <div className="min-w-0 flex-1">
+                          <label className="text-muted-foreground mb-2 block text-sm font-medium tracking-wide uppercase">
+                            Last Updated
+                          </label>
+                          <p className="text-base font-medium text-gray-900 dark:text-white">
+                            {formatDate(owner.updatedAt)}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

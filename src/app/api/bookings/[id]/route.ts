@@ -4,6 +4,7 @@ import {
   backendApi,
   createErrorResponse,
   createSuccessResponse,
+  handleApiResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import type { Booking } from "@/types";
@@ -43,11 +44,7 @@ export async function PUT(
       body
     );
 
-    if (error || !data) {
-      return createErrorResponse(error || "Failed to update booking", status);
-    }
-
-    return createSuccessResponse(data, status);
+    return handleApiResponse(data, error, status, "Failed to update booking");
   } catch (error) {
     console.error("[API] Failed to update booking:", error);
     return createErrorResponse("Internal server error", 500);
