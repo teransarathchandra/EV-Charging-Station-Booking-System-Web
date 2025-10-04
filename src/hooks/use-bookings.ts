@@ -39,30 +39,16 @@ export function useBookings(params: BookingQueryParams = {}) {
         params,
         "bookings"
       );
-      const response = await frontendApi.get<{
-        success: boolean;
-        data: PaginatedResponse<Booking>;
-      }>(`${FRONTEND_API_ENDPOINTS.BOOKINGS.LIST}?${searchParams.toString()}`);
+      const response = await frontendApi.get<PaginatedResponse<Booking>>(
+        `${FRONTEND_API_ENDPOINTS.BOOKINGS.LIST}?${searchParams.toString()}`
+      );
       if (response.error) {
         throw new Error(response.error);
       }
-      if (
-        response.data &&
-        typeof response.data === "object" &&
-        "success" in response.data &&
-        response.data.success &&
-        response.data.data
-      ) {
-        return response.data.data as PaginatedResponse<Booking>;
+      if (response.data) {
+        return response.data;
       }
-      if (
-        response.data &&
-        typeof response.data === "object" &&
-        "data" in response.data &&
-        "pagination" in response.data
-      ) {
-        return response.data as unknown as PaginatedResponse<Booking>;
-      }
+
       return {
         data: [],
         pagination: {
@@ -82,15 +68,14 @@ export function useBooking(id: string, enabled = true) {
   return useQuery({
     queryKey: bookingKeys.detail(id),
     queryFn: async (): Promise<Booking> => {
-      const response = await frontendApi.get<{
-        success: boolean;
-        data: Booking;
-      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.DETAIL(id));
+      const response = await frontendApi.get<Booking>(
+        FRONTEND_API_ENDPOINTS.BOOKINGS.DETAIL(id)
+      );
       if (response.error) {
         throw new Error(response.error);
       }
-      if (response.data?.success && response.data?.data) {
-        return response.data.data;
+      if (response.data) {
+        return response.data;
       }
       throw new Error("Booking not found");
     },
@@ -101,17 +86,28 @@ export function useCreateBooking() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: CreateBookingFormData): Promise<Booking> => {
-      const response = await frontendApi.post<{
-        success: boolean;
-        data: Booking;
-      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.CREATE, data);
+      const response = await frontendApi.post<Booking>(
+        FRONTEND_API_ENDPOINTS.BOOKINGS.CREATE,
+        data
+      );
+
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
-      if (response.data?.success && response.data?.data) {
-        return response.data.data;
+
+      if (response.data) {
+        return response.data;
       }
-      throw new Error("Failed to create booking");
+
+      throw {
+        message: "Failed to create booking - no data returned",
+        status: response.status || 500,
+        details: response,
+      };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
@@ -125,17 +121,28 @@ export function useUpdateBooking() {
       id: string;
       data: UpdateBookingFormData;
     }): Promise<Booking> => {
-      const response = await frontendApi.put<{
-        success: boolean;
-        data: Booking;
-      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.UPDATE(params.id), params.data);
+      const response = await frontendApi.put<Booking>(
+        FRONTEND_API_ENDPOINTS.BOOKINGS.UPDATE(params.id),
+        params.data
+      );
+
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
-      if (response.data?.success && response.data?.data) {
-        return response.data.data;
+
+      if (response.data) {
+        return response.data;
       }
-      throw new Error("Failed to update booking");
+
+      throw {
+        message: "Failed to update booking",
+        status: response.status || 500,
+        details: response,
+      };
     },
     onSuccess: updatedBooking => {
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
@@ -149,17 +156,27 @@ export function useCancelBooking() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string): Promise<Booking> => {
-      const response = await frontendApi.delete<{
-        success: boolean;
-        data: Booking;
-      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.DELETE(id));
+      const response = await frontendApi.delete<Booking>(
+        FRONTEND_API_ENDPOINTS.BOOKINGS.DELETE(id)
+      );
+
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
-      if (response.data?.success && response.data?.data) {
-        return response.data.data;
+
+      if (response.data) {
+        return response.data;
       }
-      throw new Error("Failed to cancel booking");
+
+      throw {
+        message: "Failed to cancel booking",
+        status: response.status || 500,
+        details: response,
+      };
     },
     onSuccess: cancelledBooking => {
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
@@ -173,17 +190,28 @@ export function useApproveBooking() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string): Promise<Booking> => {
-      const response = await frontendApi.post<{
-        success: boolean;
-        data: Booking;
-      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.APPROVE(id), {});
+      const response = await frontendApi.post<Booking>(
+        FRONTEND_API_ENDPOINTS.BOOKINGS.APPROVE(id),
+        {}
+      );
+
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
-      if (response.data?.success && response.data?.data) {
-        return response.data.data;
+
+      if (response.data) {
+        return response.data;
       }
-      throw new Error("Failed to approve booking");
+
+      throw {
+        message: "Failed to approve booking",
+        status: response.status || 500,
+        details: response,
+      };
     },
     onSuccess: approvedBooking => {
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
@@ -197,17 +225,25 @@ export function useRejectBooking() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string): Promise<Booking> => {
-      const response = await frontendApi.post<{
-        success: boolean;
-        data: Booking;
-      }>(FRONTEND_API_ENDPOINTS.BOOKINGS.REJECT(id), {});
+      const response = await frontendApi.post<Booking>(
+        FRONTEND_API_ENDPOINTS.BOOKINGS.REJECT(id),
+        {}
+      );
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
-      if (response.data?.success && response.data?.data) {
-        return response.data.data;
+      if (response.data) {
+        return response.data;
       }
-      throw new Error("Failed to reject booking");
+      throw {
+        message: "Failed to reject booking",
+        status: response.status || 500,
+        details: response,
+      };
     },
     onSuccess: rejectedBooking => {
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
