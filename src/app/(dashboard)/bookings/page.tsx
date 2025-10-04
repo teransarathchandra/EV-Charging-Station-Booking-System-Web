@@ -254,9 +254,8 @@ export default function BookingsPage() {
     {
       label: "View Details",
       icon: Eye,
-      onClick: (booking: Booking) => {
+      onClick: (_booking: Booking) => {
         // TODO: Implement view details dialog
-        console.log("View booking details:", booking);
       },
     },
     {

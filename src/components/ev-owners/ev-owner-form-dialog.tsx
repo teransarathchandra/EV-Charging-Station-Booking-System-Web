@@ -41,7 +41,7 @@ import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/utils/date";
 import {
   createEvOwnerSchema,
-  updateEvOwnerSchema,
+  updateEvOwnerSchemaNew,
   type CreateEvOwnerInput,
   type UpdateEvOwnerInput,
   type EvOwner,
@@ -76,9 +76,9 @@ export function EvOwnerFormDialog({
   const createMutation = useCreateEvOwner();
   const updateMutation = useUpdateEvOwner();
 
-  const form = useForm<CreateEvOwnerInput | UpdateEvOwnerInput>({
+  const form = useForm({
     resolver: zodResolver(
-      isEditing ? updateEvOwnerSchema : createEvOwnerSchema
+      isEditing ? updateEvOwnerSchemaNew : createEvOwnerSchema
     ),
     defaultValues: {
       nic: "",
@@ -106,8 +106,15 @@ export function EvOwnerFormDialog({
   // Update form values when owner prop changes or mode changes
   useEffect(() => {
     if ((isEditing || isViewing) && owner && open) {
+      const ownerId =
+        owner.id ||
+        ((owner as unknown as Record<string, unknown>)._id as string) ||
+        ((owner as unknown as Record<string, unknown>).ID as string) ||
+        ((owner as unknown as Record<string, unknown>).ownerId as string) ||
+        owner.nic;
+
       form.reset({
-        id: owner.id,
+        id: ownerId,
         nic: owner.nic,
         firstName: owner.firstName,
         lastName: owner.lastName,
@@ -132,28 +139,53 @@ export function EvOwnerFormDialog({
     }
   }, [owner, isEditing, isViewing, isCreating, open, form]);
 
-  const onSubmit = async (data: CreateEvOwnerInput | UpdateEvOwnerInput) => {
+  const onSubmit = async (data: Record<string, unknown>) => {
     try {
+      const formData = data;
+
+      const cleanedData = isEditing
+        ? ({
+            id: formData.id as string,
+            nic: formData.nic as string,
+            firstName: formData.firstName as string,
+            lastName: formData.lastName as string,
+            email: formData.email as string,
+            phoneNumber: formData.phoneNumber as string,
+            ...(formData.password
+              ? { password: formData.password as string }
+              : {}),
+          } as UpdateEvOwnerInput)
+        : ({
+            nic: formData.nic as string,
+            firstName: formData.firstName as string,
+            lastName: formData.lastName as string,
+            email: formData.email as string,
+            phoneNumber: formData.phoneNumber as string,
+            password: formData.password as string,
+          } as CreateEvOwnerInput);
+
       if (isEditing) {
-        await updateMutation.mutateAsync(data as UpdateEvOwnerInput);
+        await updateMutation.mutateAsync(
+          cleanedData as UpdateEvOwnerInput & { nic: string }
+        );
         toast({
           title: "Success",
           description: "EV Owner updated successfully",
           variant: "success",
         });
       } else {
-        await createMutation.mutateAsync(data as CreateEvOwnerInput);
+        await createMutation.mutateAsync(cleanedData as CreateEvOwnerInput);
         toast({
           title: "Success",
           description: "EV Owner created successfully",
           variant: "success",
         });
       }
+
       form.reset();
       onOpenChange(false);
       onSuccess?.();
     } catch (error) {
-      console.error("Form submission error:", error);
       if (
         error instanceof Error &&
         error.message.includes("NIC_ALREADY_EXISTS")
@@ -175,10 +207,11 @@ export function EvOwnerFormDialog({
 
   const handleCancel = () => {
     form.reset();
+    setMode("view");
     onOpenChange(false);
   };
 
-  const handleEditMode = () => {
+  const handleEdit = () => {
     setMode("edit");
   };
 
@@ -195,7 +228,7 @@ export function EvOwnerFormDialog({
       <Button
         className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
         size="lg"
-        onClick={handleEditMode}
+        onClick={handleEdit}
       >
         <Edit className="mr-2 h-4 w-4" />
         Edit Profile

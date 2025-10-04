@@ -73,10 +73,14 @@ export function useCreateEvOwner() {
 export function useUpdateEvOwner() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...data }: UpdateEvOwnerInput) => {
+    mutationFn: async ({
+      id,
+      nic,
+      ...data
+    }: UpdateEvOwnerInput & { nic: string }) => {
       const response = await frontendApi.put<EvOwner>(
-        FRONTEND_API_ENDPOINTS.EV_OWNERS.UPDATE(id),
-        data
+        FRONTEND_API_ENDPOINTS.EV_OWNERS.UPDATE(nic),
+        { id, nic, ...data }
       );
       if (response.error) {
         throw {

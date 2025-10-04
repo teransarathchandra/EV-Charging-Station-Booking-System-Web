@@ -192,6 +192,15 @@ export default function EvOwnersPage() {
       console.error("Failed to delete owner:", error);
     }
   };
+
+  const handleDialogOpenChange = (open: boolean) => {
+    setFormDialog({ open });
+  };
+
+  const handleDialogSuccess = () => {
+    refetch();
+  };
+
   const actions = [
     {
       label: "View Details",
@@ -318,8 +327,8 @@ export default function EvOwnersPage() {
         mode={formDialog.mode || "create"}
         open={formDialog.open}
         owner={formDialog.owner}
-        onOpenChange={open => setFormDialog({ ...formDialog, open })}
-        onSuccess={refetch}
+        onOpenChange={handleDialogOpenChange}
+        onSuccess={handleDialogSuccess}
       />
       {}
       <Dialog
