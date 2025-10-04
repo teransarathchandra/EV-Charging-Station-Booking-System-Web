@@ -1,20 +1,9 @@
 "use client";
-import {
-  Edit,
-  Eye,
-  MoreHorizontal,
-  Plus,
-  RefreshCw,
-  Trash2,
-} from "lucide-react";
+import { Edit, Eye, Plus, RefreshCw, Trash2, XCircle } from "lucide-react";
 import { useState } from "react";
 
 import { PermissionGate } from "@/components/auth/permission-gate";
-import {
-  EvOwnerFormDialog,
-  StatusBadge,
-  getNextStatus,
-} from "@/components/ev-owners";
+import { EvOwnerFormDialog, StatusBadge } from "@/components/ev-owners";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { HighlightedText } from "@/components/ui/highlight";
 import { EV_OWNER_STATUS_FILTERS, HIGHLIGHT_TYPES } from "@/constants";
+import { useAuthStatus } from "@/hooks/use-auth";
 import { useTableColumns } from "@/hooks/use-data-table";
 import {
   useEvOwners,
@@ -46,6 +36,7 @@ import {
   TABLE_HIGHLIGHT_PRESETS,
 } from "@/hooks/use-table-highlight";
 import { useTableState } from "@/hooks/use-table-state";
+import { hasPermission } from "@/lib/permissions";
 import {
   EvOwnerStatus,
   formatPhoneNumber,
@@ -72,6 +63,8 @@ interface ExtendedEvOwnerSearchParams {
 }
 
 export default function EvOwnersPage() {
+  const { user } = useAuthStatus();
+
   const {
     searchParams,
     memoizedSearchParams,
@@ -90,6 +83,11 @@ export default function EvOwnersPage() {
     open: boolean;
     ownerId?: string;
     ownerName?: string;
+  }>({ open: false });
+  const [confirmDialog, setConfirmDialog] = useState<{
+    open: boolean;
+    owner?: EvOwner;
+    action?: string;
   }>({ open: false });
   const [formDialog, setFormDialog] = useState<{
     open: boolean;
@@ -169,20 +167,25 @@ export default function EvOwnersPage() {
     },
   ];
 
-  const handleStatusChange = async (
-    ownerNic: string,
-    newStatus: EvOwnerStatus
-  ) => {
+  const handleConfirmStatusChange = async () => {
+    if (!confirmDialog.owner) return;
+
+    const isActive =
+      confirmDialog.owner.isActive || confirmDialog.owner.IsActive || false;
+    const newStatus = !isActive ? EvOwnerStatus.ACTIVE : EvOwnerStatus.INACTIVE;
+
     try {
       await changeStatusMutation.mutateAsync({
-        id: ownerNic,
+        id: confirmDialog.owner.nic,
         status: newStatus,
         reason: `Status changed to ${newStatus}`,
       });
+      setConfirmDialog({ open: false });
     } catch (error) {
       console.error("Failed to change status:", error);
     }
   };
+
   const handleDelete = async () => {
     if (!deleteDialog.ownerId) return;
     try {
@@ -208,34 +211,49 @@ export default function EvOwnersPage() {
       onClick: (item: EvOwner) =>
         setFormDialog({ open: true, owner: item, mode: "view" }),
     },
-    {
-      label: "Edit",
-      icon: Edit,
-      onClick: (item: EvOwner) =>
-        setFormDialog({ open: true, owner: item, mode: "edit" }),
-    },
-    {
-      label: "Change Status",
-      icon: MoreHorizontal,
-      onClick: (item: EvOwner) => {
-        const nextStatus = getNextStatus(item.status);
-        if (nextStatus) {
-          handleStatusChange(item.nic, nextStatus);
-        }
-      },
-      disabled: (item: EvOwner) => getNextStatus(item.status) === null,
-    },
-    {
-      label: "Delete",
-      icon: Trash2,
-      onClick: (item: EvOwner) =>
-        setDeleteDialog({
-          open: true,
-          ownerId: item.nic,
-          ownerName: `${item.firstName} ${item.lastName}`,
-        }),
-      variant: "destructive" as const,
-    },
+    ...(hasPermission(user || null, "canEditEvOwners")
+      ? [
+          {
+            label: "Edit",
+            icon: Edit,
+            onClick: (item: EvOwner) =>
+              setFormDialog({ open: true, owner: item, mode: "edit" }),
+          },
+        ]
+      : []),
+    ...(hasPermission(user || null, "canActivateEvOwners") ||
+    hasPermission(user || null, "canDeactivateEvOwners")
+      ? [
+          {
+            label: "Toggle Status",
+            icon: XCircle,
+            onClick: (item: EvOwner) => {
+              const isActive = item.isActive || item.IsActive || false;
+              const action = isActive ? "deactivate" : "activate";
+              setConfirmDialog({
+                open: true,
+                owner: item,
+                action,
+              });
+            },
+          },
+        ]
+      : []),
+    ...(hasPermission(user || null, "canDeleteEvOwners")
+      ? [
+          {
+            label: "Delete",
+            icon: Trash2,
+            onClick: (item: EvOwner) =>
+              setDeleteDialog({
+                open: true,
+                ownerId: item.nic,
+                ownerName: `${item.firstName} ${item.lastName}`,
+              }),
+            variant: "destructive" as const,
+          },
+        ]
+      : []),
   ];
   if (error) {
     return (
@@ -356,6 +374,37 @@ export default function EvOwnersPage() {
               onClick={handleDelete}
             >
               {deleteMutation.isPending ? "Deleting..." : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Status Change Confirmation Dialog */}
+      <Dialog
+        open={confirmDialog.open}
+        onOpenChange={open => setConfirmDialog({ open })}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Status Change</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to {confirmDialog.action}{" "}
+              {confirmDialog.owner?.firstName} {confirmDialog.owner?.lastName}
+              &apos;s account?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setConfirmDialog({ open: false })}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={changeStatusMutation.isPending}
+              onClick={handleConfirmStatusChange}
+            >
+              {changeStatusMutation.isPending ? "Processing..." : "Confirm"}
             </Button>
           </DialogFooter>
         </DialogContent>
