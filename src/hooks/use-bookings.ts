@@ -155,9 +155,13 @@ export function useUpdateBooking() {
 export function useCancelBooking() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string): Promise<Booking> => {
-      const response = await frontendApi.delete<Booking>(
-        FRONTEND_API_ENDPOINTS.BOOKINGS.DELETE(id)
+    mutationFn: async (params: {
+      id: string;
+      cancellationReason: string;
+    }): Promise<Booking> => {
+      const response = await frontendApi.post<Booking>(
+        FRONTEND_API_ENDPOINTS.BOOKINGS.CANCEL(params.id),
+        { cancellationReason: params.cancellationReason }
       );
 
       if (response.error) {
@@ -221,38 +225,7 @@ export function useApproveBooking() {
     },
   });
 }
-export function useRejectBooking() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string): Promise<Booking> => {
-      const response = await frontendApi.post<Booking>(
-        FRONTEND_API_ENDPOINTS.BOOKINGS.REJECT(id),
-        {}
-      );
-      if (response.error) {
-        throw {
-          message: response.error,
-          status: response.status,
-          details: response,
-        };
-      }
-      if (response.data) {
-        return response.data;
-      }
-      throw {
-        message: "Failed to reject booking",
-        status: response.status || 500,
-        details: response,
-      };
-    },
-    onSuccess: rejectedBooking => {
-      queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
-      queryClient.invalidateQueries({
-        queryKey: bookingKeys.detail(rejectedBooking.id),
-      });
-    },
-  });
-}
+
 export const bookingValidation = {
   isWithinSevenDays: (date: string): boolean => {
     const targetDate = new Date(date);

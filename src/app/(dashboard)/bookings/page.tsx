@@ -1,12 +1,16 @@
 "use client";
 
 import { format } from "date-fns";
-import { Eye, CheckCircle, XCircle, Calendar, RefreshCw } from "lucide-react";
+import { Eye, CheckCircle, XCircle, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { PermissionGate } from "@/components/auth/permission-gate";
-import { BookingFormDialog } from "@/components/bookings";
+import {
+  BookingFormDialog,
+  BookingApproveDialog,
+  BookingCancelDialog,
+} from "@/components/bookings";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,14 +22,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { HighlightedText } from "@/components/ui/highlight";
 import { BOOKING_STATUS_CONFIG, HIGHLIGHT_TYPES } from "@/constants";
 import { useAuth } from "@/contexts/auth-context";
@@ -33,7 +29,6 @@ import {
   useBookings,
   useCancelBooking,
   useApproveBooking,
-  useRejectBooking,
   useTableState,
 } from "@/hooks";
 import { useTableColumns } from "@/hooks/use-data-table";
@@ -55,19 +50,11 @@ function normalizeBookingStatus(
     const statusMapping: Record<string, BookingStatus> = {
       Pending: BookingStatus.PENDING,
       Approved: BookingStatus.APPROVED,
-      Rejected: BookingStatus.REJECTED,
       Cancelled: BookingStatus.CANCELLED,
-      Completed: BookingStatus.COMPLETED,
-      InProgress: BookingStatus.IN_PROGRESS,
-      "In Progress": BookingStatus.IN_PROGRESS,
       // Handle lowercase versions
       pending: BookingStatus.PENDING,
       approved: BookingStatus.APPROVED,
-      rejected: BookingStatus.REJECTED,
       cancelled: BookingStatus.CANCELLED,
-      completed: BookingStatus.COMPLETED,
-      inprogress: BookingStatus.IN_PROGRESS,
-      "in progress": BookingStatus.IN_PROGRESS,
     };
 
     return statusMapping[statusValue] || (statusValue as BookingStatus);
@@ -125,11 +112,15 @@ export default function BookingsPage() {
     sortOrder: "desc",
   });
 
-  const [confirmDialog, setConfirmDialog] = useState<{
+  const [approveDialog, setApproveDialog] = useState<{
     open: boolean;
-    action: "approve" | "reject" | "cancel";
     booking?: Booking;
-  }>({ open: false, action: "approve" });
+  }>({ open: false });
+
+  const [cancelDialog, setCancelDialog] = useState<{
+    open: boolean;
+    booking?: Booking;
+  }>({ open: false });
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -138,7 +129,6 @@ export default function BookingsPage() {
   const { data, isLoading, error, refetch } = useBookings(memoizedSearchParams);
   const cancelMutation = useCancelBooking();
   const approveMutation = useApproveBooking();
-  const rejectMutation = useRejectBooking();
 
   const { createColumn, createStatusColumn } = useTableColumns<Booking>();
 
@@ -269,30 +259,48 @@ export default function BookingsPage() {
     },
   ];
 
-  const handleAction = async () => {
-    if (!confirmDialog.booking) return;
+  const handleApproveBooking = async () => {
+    if (!approveDialog.booking) return;
 
     try {
-      switch (confirmDialog.action) {
-        case "approve":
-          await approveMutation.mutateAsync(confirmDialog.booking.id);
-          toast({ title: "Booking approved successfully" });
-          break;
-        case "reject":
-          await rejectMutation.mutateAsync(confirmDialog.booking.id);
-          toast({ title: "Booking rejected successfully" });
-          break;
-        case "cancel":
-          await cancelMutation.mutateAsync(confirmDialog.booking.id);
-          toast({ title: "Booking cancelled successfully" });
-          break;
-      }
-      setConfirmDialog({ open: false, action: "approve" });
-    } catch (error) {
+      await approveMutation.mutateAsync(approveDialog.booking.id);
       toast({
-        title: "Action failed",
+        title: "Success",
+        description: "Booking approved successfully",
+        variant: "success",
+      });
+      setApproveDialog({ open: false });
+    } catch (error: unknown) {
+      console.error("Failed to approve booking:", error);
+      toast({
+        title: "Error",
         description:
-          error instanceof Error ? error.message : "Please try again",
+          error instanceof Error ? error.message : "Failed to approve booking",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleCancelBooking = async (cancellationReason: string) => {
+    if (!cancelDialog.booking) return;
+
+    try {
+      await cancelMutation.mutateAsync({
+        id: cancelDialog.booking.id,
+        cancellationReason,
+      });
+      toast({
+        title: "Success",
+        description: "Booking cancelled successfully",
+        variant: "success",
+      });
+      setCancelDialog({ open: false });
+    } catch (error: unknown) {
+      console.error("Failed to cancel booking:", error);
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error ? error.message : "Failed to cancel booking",
         variant: "destructive",
       });
     }
@@ -317,33 +325,20 @@ export default function BookingsPage() {
       label: "Approve",
       icon: CheckCircle,
       onClick: (booking: Booking) =>
-        setConfirmDialog({
+        setApproveDialog({
           open: true,
-          action: "approve",
           booking,
         }),
       disabled: (booking: Booking) =>
-        booking.status !== BookingStatus.PENDING || user?.role !== "Backoffice",
-    },
-    {
-      label: "Reject",
-      icon: XCircle,
-      onClick: (booking: Booking) =>
-        setConfirmDialog({
-          open: true,
-          action: "reject",
-          booking,
-        }),
-      disabled: (booking: Booking) =>
-        booking.status !== BookingStatus.PENDING || user?.role !== "Backoffice",
+        booking.status !== BookingStatus.PENDING ||
+        user?.role === "StationOperator",
     },
     {
       label: "Cancel",
-      icon: Calendar,
+      icon: XCircle,
       onClick: (booking: Booking) =>
-        setConfirmDialog({
+        setCancelDialog({
           open: true,
-          action: "cancel",
           booking,
         }),
       disabled: (booking: Booking) =>
@@ -438,55 +433,30 @@ export default function BookingsPage() {
         </CardContent>
       </Card>
 
-      {/* Confirmation Dialog */}
-      <Dialog
-        open={confirmDialog.open}
-        onOpenChange={open => setConfirmDialog({ ...confirmDialog, open })}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {confirmDialog.action === "approve" && "Approve Booking"}
-              {confirmDialog.action === "reject" && "Reject Booking"}
-              {confirmDialog.action === "cancel" && "Cancel Booking"}
-            </DialogTitle>
-            <DialogDescription>
-              Are you sure you want to {confirmDialog.action} this booking?
-              {confirmDialog.booking && (
-                <div className="mt-2 text-sm">
-                  <strong>Booking ID:</strong>{" "}
-                  {confirmDialog.booking.id.slice(-8)}
-                  <br />
-                  <strong>EV Owner:</strong> {confirmDialog.booking.evOwnerNIC}
-                  <br />
-                  <strong>Station:</strong>{" "}
-                  {confirmDialog.booking.chargingStationName}
-                </div>
-              )}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() =>
-                setConfirmDialog({ open: false, action: "approve" })
-              }
-            >
-              Cancel
-            </Button>
-            <Button
-              variant={
-                confirmDialog.action === "cancel" ? "destructive" : "default"
-              }
-              onClick={handleAction}
-            >
-              {confirmDialog.action === "approve" && "Approve"}
-              {confirmDialog.action === "reject" && "Reject"}
-              {confirmDialog.action === "cancel" && "Cancel Booking"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Action Dialogs */}
+      <BookingApproveDialog
+        isOpen={approveDialog.open}
+        isPending={approveMutation.isPending}
+        bookingNumber={
+          approveDialog.booking?.bookingNumber ||
+          approveDialog.booking?.id.slice(-8) ||
+          ""
+        }
+        onClose={() => setApproveDialog({ open: false })}
+        onConfirm={handleApproveBooking}
+      />
+
+      <BookingCancelDialog
+        isOpen={cancelDialog.open}
+        isPending={cancelMutation.isPending}
+        bookingNumber={
+          cancelDialog.booking?.bookingNumber ||
+          cancelDialog.booking?.id.slice(-8) ||
+          ""
+        }
+        onClose={() => setCancelDialog({ open: false })}
+        onConfirm={handleCancelBooking}
+      />
     </div>
   );
 }

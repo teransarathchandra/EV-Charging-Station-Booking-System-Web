@@ -169,19 +169,11 @@ function normalizeBookingStatus(
     const statusMapping: Record<string, BookingStatus> = {
       Pending: BookingStatus.PENDING,
       Approved: BookingStatus.APPROVED,
-      Rejected: BookingStatus.REJECTED,
       Cancelled: BookingStatus.CANCELLED,
-      Completed: BookingStatus.COMPLETED,
-      InProgress: BookingStatus.IN_PROGRESS,
-      "In Progress": BookingStatus.IN_PROGRESS,
       // Handle lowercase versions
       pending: BookingStatus.PENDING,
       approved: BookingStatus.APPROVED,
-      rejected: BookingStatus.REJECTED,
       cancelled: BookingStatus.CANCELLED,
-      completed: BookingStatus.COMPLETED,
-      inprogress: BookingStatus.IN_PROGRESS,
-      "in progress": BookingStatus.IN_PROGRESS,
     };
 
     return statusMapping[statusValue] || (statusValue as BookingStatus);

@@ -20,6 +20,7 @@ export interface Booking {
   updatedDate?: string;
   cancelledDate?: string;
   cancelledBy?: string;
+  cancellationReason?: string;
   canBeModified: boolean;
 }
 
