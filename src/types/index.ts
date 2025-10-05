@@ -69,6 +69,9 @@ export interface Booking {
   id: string;
   bookingNumber: string;
   evOwnerNIC: string;
+  evOwnerFirstName?: string;
+  evOwnerLastName?: string;
+  evOwnerFullName?: string;
   chargingStationId: string;
   stationCode: string;
   chargingStationName?: string;
@@ -80,6 +83,9 @@ export interface Booking {
   updatedDate?: string;
   cancelledDate?: string;
   cancelledBy?: string;
+  cancelledByName?: string;
+  cancelledByRole?: string;
+  cancellationReason?: string;
   canBeModified?: boolean;
 }
 export interface ApiResponse<T> {

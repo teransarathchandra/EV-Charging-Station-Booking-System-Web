@@ -443,6 +443,85 @@ function BookingDetailCard({ booking }: { booking: Booking }) {
                 )}
               </div>
             </div>
+
+            {/* Cancellation Details Section - Only show for cancelled bookings */}
+            {booking.status === BookingStatus.CANCELLED &&
+              booking.cancellationReason && (
+                <div className="space-y-6">
+                  <div className="border-b pb-4">
+                    <h3 className="text-foreground mb-4 flex items-center gap-2 text-lg font-bold">
+                      <XCircle className="h-5 w-5 text-red-600" />
+                      Cancellation Information
+                    </h3>
+                  </div>
+
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-6">
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
+                          Cancellation Reason
+                        </p>
+                        <div className="flex items-start gap-3 text-base">
+                          <XCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
+                          <span className="font-medium text-red-800">
+                            {booking.cancellationReason}
+                          </span>
+                        </div>
+                      </div>
+
+                      {booking.cancelledByName && booking.cancelledByRole && (
+                        <div>
+                          <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
+                            Cancelled By
+                          </p>
+                          <div className="flex items-center gap-3 text-base">
+                            <User className="h-4 w-4 text-red-600" />
+                            <div className="flex flex-col">
+                              <span className="font-medium text-red-800">
+                                {booking.cancelledByName}
+                              </span>
+                              <span className="text-sm font-medium text-red-600">
+                                {booking.cancelledByRole}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {booking.cancelledBy && !booking.cancelledByName && (
+                        <div>
+                          <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
+                            Cancelled By
+                          </p>
+                          <div className="flex items-center gap-3 text-base">
+                            <User className="h-4 w-4 text-red-600" />
+                            <span className="font-medium text-red-800">
+                              User ID: {booking.cancelledBy}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {booking.cancelledDate && (
+                        <div>
+                          <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
+                            Cancelled On
+                          </p>
+                          <div className="flex items-center gap-3 text-base">
+                            <Calendar className="h-4 w-4 text-red-600" />
+                            <span className="font-medium text-red-800">
+                              {safeFormatDate(
+                                booking.cancelledDate,
+                                "MMM dd, yyyy 'at' h:mm a"
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
           </div>
         </CardContent>
       </Card>
