@@ -16,6 +16,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { DatePicker, TimePicker } from "@/components/ui/date-time-picker";
 import {
   Dialog,
@@ -34,13 +35,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useCreateBooking,
@@ -217,20 +211,19 @@ export function BookingFormDialog() {
                       <Car className="text-muted-foreground h-4 w-4" />
                       EV Owner
                     </FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger className="h-11">
-                          <SelectValue placeholder="Select EV Owner" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {evOwners.map((owner: EvOwner) => (
-                          <SelectItem key={owner.nic} value={owner.nic}>
-                            {owner.firstName} {owner.lastName} ({owner.nic})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <Combobox
+                        emptyMessage="No EV owners found."
+                        placeholder="Select EV Owner"
+                        searchPlaceholder="Search EV owners..."
+                        value={field.value}
+                        options={evOwners.map((owner: EvOwner) => ({
+                          value: owner.nic,
+                          label: `${owner.firstName} ${owner.lastName} (${owner.nic})`,
+                        }))}
+                        onValueChange={field.onChange}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -245,20 +238,19 @@ export function BookingFormDialog() {
                       <MapPin className="text-muted-foreground h-4 w-4" />
                       Charging Station
                     </FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger className="h-11">
-                          <SelectValue placeholder="Select Station" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {stations.map((station: ChargingStation) => (
-                          <SelectItem key={station.id} value={station.id!}>
-                            {station.name} - {station.location.city}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <Combobox
+                        emptyMessage="No stations found."
+                        placeholder="Select Station"
+                        searchPlaceholder="Search stations..."
+                        value={field.value}
+                        options={stations.map((station: ChargingStation) => ({
+                          value: station.id!,
+                          label: `${station.name} - ${station.location.city}`,
+                        }))}
+                        onValueChange={field.onChange}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -275,25 +267,24 @@ export function BookingFormDialog() {
                       <Hash className="text-muted-foreground h-4 w-4" />
                       Slot Number
                     </FormLabel>
-                    <Select
-                      value={field.value.toString()}
-                      onValueChange={value => field.onChange(parseInt(value))}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="h-11">
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {Array.from({ length: maxSlots }, (_, i) => i + 1).map(
-                          slot => (
-                            <SelectItem key={slot} value={slot.toString()}>
-                              Slot {slot}
-                            </SelectItem>
-                          )
-                        )}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <Combobox
+                        emptyMessage="No slots available."
+                        placeholder="Select slot"
+                        searchPlaceholder="Search slots..."
+                        value={field.value.toString()}
+                        options={Array.from(
+                          { length: maxSlots },
+                          (_, i) => i + 1
+                        ).map(slot => ({
+                          value: slot.toString(),
+                          label: `Slot ${slot}`,
+                        }))}
+                        onValueChange={(value: string) =>
+                          field.onChange(parseInt(value))
+                        }
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -364,27 +355,28 @@ export function BookingFormDialog() {
                     <Timer className="text-muted-foreground h-4 w-4" />
                     Duration (minutes)
                   </FormLabel>
-                  <Select
-                    value={field.value.toString()}
-                    onValueChange={value => field.onChange(parseInt(value))}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="h-11">
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="15">15 minutes</SelectItem>
-                      <SelectItem value="30">30 minutes</SelectItem>
-                      <SelectItem value="60">1 hour</SelectItem>
-                      <SelectItem value="90">1.5 hours</SelectItem>
-                      <SelectItem value="120">2 hours</SelectItem>
-                      <SelectItem value="180">3 hours</SelectItem>
-                      <SelectItem value="240">4 hours</SelectItem>
-                      <SelectItem value="360">6 hours</SelectItem>
-                      <SelectItem value="480">8 hours</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <Combobox
+                      emptyMessage="No durations available."
+                      placeholder="Select duration"
+                      searchPlaceholder="Search durations..."
+                      value={field.value.toString()}
+                      options={[
+                        { value: "15", label: "15 minutes" },
+                        { value: "30", label: "30 minutes" },
+                        { value: "60", label: "1 hour" },
+                        { value: "90", label: "1.5 hours" },
+                        { value: "120", label: "2 hours" },
+                        { value: "180", label: "3 hours" },
+                        { value: "240", label: "4 hours" },
+                        { value: "360", label: "6 hours" },
+                        { value: "480", label: "8 hours" },
+                      ]}
+                      onValueChange={(value: string) =>
+                        field.onChange(parseInt(value))
+                      }
+                    />
+                  </FormControl>
                   <FormDescription className="text-xs">
                     Maximum 8 hours per booking
                   </FormDescription>
