@@ -1,3 +1,4 @@
+export * from "./use-auth";
 export * from "./use-bookings";
 export * from "./use-ev-owners";
 export * from "./use-form";

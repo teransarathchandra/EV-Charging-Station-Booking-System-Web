@@ -24,15 +24,16 @@ import {
 import { DataTable } from "@/components/ui/data-table";
 import { HighlightedText } from "@/components/ui/highlight";
 import { BOOKING_STATUS_CONFIG, HIGHLIGHT_TYPES } from "@/constants";
-import { useAuth } from "@/contexts/auth-context";
 import {
   useBookings,
   useCancelBooking,
   useApproveBooking,
   useTableState,
+  useAuthStatus,
 } from "@/hooks";
 import { useTableColumns } from "@/hooks/use-data-table";
 import { useToast } from "@/hooks/use-toast";
+import { hasPermission } from "@/lib/permissions";
 import {
   BookingStatus,
   type Booking,
@@ -76,6 +77,18 @@ function StatusBadge({ status }: { status: BookingStatus }) {
     console.warn("Normalized to:", normalizedStatus);
     console.warn("Available statuses:", Object.keys(BOOKING_STATUS_CONFIG));
     return <Badge variant="secondary">{String(status || "Unknown")}</Badge>;
+  }
+
+  // Custom styling for purple/completed status
+  if (config.color === "purple") {
+    return (
+      <Badge
+        className="border-transparent bg-purple-100 text-purple-800 shadow-sm hover:bg-purple-200 dark:bg-purple-900 dark:text-purple-100"
+        variant="outline"
+      >
+        {config.label}
+      </Badge>
+    );
   }
 
   return <Badge variant={config.variant}>{config.label}</Badge>;
@@ -123,7 +136,7 @@ export default function BookingsPage() {
   }>({ open: false });
 
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user } = useAuthStatus();
   const router = useRouter();
 
   const { data, isLoading, error, refetch } = useBookings(memoizedSearchParams);
@@ -313,6 +326,14 @@ export default function BookingsPage() {
     return reservationDateTime > twelveHoursFromNow;
   };
 
+  // Debug logging for permissions
+  console.log("🔍 Booking Page Debug:", {
+    user,
+    userRole: user?.role,
+    canApproveBookings: hasPermission(user || null, "canApproveBookings"),
+    canCancelBookings: hasPermission(user || null, "canCancelBookings"),
+  });
+
   const actions = [
     {
       label: "View Details",
@@ -321,33 +342,40 @@ export default function BookingsPage() {
         router.push(`/bookings/${booking.id}`);
       },
     },
-    {
-      label: "Approve",
-      icon: CheckCircle,
-      onClick: (booking: Booking) =>
-        setApproveDialog({
-          open: true,
-          booking,
-        }),
-      disabled: (booking: Booking) =>
-        booking.status !== BookingStatus.PENDING ||
-        user?.role === "StationOperator",
-    },
-    {
-      label: "Cancel",
-      icon: XCircle,
-      onClick: (booking: Booking) =>
-        setCancelDialog({
-          open: true,
-          booking,
-        }),
-      disabled: (booking: Booking) =>
-        !canModifyBooking(booking) ||
-        ![BookingStatus.PENDING, BookingStatus.APPROVED].includes(
-          booking.status
-        ),
-      variant: "destructive" as const,
-    },
+    ...(hasPermission(user || null, "canApproveBookings")
+      ? [
+          {
+            label: "Approve",
+            icon: CheckCircle,
+            onClick: (booking: Booking) =>
+              setApproveDialog({
+                open: true,
+                booking,
+              }),
+            disabled: (booking: Booking) =>
+              booking.status !== BookingStatus.PENDING,
+          },
+        ]
+      : []),
+    ...(hasPermission(user || null, "canCancelBookings")
+      ? [
+          {
+            label: "Cancel",
+            icon: XCircle,
+            onClick: (booking: Booking) =>
+              setCancelDialog({
+                open: true,
+                booking,
+              }),
+            disabled: (booking: Booking) =>
+              !canModifyBooking(booking) ||
+              ![BookingStatus.PENDING, BookingStatus.APPROVED].includes(
+                booking.status
+              ),
+            variant: "destructive" as const,
+          },
+        ]
+      : []),
   ];
 
   if (error) {
