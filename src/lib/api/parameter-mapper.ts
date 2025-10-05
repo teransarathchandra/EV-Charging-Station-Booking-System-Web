@@ -103,12 +103,22 @@ export function mapFrontendToBackendParamsEnhanced(
   // Combine mappings (specific mappings take precedence)
   const combinedMapping = { ...baseMapping, ...specificMappings };
 
+  // Define parameters that should be converted to boolean
+  const BOOLEAN_PARAMETERS = ["isActive", "isAvailable", "isCompleted"];
+
   Object.entries(frontendParams).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") {
       // Map the parameter name if a mapping exists, otherwise use the original key
       const backendKey =
         combinedMapping[key as keyof typeof combinedMapping] || key;
-      backendParams.set(backendKey, value.toString());
+
+      // Convert boolean parameters from string to boolean
+      if (BOOLEAN_PARAMETERS.includes(key) && typeof value === "string") {
+        const boolValue = value === "true";
+        backendParams.set(backendKey, boolValue.toString());
+      } else {
+        backendParams.set(backendKey, value.toString());
+      }
     }
   });
 

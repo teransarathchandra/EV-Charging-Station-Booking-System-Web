@@ -8,6 +8,7 @@ export {
   CardHeader,
   CardTitle,
 } from "./card";
+export { Combobox, type ComboboxProps } from "./combobox";
 export {
   Dialog,
   DialogClose,

@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import {
   Form,
   FormControl,
@@ -11,13 +12,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { frontendApi } from "@/lib/api/frontend";
 import { registerSchema, type RegisterRequest } from "@/lib/validations/auth";
@@ -138,25 +132,20 @@ export function RegisterForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Role</FormLabel>
-                  <Select
-                    disabled={isLoading}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a role" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Backoffice">
-                        Backoffice (Admin)
-                      </SelectItem>
-                      <SelectItem value="StationOperator">
-                        Station Operator
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <Combobox
+                      disabled={isLoading}
+                      emptyMessage="No roles available."
+                      placeholder="Select a role"
+                      searchPlaceholder="Search roles..."
+                      value={field.value}
+                      options={[
+                        { value: "Backoffice", label: "Backoffice (Admin)" },
+                        { value: "StationOperator", label: "Station Operator" },
+                      ]}
+                      onValueChange={field.onChange}
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

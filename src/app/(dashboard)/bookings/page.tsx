@@ -81,18 +81,6 @@ function StatusBadge({ status }: { status: BookingStatus }) {
     return <Badge variant="secondary">{String(status || "Unknown")}</Badge>;
   }
 
-  // Custom styling for purple/completed status
-  if (config.color === "purple") {
-    return (
-      <Badge
-        className="border-transparent bg-purple-100 text-purple-800 shadow-sm hover:bg-purple-200 dark:bg-purple-900 dark:text-purple-100"
-        variant="outline"
-      >
-        {config.label}
-      </Badge>
-    );
-  }
-
   return <Badge variant={config.variant}>{config.label}</Badge>;
 }
 
