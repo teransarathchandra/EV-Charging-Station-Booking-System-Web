@@ -94,8 +94,8 @@ export const BOOKING_STATUS_CONFIG = {
   },
   [BookingStatus.APPROVED]: {
     label: "Approved",
-    color: "blue",
-    variant: "default" as const,
+    color: "green",
+    variant: "success" as const,
   },
   [BookingStatus.REJECTED]: {
     label: "Rejected",
@@ -104,13 +104,13 @@ export const BOOKING_STATUS_CONFIG = {
   },
   [BookingStatus.COMPLETED]: {
     label: "Completed",
-    color: "green",
+    color: "blue",
     variant: "default" as const,
   },
   [BookingStatus.CANCELLED]: {
     label: "Cancelled",
-    color: "gray",
-    variant: "secondary" as const,
+    color: "red",
+    variant: "destructive" as const,
   },
   [BookingStatus.IN_PROGRESS]: {
     label: "In Progress",

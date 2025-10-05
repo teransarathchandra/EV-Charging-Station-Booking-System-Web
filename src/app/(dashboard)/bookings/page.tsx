@@ -143,25 +143,28 @@ export default function BookingsPage() {
   const { createColumn, createStatusColumn } = useTableColumns<Booking>();
 
   const columns: TableColumn<Booking>[] = [
-    createColumn("id", "Booking ID", {
+    createColumn("bookingNumber", "Booking ID", {
       width: "120px",
       highlightable: false,
-      render: value => {
-        const id = (value as string).slice(-8);
+      render: (_, booking) => {
+        const bookingNumber =
+          booking.bookingNumber || (booking.id as string).slice(-8);
         const searchTerm = searchParams.search || "";
 
         if (searchTerm) {
           return (
             <HighlightedText
-              className="font-mono text-sm"
+              className="font-mono text-sm font-medium"
               options={{ type: HIGHLIGHT_TYPES.ACCENT }}
               searchTerm={searchTerm}
-              text={id}
+              text={bookingNumber}
             />
           );
         }
 
-        return <span className="font-mono text-sm">{id}</span>;
+        return (
+          <span className="font-mono text-sm font-medium">{bookingNumber}</span>
+        );
       },
     }),
     createColumn("evOwnerFullName", "EV Owner", {
@@ -199,8 +202,11 @@ export default function BookingsPage() {
     createColumn("chargingStationName", "Station", {
       width: "200px",
       highlightable: false,
-      render: value => {
+      render: (value, booking) => {
         const searchTerm = searchParams.search || "";
+        const stationCode =
+          booking.stationCode ||
+          (booking.chargingStationId as string).slice(-6);
 
         return (
           <div className="space-y-1">
@@ -214,6 +220,9 @@ export default function BookingsPage() {
             ) : (
               <span className="font-medium">{value as string}</span>
             )}
+            <div className="text-muted-foreground font-mono text-xs">
+              {stationCode}
+            </div>
           </div>
         );
       },

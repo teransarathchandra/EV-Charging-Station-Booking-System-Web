@@ -8,6 +8,8 @@ import {
   User,
   Battery,
   QrCode,
+  RefreshCw,
+  XCircle,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { use } from "react";
@@ -208,148 +210,245 @@ function StatusBadge({ status }: { status: BookingStatus }) {
 function BookingDetailCard({ booking }: { booking: Booking }) {
   try {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5" />
+      <Card className="overflow-hidden">
+        <CardHeader className="bg-muted/20 border-b pb-6">
+          <CardTitle className="flex items-center gap-3 text-xl">
+            <Calendar className="text-primary h-6 w-6" />
             Booking Details
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-base">
             Complete information about this booking reservation
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {/* Booking Information */}
-            <div className="space-y-4">
-              <div>
-                <h4 className="text-muted-foreground mb-2 text-sm font-medium">
-                  Booking ID
-                </h4>
-                <p className="font-mono text-sm">
-                  {safeExtractString(booking.bookingNumber || booking.id)}
-                </p>
-              </div>
-
-              <div>
-                <h4 className="text-muted-foreground mb-2 text-sm font-medium">
-                  Status
-                </h4>
-                <StatusBadge status={booking.status} />
-              </div>
-
-              <div>
-                <h4 className="text-muted-foreground mb-2 text-sm font-medium">
-                  Booking Date
-                </h4>
-                <div className="flex items-center gap-2">
-                  <Calendar className="text-muted-foreground h-4 w-4" />
-                  <span>{safeFormatDate(booking.bookingDate, "PPP")}</span>
+        <CardContent className="p-8">
+          <div className="space-y-8">
+            {/* Primary Information - Highlighted Section */}
+            <div className="border-primary bg-primary/5 rounded-lg border-l-4 p-8">
+              <div className="grid grid-cols-3 gap-8">
+                <div className="text-center">
+                  <p className="text-muted-foreground mb-3 text-sm font-bold tracking-wide uppercase">
+                    Booking ID
+                  </p>
+                  <p className="text-primary font-mono text-xl font-bold">
+                    {safeExtractString(booking.bookingNumber || booking.id)}
+                  </p>
                 </div>
-              </div>
 
-              <div>
-                <h4 className="text-muted-foreground mb-2 text-sm font-medium">
-                  Reservation Date & Time
-                </h4>
-                <div className="flex items-center gap-2">
-                  <Clock className="text-muted-foreground h-4 w-4" />
-                  <span>
-                    {safeFormatDate(booking.reservationDateTime, "PPP p")}
-                  </span>
-                </div>
-              </div>
-
-              {booking.qrCode && (
-                <div>
-                  <h4 className="text-muted-foreground mb-2 text-sm font-medium">
-                    QR Code
-                  </h4>
-                  <div className="flex items-center gap-2">
-                    <QrCode className="text-muted-foreground h-4 w-4" />
-                    <span className="text-sm text-green-600">Generated</span>
+                <div className="text-center">
+                  <p className="text-muted-foreground mb-3 text-sm font-bold tracking-wide uppercase">
+                    Status
+                  </p>
+                  <div className="flex justify-center">
+                    <div className="scale-125 transform">
+                      <StatusBadge status={booking.status} />
+                    </div>
                   </div>
                 </div>
-              )}
+
+                <div className="text-center">
+                  <p className="text-muted-foreground mb-3 text-sm font-bold tracking-wide uppercase">
+                    Can Modify
+                  </p>
+                  <div className="flex justify-center">
+                    <Badge
+                      className="px-3 py-1 text-base font-bold"
+                      variant={booking.canBeModified ? "default" : "secondary"}
+                    >
+                      {booking.canBeModified ? "Yes" : "No"}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Customer Information */}
-            <div className="space-y-4">
-              <div>
-                <h4 className="text-muted-foreground mb-2 text-sm font-medium">
-                  Customer
-                </h4>
-                <div className="flex items-center gap-2">
-                  <User className="text-muted-foreground h-4 w-4" />
-                  <span>{safeExtractString(booking.evOwnerNIC)}</span>
+            {/* Main Information Grid */}
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+              {/* Booking Information */}
+              <div className="space-y-6">
+                <div className="border-b pb-4">
+                  <h3 className="text-foreground mb-4 flex items-center gap-2 text-lg font-bold">
+                    <Calendar className="text-primary h-5 w-5" />
+                    Booking Information
+                  </h3>
                 </div>
-              </div>
 
-              <div>
-                <h4 className="text-muted-foreground mb-2 text-sm font-medium">
-                  NIC
-                </h4>
-                <p className="font-mono text-sm">
-                  {safeExtractString(booking.evOwnerNIC)}
-                </p>
-              </div>
+                <div className="space-y-5">
+                  <div>
+                    <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
+                      Booking Date
+                    </p>
+                    <div className="flex items-center gap-3 text-base">
+                      <Calendar className="h-4 w-4 text-indigo-600" />
+                      <span className="font-medium">
+                        {safeFormatDate(booking.bookingDate, "PPP")}
+                      </span>
+                    </div>
+                  </div>
 
-              <div>
-                <h4 className="text-muted-foreground mb-2 text-sm font-medium">
-                  Charging Station
-                </h4>
-                <div className="flex items-center gap-2">
-                  <Battery className="text-muted-foreground h-4 w-4" />
-                  <span>
-                    {safeExtractStationName(booking.chargingStationName)}
-                  </span>
-                </div>
-              </div>
+                  <div>
+                    <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
+                      Reservation Date & Time
+                    </p>
+                    <div className="flex items-center gap-3 text-base">
+                      <Clock className="h-4 w-4 text-orange-600" />
+                      <span className="font-medium">
+                        {safeFormatDate(
+                          booking.reservationDateTime,
+                          "PPP 'at' p"
+                        )}
+                      </span>
+                    </div>
+                  </div>
 
-              <div>
-                <h4 className="text-muted-foreground mb-2 text-sm font-medium">
-                  Station Code
-                </h4>
-                <p className="font-mono text-sm">
-                  {safeExtractString(
-                    booking.stationCode || booking.chargingStationId
+                  {booking.qrCode && (
+                    <div>
+                      <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
+                        QR Code
+                      </p>
+                      <div className="flex items-center gap-3">
+                        <QrCode className="h-4 w-4 text-green-600" />
+                        <span className="text-sm font-medium text-green-600">
+                          Available
+                        </span>
+                      </div>
+                    </div>
                   )}
+                </div>
+              </div>
+
+              {/* Customer & Station Information */}
+              <div className="space-y-6">
+                <div className="border-b pb-4">
+                  <h3 className="text-foreground mb-4 flex items-center gap-2 text-lg font-bold">
+                    <User className="text-primary h-5 w-5" />
+                    Customer & Station
+                  </h3>
+                </div>
+
+                <div className="space-y-5">
+                  <div>
+                    <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
+                      Customer NIC
+                    </p>
+                    <div className="flex items-center gap-3 text-base">
+                      <User className="h-4 w-4 text-blue-600" />
+                      <span className="font-mono font-medium">
+                        {safeExtractString(booking.evOwnerNIC)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
+                      Charging Station
+                    </p>
+                    <div className="flex items-center gap-3 text-base">
+                      <Battery className="h-4 w-4 text-green-600" />
+                      <span className="font-medium">
+                        {safeExtractStationName(booking.chargingStationName)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
+                      Station Code
+                    </p>
+                    <div className="flex items-center gap-3 text-base">
+                      <Battery className="h-4 w-4 text-purple-600" />
+                      <span className="font-mono font-medium">
+                        {safeExtractString(
+                          booking.stationCode || booking.chargingStationId
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Timeline Information */}
+            <div className="from-muted/40 to-muted/20 rounded-xl border bg-gradient-to-br p-8">
+              <div className="mb-8 text-center">
+                <h3 className="text-foreground mb-2 flex items-center justify-center gap-3 text-xl font-bold">
+                  <Clock className="text-primary h-6 w-6" />
+                  Booking Timeline
+                </h3>
+                <p className="text-muted-foreground text-sm">
+                  Track the progress of your booking
                 </p>
               </div>
-            </div>
-          </div>
 
-          {/* Dates */}
-          <div className="border-t pt-4">
-            <div className="grid grid-cols-1 gap-4 text-sm md:grid-cols-3">
-              <div>
-                <span className="text-muted-foreground">Created:</span>
-                <p>{safeFormatDate(booking.createdDate, "PPP p")}</p>
+              <div className="relative mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-3">
+                <div className="relative">
+                  <div className="bg-background rounded-xl border-2 border-green-200 p-6 text-center shadow-sm transition-shadow hover:shadow-md">
+                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
+                      <Calendar className="h-6 w-6 text-green-600" />
+                    </div>
+                    <p className="mb-3 text-sm font-bold tracking-wide text-green-700 uppercase">
+                      Created
+                    </p>
+                    <p className="text-foreground mb-1 text-lg font-bold">
+                      {safeFormatDate(booking.createdDate, "MMM dd, yyyy")}
+                    </p>
+                    <p className="text-muted-foreground text-sm font-medium">
+                      {safeFormatDate(booking.createdDate, "h:mm a")}
+                    </p>
+                  </div>
+                  {/* Connector line from Created to next step */}
+                  {(booking.updatedDate || booking.cancelledDate) && (
+                    <div className="absolute top-1/2 right-0 z-10 hidden h-0.5 w-6 translate-x-full -translate-y-1/2 transform bg-gradient-to-r from-green-400 to-blue-400 md:block"></div>
+                  )}
+                </div>
+
+                {booking.updatedDate && (
+                  <div className="relative">
+                    <div className="bg-background rounded-xl border-2 border-blue-200 p-6 text-center shadow-sm transition-shadow hover:shadow-md">
+                      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
+                        <RefreshCw className="h-6 w-6 text-blue-600" />
+                      </div>
+                      <p className="mb-3 text-sm font-bold tracking-wide text-blue-700 uppercase">
+                        Updated
+                      </p>
+                      <p className="text-foreground mb-1 text-lg font-bold">
+                        {safeFormatDate(booking.updatedDate, "MMM dd, yyyy")}
+                      </p>
+                      <p className="text-muted-foreground text-sm font-medium">
+                        {safeFormatDate(booking.updatedDate, "h:mm a")}
+                      </p>
+                    </div>
+                    {/* Connector line from Updated to Cancelled */}
+                    {booking.cancelledDate && (
+                      <div className="absolute top-1/2 right-0 z-10 hidden h-0.5 w-6 translate-x-full -translate-y-1/2 transform bg-gradient-to-r from-blue-400 to-red-400 md:block"></div>
+                    )}
+                  </div>
+                )}
+
+                {booking.cancelledDate && !booking.updatedDate && (
+                  <div className="relative">
+                    {/* Empty middle column when going directly from Created to Cancelled */}
+                  </div>
+                )}
+
+                {booking.cancelledDate && (
+                  <div className="relative">
+                    <div className="bg-background rounded-xl border-2 border-red-200 p-6 text-center shadow-sm transition-shadow hover:shadow-md">
+                      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+                        <XCircle className="h-6 w-6 text-red-600" />
+                      </div>
+                      <p className="mb-3 text-sm font-bold tracking-wide text-red-700 uppercase">
+                        Cancelled
+                      </p>
+                      <p className="text-foreground mb-1 text-lg font-bold">
+                        {safeFormatDate(booking.cancelledDate, "MMM dd, yyyy")}
+                      </p>
+                      <p className="text-muted-foreground text-sm font-medium">
+                        {safeFormatDate(booking.cancelledDate, "h:mm a")}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
-
-              {booking.updatedDate && (
-                <div>
-                  <span className="text-muted-foreground">Updated:</span>
-                  <p>{safeFormatDate(booking.updatedDate, "PPP p")}</p>
-                </div>
-              )}
-
-              {booking.cancelledDate && (
-                <div>
-                  <span className="text-muted-foreground">Cancelled:</span>
-                  <p>{safeFormatDate(booking.cancelledDate, "PPP p")}</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Modification Status */}
-          <div className="border-t pt-4">
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Can be modified:</span>
-              <Badge variant={booking.canBeModified ? "default" : "secondary"}>
-                {String(booking.canBeModified ? "Yes" : "No")}
-              </Badge>
             </div>
           </div>
         </CardContent>
@@ -429,12 +528,12 @@ export default function BookingDetailPage({ params }: BookingDetailPageProps) {
   return (
     <div className="flex-1 space-y-8">
       <PageHeader
-        description={`Booking for ${safeExtractString(booking.evOwnerNIC)} - ${safeExtractStationName(booking.chargingStationName)}`}
+        description={`${safeExtractString(booking.bookingNumber || booking.id)} • ${safeExtractString(booking.evOwnerNIC)} • ${safeExtractStationName(booking.chargingStationName)}`}
         title="Booking Details"
         breadcrumbs={[
           { label: "Dashboard", href: "/dashboard" },
           { label: "Bookings", href: "/bookings" },
-          { label: `Booking ${safeExtractString(booking.id).slice(-8)}` },
+          { label: safeExtractString(booking.bookingNumber || booking.id) },
         ]}
       >
         <Button size="sm" variant="ghost" onClick={() => router.back()}>
