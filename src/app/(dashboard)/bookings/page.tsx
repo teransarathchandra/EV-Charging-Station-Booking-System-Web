@@ -2,6 +2,7 @@
 
 import { format } from "date-fns";
 import { Eye, CheckCircle, XCircle, Calendar, RefreshCw } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { PermissionGate } from "@/components/auth/permission-gate";
@@ -44,8 +45,52 @@ import {
   type TableColumn,
 } from "@/types";
 
+// Helper function to normalize status values from the API
+function normalizeBookingStatus(
+  statusValue: string | BookingStatus
+): BookingStatus {
+  // Handle string values that might come from the API
+  if (typeof statusValue === "string") {
+    // Create a mapping for potential API response values
+    const statusMapping: Record<string, BookingStatus> = {
+      Pending: BookingStatus.PENDING,
+      Approved: BookingStatus.APPROVED,
+      Rejected: BookingStatus.REJECTED,
+      Cancelled: BookingStatus.CANCELLED,
+      Completed: BookingStatus.COMPLETED,
+      InProgress: BookingStatus.IN_PROGRESS,
+      "In Progress": BookingStatus.IN_PROGRESS,
+      // Handle lowercase versions
+      pending: BookingStatus.PENDING,
+      approved: BookingStatus.APPROVED,
+      rejected: BookingStatus.REJECTED,
+      cancelled: BookingStatus.CANCELLED,
+      completed: BookingStatus.COMPLETED,
+      inprogress: BookingStatus.IN_PROGRESS,
+      "in progress": BookingStatus.IN_PROGRESS,
+    };
+
+    return statusMapping[statusValue] || (statusValue as BookingStatus);
+  }
+
+  return statusValue;
+}
+
 function StatusBadge({ status }: { status: BookingStatus }) {
-  const config = BOOKING_STATUS_CONFIG[status];
+  // Normalize status value to handle any case mismatches
+  const normalizedStatus = normalizeBookingStatus(status);
+  const config = BOOKING_STATUS_CONFIG[normalizedStatus];
+
+  // Fallback for unknown or undefined status
+  if (!config) {
+    console.warn(
+      `Unknown booking status: "${status}" (type: ${typeof status})`
+    );
+    console.warn("Normalized to:", normalizedStatus);
+    console.warn("Available statuses:", Object.keys(BOOKING_STATUS_CONFIG));
+    return <Badge variant="secondary">{String(status || "Unknown")}</Badge>;
+  }
+
   return <Badge variant={config.variant}>{config.label}</Badge>;
 }
 
@@ -88,6 +133,7 @@ export default function BookingsPage() {
 
   const { toast } = useToast();
   const { user } = useAuth();
+  const router = useRouter();
 
   const { data, isLoading, error, refetch } = useBookings(memoizedSearchParams);
   const cancelMutation = useCancelBooking();
@@ -254,8 +300,8 @@ export default function BookingsPage() {
     {
       label: "View Details",
       icon: Eye,
-      onClick: (_booking: Booking) => {
-        // TODO: Implement view details dialog
+      onClick: (booking: Booking) => {
+        router.push(`/bookings/${booking.id}`);
       },
     },
     {

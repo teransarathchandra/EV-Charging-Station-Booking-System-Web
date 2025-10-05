@@ -67,8 +67,10 @@ export interface EvOwner {
 }
 export interface Booking {
   id: string;
+  bookingNumber: string;
   evOwnerNIC: string;
   chargingStationId: string;
+  stationCode: string;
   chargingStationName?: string;
   bookingDate: string;
   reservationDateTime: string;
