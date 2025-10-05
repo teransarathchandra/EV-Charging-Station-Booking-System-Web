@@ -14,6 +14,7 @@ export interface FeaturePermissions {
   canViewAllBookings: boolean;
   canCreateBookings: boolean;
   canEditBookings: boolean;
+  canApproveBookings: boolean;
   canCancelBookings: boolean;
   canViewOwnStationBookings: boolean;
   canAccessSystemSettings: boolean;
@@ -39,6 +40,7 @@ export function getFeaturePermissions(userRole: UserRole): FeaturePermissions {
         canViewAllBookings: true,
         canCreateBookings: true,
         canEditBookings: true,
+        canApproveBookings: true,
         canCancelBookings: true,
         canViewOwnStationBookings: true,
         canAccessSystemSettings: true,
@@ -62,7 +64,8 @@ export function getFeaturePermissions(userRole: UserRole): FeaturePermissions {
         canViewAllBookings: false,
         canCreateBookings: false,
         canEditBookings: false,
-        canCancelBookings: false,
+        canApproveBookings: true,
+        canCancelBookings: true,
         canViewOwnStationBookings: true,
         canAccessSystemSettings: false,
         canManageUsers: false,
@@ -85,6 +88,7 @@ export function getFeaturePermissions(userRole: UserRole): FeaturePermissions {
         canViewAllBookings: false,
         canCreateBookings: false,
         canEditBookings: false,
+        canApproveBookings: false,
         canCancelBookings: false,
         canViewOwnStationBookings: false,
         canAccessSystemSettings: false,

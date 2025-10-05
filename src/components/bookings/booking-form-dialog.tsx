@@ -110,7 +110,7 @@ export function BookingFormDialog() {
       toast({
         title: "Success",
         description: "Booking created successfully",
-        variant: "default",
+        variant: "success",
       });
       setIsOpen(false);
       form.reset();
@@ -118,27 +118,57 @@ export function BookingFormDialog() {
       console.error("Failed to create booking:", error);
 
       let errorMessage = "Failed to create booking";
+      let errorTitle = "Error";
 
       if (error && typeof error === "object" && "message" in error) {
         const message = error.message as string;
+        const errorStatus =
+          "status" in error ? (error as { status?: number }).status : undefined;
+
         if (message.includes("Booking.ActiveBookingExists")) {
+          errorTitle = "Active Booking Exists";
           errorMessage =
             "You already have an active booking. Please complete or cancel your existing booking before creating a new one.";
         } else if (message.includes("Booking.TooFarInAdvance")) {
+          errorTitle = "Booking Too Far in Advance";
           errorMessage = "Bookings can only be made up to 7 days in advance.";
         } else if (message.includes("Booking.InThePast")) {
+          errorTitle = "Invalid Booking Date";
           errorMessage = "Cannot create a booking for a past date and time.";
         } else if (message.includes("ChargingStation.NotFound")) {
+          errorTitle = "Station Not Available";
           errorMessage = "The selected charging station is not available.";
         } else if (message.includes("EVOwner.NotFound")) {
+          errorTitle = "EV Owner Not Found";
           errorMessage = "EV Owner not found. Please check the selected owner.";
+        } else if (message.includes("TimeSlot.NotAvailable")) {
+          errorTitle = "Time Slot Unavailable";
+          errorMessage =
+            "The selected time slot is no longer available. Please choose a different time.";
+        } else if (message.includes("Station.Inactive")) {
+          errorTitle = "Station Inactive";
+          errorMessage =
+            "The selected charging station is currently inactive. Please choose a different station.";
+        } else if (errorStatus === 500) {
+          errorTitle = "Server Error";
+          errorMessage =
+            "An internal server error occurred. Please try again later or contact support if the problem persists.";
+        } else if (errorStatus === 400) {
+          errorTitle = "Invalid Request";
+          errorMessage =
+            message || "Please check your booking details and try again.";
         } else {
-          errorMessage = message;
+          errorMessage =
+            message ||
+            "An unexpected error occurred while creating the booking.";
         }
+      } else {
+        errorMessage =
+          "An unexpected error occurred while creating the booking. Please try again.";
       }
 
       toast({
-        title: "Error",
+        title: errorTitle,
         description: errorMessage,
         variant: "destructive",
       });

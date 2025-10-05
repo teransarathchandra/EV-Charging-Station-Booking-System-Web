@@ -15,13 +15,16 @@ export async function POST(
     const { id } = await params;
     const body = await request.json();
 
-    // Extract cancelledBy from request body for the backend
-    const cancelledBy = body.cancelledBy || body.userId;
+    const cancellationReason = body.cancellationReason;
+
+    if (!cancellationReason) {
+      return createErrorResponse("Cancellation reason is required", 400);
+    }
 
     const { data, error, status } = await backendApi.post(
       API_ENDPOINTS.BOOKINGS.CANCEL(id),
       {
-        cancelledBy,
+        CancellationReason: cancellationReason,
       }
     );
 
