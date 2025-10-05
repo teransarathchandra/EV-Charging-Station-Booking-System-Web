@@ -10,6 +10,7 @@ import {
   QrCode,
   RefreshCw,
   XCircle,
+  Zap,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { use } from "react";
@@ -355,7 +356,7 @@ function BookingDetailCard({ booking }: { booking: Booking }) {
                       Station Code
                     </p>
                     <div className="flex items-center gap-3 text-base">
-                      <Battery className="h-4 w-4 text-purple-600" />
+                      <Zap className="h-4 w-4 text-purple-600" />
                       <span className="font-mono font-medium">
                         {safeExtractString(
                           booking.stationCode || booking.chargingStationId
@@ -527,6 +528,13 @@ export default function BookingDetailPage({ params }: BookingDetailPageProps) {
 
   return (
     <div className="flex-1 space-y-8">
+      <div className="mb-4">
+        <Button size="sm" variant="ghost" onClick={() => router.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
+      </div>
+
       <PageHeader
         description={`${safeExtractString(booking.bookingNumber || booking.id)} • ${safeExtractString(booking.evOwnerNIC)} • ${safeExtractStationName(booking.chargingStationName)}`}
         title="Booking Details"
@@ -535,12 +543,7 @@ export default function BookingDetailPage({ params }: BookingDetailPageProps) {
           { label: "Bookings", href: "/bookings" },
           { label: safeExtractString(booking.bookingNumber || booking.id) },
         ]}
-      >
-        <Button size="sm" variant="ghost" onClick={() => router.back()}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back
-        </Button>
-      </PageHeader>
+      />
 
       <div className="grid grid-cols-1 gap-6">
         <BookingDetailCard booking={booking} />
