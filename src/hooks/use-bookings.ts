@@ -43,7 +43,11 @@ export function useBookings(params: BookingQueryParams = {}) {
         `${FRONTEND_API_ENDPOINTS.BOOKINGS.LIST}?${searchParams.toString()}`
       );
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
       if (response.data) {
         return response.data;
@@ -72,12 +76,20 @@ export function useBooking(id: string, enabled = true) {
         FRONTEND_API_ENDPOINTS.BOOKINGS.DETAIL(id)
       );
       if (response.error) {
-        throw new Error(response.error);
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
       }
       if (response.data) {
         return response.data;
       }
-      throw new Error("Booking not found");
+      throw {
+        message: "Booking not found",
+        status: 404,
+        details: response,
+      };
     },
     enabled: enabled && !!id,
   });
@@ -158,7 +170,7 @@ export function useCancelBooking() {
     mutationFn: async (params: {
       id: string;
       cancellationReason: string;
-    }): Promise<Booking> => {
+    }): Promise<Booking | null> => {
       const response = await frontendApi.post<Booking>(
         FRONTEND_API_ENDPOINTS.BOOKINGS.CANCEL(params.id),
         { cancellationReason: params.cancellationReason }
@@ -172,6 +184,12 @@ export function useCancelBooking() {
         };
       }
 
+      // Handle 204 No Content - operation successful but no data returned
+      if (response.status === 204) {
+        return null;
+      }
+
+      // For other success statuses, expect data
       if (response.data) {
         return response.data;
       }
@@ -182,18 +200,17 @@ export function useCancelBooking() {
         details: response,
       };
     },
-    onSuccess: cancelledBooking => {
+    onSuccess: () => {
+      // Always invalidate list queries to refresh data
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
-      queryClient.invalidateQueries({
-        queryKey: bookingKeys.detail(cancelledBooking.id),
-      });
     },
   });
 }
+
 export function useApproveBooking() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string): Promise<Booking> => {
+    mutationFn: async (id: string): Promise<Booking | null> => {
       const response = await frontendApi.post<Booking>(
         FRONTEND_API_ENDPOINTS.BOOKINGS.APPROVE(id),
         {}
@@ -207,6 +224,10 @@ export function useApproveBooking() {
         };
       }
 
+      if (response.status === 204) {
+        return null;
+      }
+
       if (response.data) {
         return response.data;
       }
@@ -217,11 +238,8 @@ export function useApproveBooking() {
         details: response,
       };
     },
-    onSuccess: approvedBooking => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
-      queryClient.invalidateQueries({
-        queryKey: bookingKeys.detail(approvedBooking.id),
-      });
     },
   });
 }
