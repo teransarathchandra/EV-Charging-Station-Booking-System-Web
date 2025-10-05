@@ -2,14 +2,8 @@
 import { FilterIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { TableFilter } from "@/types/table";
 interface DataTableFiltersProps {
   filters: TableFilter[];
@@ -49,27 +43,26 @@ export function DataTableFilters({
           return (
             <div className="flex items-center gap-1" key={filter.key}>
               {filter.type === "select" && filter.options ? (
-                <Select
+                <Combobox
+                  className="min-h-[44px] w-[170px]"
+                  emptyMessage="No options found."
+                  placeholder={filter.label}
+                  searchPlaceholder={`Search ${filter.label.toLowerCase()}...`}
                   value={(value as string) || "all"}
-                  onValueChange={newValue =>
+                  options={[
+                    { value: "all", label: `All ${filter.label}` },
+                    ...filter.options.map(option => ({
+                      value: option.value,
+                      label: option.label,
+                    })),
+                  ]}
+                  onValueChange={(newValue: string) =>
                     onFilterChange?.(
                       filter.key,
                       newValue === "all" ? undefined : newValue
                     )
                   }
-                >
-                  <SelectTrigger className="min-h-[44px] w-[170px]">
-                    <SelectValue placeholder={filter.label} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All {filter.label}</SelectItem>
-                    {filter.options.map(option => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                />
               ) : filter.type === "text" ? (
                 <div className="relative">
                   <Input
