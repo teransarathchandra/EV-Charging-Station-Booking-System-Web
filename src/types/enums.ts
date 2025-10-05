@@ -27,5 +27,4 @@ export enum BookingStatus {
   APPROVED = "approved",
   CANCELLED = "cancelled",
   COMPLETED = "completed",
-  IN_PROGRESS = "inProgress",
 }
