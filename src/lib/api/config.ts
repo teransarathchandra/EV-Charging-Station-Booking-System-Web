@@ -62,7 +62,6 @@ export const API_ENDPOINTS = {
     DELETE: (id: string) => buildApiEndpoint(`/bookings/${id}`),
     APPROVE: (id: string) => buildApiEndpoint(`/bookings/${id}/approve`),
     CANCEL: (id: string) => buildApiEndpoint(`/bookings/${id}/cancel`),
-    REJECT: (id: string) => buildApiEndpoint(`/bookings/${id}/reject`),
   },
   HEALTH: buildApiEndpoint("/health"),
 } as const;
@@ -114,7 +113,6 @@ export const FRONTEND_API_ENDPOINTS = {
     DELETE: (id: string) => `/bookings/${id}`,
     APPROVE: (id: string) => `/bookings/${id}/approve`,
     CANCEL: (id: string) => `/bookings/${id}/cancel`,
-    REJECT: (id: string) => `/bookings/${id}/reject`,
   },
 } as const;
 

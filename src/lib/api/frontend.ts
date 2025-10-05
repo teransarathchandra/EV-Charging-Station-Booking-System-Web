@@ -242,6 +242,63 @@ class FrontendApiClient {
       return result;
     }
   }
+
+  async patch<T = unknown>(
+    endpoint: string,
+    body?: object,
+    config?: RequestConfig
+  ): Promise<ApiResponse<T>> {
+    try {
+      const { requestId } = createRequestContext(
+        REQUEST_SOURCES.FRONTEND_API,
+        endpoint,
+        HTTP_METHODS.PATCH,
+        this.buildAxiosConfig(config).headers as Record<string, string>,
+        body
+      );
+
+      const axiosConfig = this.buildAxiosConfig(config);
+      axiosConfig.headers = {
+        ...axiosConfig.headers,
+        "X-Request-ID": requestId,
+        "X-Request-Source": REQUEST_SOURCES.FRONTEND_API,
+      };
+
+      const response: AxiosResponse<T> = await this.client.patch(
+        endpoint,
+        body,
+        axiosConfig
+      );
+
+      const result = this.handleResponse<T>(response);
+
+      this.logApiResponse(requestId, response, result);
+
+      return result;
+    } catch (error) {
+      const result = this.handleError<T>(error);
+
+      let requestId = "unknown";
+      if (
+        axios.isAxiosError(error) &&
+        error.config?.headers?.["X-Request-ID"]
+      ) {
+        requestId = error.config.headers["X-Request-ID"] as string;
+      }
+
+      logRequestResponse(
+        requestId,
+        result.status,
+        "Error",
+        undefined,
+        undefined,
+        result.error || "Unknown error"
+      );
+
+      return result;
+    }
+  }
+
   async delete<T = unknown>(
     endpoint: string,
     config?: RequestConfig
