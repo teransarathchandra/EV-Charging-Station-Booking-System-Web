@@ -64,7 +64,7 @@ export function getFeaturePermissions(userRole: UserRole): FeaturePermissions {
         canViewAllBookings: false,
         canCreateBookings: false,
         canEditBookings: false,
-        canApproveBookings: false,
+        canApproveBookings: true,
         canCancelBookings: true,
         canViewOwnStationBookings: true,
         canAccessSystemSettings: false,

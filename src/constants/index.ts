@@ -104,7 +104,7 @@ export const BOOKING_STATUS_CONFIG = {
   },
   [BookingStatus.COMPLETED]: {
     label: "Completed",
-    color: "purple",
+    color: "blue",
     variant: "default" as const,
   },
 } as const;

@@ -52,10 +52,12 @@ function normalizeBookingStatus(
       Pending: BookingStatus.PENDING,
       Approved: BookingStatus.APPROVED,
       Cancelled: BookingStatus.CANCELLED,
+      Completed: BookingStatus.COMPLETED,
       // Handle lowercase versions
       pending: BookingStatus.PENDING,
       approved: BookingStatus.APPROVED,
       cancelled: BookingStatus.CANCELLED,
+      completed: BookingStatus.COMPLETED,
     };
 
     return statusMapping[statusValue] || (statusValue as BookingStatus);
@@ -326,14 +328,6 @@ export default function BookingsPage() {
     return reservationDateTime > twelveHoursFromNow;
   };
 
-  // Debug logging for permissions
-  console.log("🔍 Booking Page Debug:", {
-    user,
-    userRole: user?.role,
-    canApproveBookings: hasPermission(user || null, "canApproveBookings"),
-    canCancelBookings: hasPermission(user || null, "canCancelBookings"),
-  });
-
   const actions = [
     {
       label: "View Details",
@@ -352,8 +346,10 @@ export default function BookingsPage() {
                 open: true,
                 booking,
               }),
-            disabled: (booking: Booking) =>
-              booking.status !== BookingStatus.PENDING,
+            disabled: (booking: Booking) => {
+              const normalizedStatus = normalizeBookingStatus(booking.status);
+              return normalizedStatus !== BookingStatus.PENDING;
+            },
           },
         ]
       : []),
@@ -367,11 +363,15 @@ export default function BookingsPage() {
                 open: true,
                 booking,
               }),
-            disabled: (booking: Booking) =>
-              !canModifyBooking(booking) ||
-              ![BookingStatus.PENDING, BookingStatus.APPROVED].includes(
-                booking.status
-              ),
+            disabled: (booking: Booking) => {
+              const normalizedStatus = normalizeBookingStatus(booking.status);
+              return (
+                !canModifyBooking(booking) ||
+                ![BookingStatus.PENDING, BookingStatus.APPROVED].includes(
+                  normalizedStatus
+                )
+              );
+            },
             variant: "destructive" as const,
           },
         ]
