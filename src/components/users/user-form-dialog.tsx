@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import {
   Dialog,
   DialogContent,
@@ -24,13 +25,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import {
   useCreateUser,
@@ -239,37 +233,23 @@ export function UserFormDialog({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Role</FormLabel>
-                  <Select
-                    defaultValue={field.value}
-                    disabled={isLoading || rolesLoading}
-                    onValueChange={field.onChange}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a role" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {userRoles?.map(role => (
-                        <SelectItem key={role.id} value={role.id}>
-                          <div className="flex flex-col">
-                            <span>{role.name}</span>
-                            {role.description && (
-                              <span className="text-muted-foreground text-xs">
-                                {role.description}
-                              </span>
-                            )}
-                          </div>
-                        </SelectItem>
-                      )) || (
-                        <SelectItem disabled value="">
-                          {rolesLoading
-                            ? "Loading roles..."
-                            : "No roles available"}
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <Combobox
+                      disabled={isLoading || rolesLoading}
+                      emptyMessage="No roles found."
+                      placeholder="Select a role"
+                      searchPlaceholder="Search roles..."
+                      value={field.value}
+                      options={
+                        userRoles?.map(role => ({
+                          value: role.id,
+                          label: role.name,
+                          disabled: !role.isActive,
+                        })) || []
+                      }
+                      onValueChange={field.onChange}
+                    />
+                  </FormControl>
                   <FormDescription>
                     Assign appropriate role based on user responsibilities
                   </FormDescription>
