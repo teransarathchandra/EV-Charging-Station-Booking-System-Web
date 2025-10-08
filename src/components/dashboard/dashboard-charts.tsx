@@ -263,7 +263,6 @@ export function BookingStatusChart() {
     const colors = [
       CHART_COLORS.warning, // Pending
       CHART_COLORS.primary, // Approved
-      CHART_COLORS.secondary, // InProgress
       CHART_COLORS.success, // Completed
       CHART_COLORS.danger, // Cancelled
     ];

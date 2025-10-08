@@ -1,10 +1,9 @@
 import { z } from "zod";
 const bookingStatuses = [
-  "PENDING",
-  "CONFIRMED",
-  "IN_PROGRESS",
-  "COMPLETED",
-  "CANCELLED",
+  "Pending",
+  "Approved",
+  "Cancelled",
+  "Completed",
 ] as const;
 const now = new Date();
 const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
@@ -37,7 +36,7 @@ export const bookingSchema = z
         message: "Invalid booking status",
       })
       .optional()
-      .default("PENDING"),
+      .default("Pending"),
     totalAmount: z
       .number()
       .min(0, "Total amount cannot be negative")
