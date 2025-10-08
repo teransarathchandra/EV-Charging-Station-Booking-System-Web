@@ -22,6 +22,7 @@ export const recentEvOwnerSchema = z.object({
 export const recentBookingSchema = z.object({
   id: z.string(),
   ownerNic: z.string(),
+  ownerName: z.string(),
   stationId: z.string(),
   stationName: z.string(),
   status: z.string(),
