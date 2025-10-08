@@ -95,7 +95,7 @@ export function useUpdateBookingForm() {
       startDateTime: new Date(),
       endDateTime: new Date(),
       duration: 60,
-      status: "PENDING" as const,
+      status: "Pending" as const,
     },
   });
 }
