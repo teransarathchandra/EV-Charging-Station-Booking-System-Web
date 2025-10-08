@@ -111,7 +111,7 @@ export default function BookingsPage() {
   } = useTableState<BookingSearchParams>({
     page: 1,
     pageSize: 10,
-    sortBy: "reservationDateTime",
+    sortBy: "createdDate",
     sortOrder: "desc",
   });
 

@@ -98,11 +98,11 @@ function BookingItem({
 
 function LoadingSkeleton() {
   return (
-    <Card className="relative overflow-hidden border border-fuchsia-200/60 bg-gradient-to-br from-fuchsia-50/80 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(217,70,239,0.45)] dark:border-fuchsia-800/40 dark:from-fuchsia-950/25 dark:via-slate-950/60 dark:to-slate-900/40">
+    <Card className="relative overflow-hidden border border-blue-200/60 bg-gradient-to-br from-blue-50/80 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(59,130,246,0.45)] dark:border-blue-800/40 dark:from-blue-950/25 dark:via-slate-950/60 dark:to-slate-900/40">
       <CardHeader className="relative pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-500/20 to-fuchsia-400/10">
-            <Calendar className="h-6 w-6 text-fuchsia-600 dark:text-fuchsia-300" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-400/10">
+            <Calendar className="h-6 w-6 text-blue-600 dark:text-blue-300" />
           </div>
           <div>
             <Skeleton className="mb-2 h-5 w-[180px]" />

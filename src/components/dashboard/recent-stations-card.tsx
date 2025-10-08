@@ -81,12 +81,15 @@ function LoadingSkeleton() {
   return (
     <Card className="relative overflow-hidden border border-cyan-200/60 bg-gradient-to-br from-cyan-50/80 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(6,182,212,0.45)] dark:border-cyan-800/40 dark:from-cyan-950/25 dark:via-slate-950/60 dark:to-slate-900/40">
       <CardHeader className="relative pb-4">
-        <CardTitle className="text-xl font-semibold text-[color:var(--foreground)]">
-          Recently Added Stations
-        </CardTitle>
-        <CardDescription>
-          Latest charging stations in the network
-        </CardDescription>
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500/20 to-cyan-400/10">
+            <Plus className="h-6 w-6 text-cyan-600 dark:text-cyan-300" />
+          </div>
+          <div>
+            <Skeleton className="mb-2 h-5 w-[180px]" />
+            <Skeleton className="h-4 w-[220px]" />
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="relative">
         <div className="space-y-4">
@@ -95,9 +98,10 @@ function LoadingSkeleton() {
               <Skeleton className="h-8 w-8 rounded-full" />
               <div className="flex-1 space-y-1">
                 <div className="flex items-center gap-2">
-                  <Skeleton className="h-4 w-[120px]" />
+                  <Skeleton className="h-4 w-[100px]" />
                   <Skeleton className="h-5 w-[60px] rounded-full" />
                 </div>
+                <Skeleton className="h-3 w-[120px]" />
                 <Skeleton className="h-3 w-[100px]" />
               </div>
               <Skeleton className="h-3 w-[40px]" />

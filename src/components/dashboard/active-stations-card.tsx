@@ -85,21 +85,24 @@ function LoadingSkeleton() {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="relative space-y-3">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div className="flex items-center gap-4 rounded-lg p-3" key={index}>
-            <Skeleton className="h-10 w-10 rounded-full" />
-            <div className="flex-1 space-y-2">
-              <div className="flex items-center gap-2">
-                <Skeleton className="h-4 w-[120px]" />
-                <Skeleton className="h-5 w-[40px] rounded-full" />
+      <CardContent className="relative">
+        <div className="space-y-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div className="flex items-center gap-3 rounded-lg p-2" key={index}>
+              <Skeleton className="h-8 w-8 rounded-full" />
+              <div className="flex-1 space-y-1">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-[120px]" />
+                  <Skeleton className="h-5 w-[60px] rounded-full" />
+                </div>
+                <Skeleton className="h-3 w-[120px]" />
+                <Skeleton className="h-3 w-[100px]" />
               </div>
-              <Skeleton className="h-3 w-[100px]" />
+              <Skeleton className="h-3 w-[40px]" />
             </div>
-            <Skeleton className="h-4 w-4" />
-          </div>
-        ))}
-        <Skeleton className="mt-4 h-9 w-full rounded-lg" />
+          ))}
+          <Skeleton className="mt-3 h-9 w-full rounded-lg" />
+        </div>
       </CardContent>
     </Card>
   );

@@ -76,10 +76,15 @@ function LoadingSkeleton() {
   return (
     <Card className="relative overflow-hidden border border-indigo-200/60 bg-gradient-to-br from-indigo-50/80 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(79,70,229,0.45)] dark:border-indigo-800/40 dark:from-indigo-950/25 dark:via-slate-950/60 dark:to-slate-900/40">
       <CardHeader className="relative pb-4">
-        <CardTitle className="text-xl font-semibold text-[color:var(--foreground)]">
-          Recently Joined EV Owners
-        </CardTitle>
-        <CardDescription>New customer registrations</CardDescription>
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-indigo-400/10">
+            <UserPlus className="h-6 w-6 text-indigo-600 dark:text-indigo-300" />
+          </div>
+          <div>
+            <Skeleton className="mb-2 h-5 w-[180px]" />
+            <Skeleton className="h-4 w-[220px]" />
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="relative">
         <div className="space-y-4">
@@ -91,7 +96,8 @@ function LoadingSkeleton() {
                   <Skeleton className="h-4 w-[100px]" />
                   <Skeleton className="h-5 w-[60px] rounded-full" />
                 </div>
-                <Skeleton className="h-3 w-[140px]" />
+                <Skeleton className="h-3 w-[120px]" />
+                <Skeleton className="h-3 w-[100px]" />
               </div>
               <Skeleton className="h-3 w-[40px]" />
             </div>

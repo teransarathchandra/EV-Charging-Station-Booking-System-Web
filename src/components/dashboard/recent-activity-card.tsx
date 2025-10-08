@@ -1,6 +1,6 @@
 "use client";
 import { format } from "date-fns";
-import { Calendar, Clock, Users, Zap } from "lucide-react";
+import { Calendar, Clock, Users, Zap, Activity } from "lucide-react";
 
 import {
   Card,
@@ -48,19 +48,26 @@ function LoadingSkeleton() {
   return (
     <Card className="relative overflow-hidden border border-white/60 bg-gradient-to-br from-white/85 via-white/70 to-white/50 shadow-[0_32px_60px_-40px_rgba(79,70,229,0.35)] transition-transform hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40">
       <CardHeader className="relative pb-4">
-        <CardTitle className="text-xl font-semibold">Recent Activity</CardTitle>
-        <CardDescription>Latest system events and updates</CardDescription>
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500/20 to-purple-400/10">
+            <Activity className="h-6 w-6 text-purple-600 dark:text-purple-300" />
+          </div>
+          <div>
+            <Skeleton className="mb-2 h-5 w-[180px]" />
+            <Skeleton className="h-4 w-[220px]" />
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="relative">
-        <div className="space-y-6">
+        <div className="space-y-4">
           {Array.from({ length: 3 }, (_, index) => (
-            <div className="flex items-center gap-4" key={index}>
-              <Skeleton className="h-11 w-11 rounded-2xl" />
+            <div className="flex items-center gap-3 rounded-lg p-2" key={index}>
+              <Skeleton className="h-8 w-8 rounded-full" />
               <div className="flex-1 space-y-1">
                 <Skeleton className="h-4 w-[150px]" />
                 <Skeleton className="h-3 w-[200px]" />
               </div>
-              <Skeleton className="h-4 w-[40px]" />
+              <Skeleton className="h-3 w-[40px]" />
             </div>
           ))}
         </div>
