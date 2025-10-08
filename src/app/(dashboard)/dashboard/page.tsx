@@ -1,3 +1,4 @@
+"use client";
 import { Users, Zap, Calendar, TrendingUp } from "lucide-react";
 
 import { OverviewPerformanceChart } from "@/components/charts/overview-performance-chart";
@@ -12,59 +13,55 @@ import {
   CardTitle,
   BodySmall,
   SuccessText,
+  Skeleton,
 } from "@/components/ui";
+import { useAdminStats } from "@/hooks/use-dashboard";
+import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-const stats = [
-  {
-    title: "Total EV Owners",
-    value: "1,234",
-    change: "+12%",
-    changeType: "positive" as const,
-    icon: Users,
-    accentClass: "bg-indigo-500/90 dark:bg-indigo-400/90",
-    cardClass:
-      "bg-gradient-to-br from-indigo-500/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(79,70,229,0.55)] dark:from-indigo-600/25 dark:via-slate-950/60 dark:to-slate-900/40",
-    iconClass:
-      "bg-gradient-to-br from-indigo-500/35 to-indigo-400/20 text-indigo-600 dark:text-indigo-300",
-  },
-  {
-    title: "Active Stations",
-    value: "89",
-    change: "+3",
-    changeType: "positive" as const,
-    icon: Zap,
-    accentClass: "bg-emerald-500/90 dark:bg-emerald-400/90",
-    cardClass:
-      "bg-gradient-to-br from-emerald-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(16,185,129,0.45)] dark:from-emerald-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
-    iconClass:
-      "bg-gradient-to-br from-emerald-400/30 to-emerald-300/20 text-emerald-600 dark:text-emerald-300",
-  },
-  {
-    title: "Today's Bookings",
-    value: "156",
-    change: "+8%",
-    changeType: "positive" as const,
-    icon: Calendar,
-    accentClass: "bg-sky-500/90 dark:bg-sky-400/90",
-    cardClass:
-      "bg-gradient-to-br from-sky-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(14,165,233,0.45)] dark:from-sky-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
-    iconClass:
-      "bg-gradient-to-br from-sky-400/30 to-sky-300/15 text-sky-600 dark:text-sky-300",
-  },
-  {
-    title: "Revenue This Month",
-    value: "$12,345",
-    change: "+15%",
-    changeType: "positive" as const,
-    icon: TrendingUp,
-    accentClass: "bg-amber-500/90 dark:bg-amber-400/90",
-    cardClass:
-      "bg-gradient-to-br from-amber-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(245,158,11,0.45)] dark:from-amber-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
-    iconClass:
-      "bg-gradient-to-br from-amber-400/30 to-amber-300/20 text-amber-600 dark:text-amber-300",
-  },
+import { formatAdminStatsForDisplay } from "@/lib/utils/dashboard-formatter";
+
+const iconMap = [Users, Zap, Calendar, TrendingUp];
+const accentClassMap = [
+  "bg-indigo-500/90 dark:bg-indigo-400/90",
+  "bg-emerald-500/90 dark:bg-emerald-400/90",
+  "bg-sky-500/90 dark:bg-sky-400/90",
+  "bg-amber-500/90 dark:bg-amber-400/90",
 ];
+const cardClassMap = [
+  "bg-gradient-to-br from-indigo-500/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(79,70,229,0.55)] dark:from-indigo-600/25 dark:via-slate-950/60 dark:to-slate-900/40",
+  "bg-gradient-to-br from-emerald-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(16,185,129,0.45)] dark:from-emerald-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
+  "bg-gradient-to-br from-sky-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(14,165,233,0.45)] dark:from-sky-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
+  "bg-gradient-to-br from-amber-400/15 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(245,158,11,0.45)] dark:from-amber-500/25 dark:via-slate-950/60 dark:to-slate-900/40",
+];
+const iconClassMap = [
+  "bg-gradient-to-br from-indigo-500/35 to-indigo-400/20 text-indigo-600 dark:text-indigo-300",
+  "bg-gradient-to-br from-emerald-400/30 to-emerald-300/20 text-emerald-600 dark:text-emerald-300",
+  "bg-gradient-to-br from-sky-400/30 to-sky-300/15 text-sky-600 dark:text-sky-300",
+  "bg-gradient-to-br from-amber-400/30 to-amber-300/20 text-amber-600 dark:text-amber-300",
+];
+
 export default function DashboardPage() {
+  const { data: adminStats, isLoading, error } = useAdminStats();
+  const { toast } = useToast();
+
+  if (error) {
+    toast({
+      title: "Error loading dashboard data",
+      description:
+        "Failed to fetch the latest statistics. Please try refreshing the page.",
+      variant: "destructive",
+    });
+  }
+
+  const stats = adminStats
+    ? formatAdminStatsForDisplay(adminStats).map((stat, index) => ({
+        ...stat,
+        icon: iconMap[index],
+        accentClass: accentClassMap[index],
+        cardClass: cardClassMap[index],
+        iconClass: iconClassMap[index],
+      }))
+    : null;
   return (
     <div className="flex-1 space-y-8">
       <PageHeader
@@ -104,55 +101,87 @@ export default function DashboardPage() {
       </Card>
       {}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map(stat => {
-          const Icon = stat.icon;
-          return (
-            <Card
-              key={stat.title}
-              className={cn(
-                "relative overflow-hidden border border-white/60 transition-transform duration-300 ease-out hover:-translate-y-1 hover:shadow-2xl dark:border-white/10",
-                stat.cardClass
-              )}
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  "pointer-events-none absolute top-0 bottom-0 left-0 w-1 rounded-tl-xl rounded-bl-xl",
-                  stat.accentClass,
-                  "dark:opacity-90"
-                )}
-              />
-              <span className="pointer-events-none absolute top-0 -right-12 h-32 w-32 rounded-full bg-white/25 blur-3xl dark:bg-white/10" />
-              <span className="pointer-events-none absolute -bottom-16 left-1/2 h-36 w-36 -translate-x-1/2 rounded-full bg-white/20 blur-3xl dark:bg-white/5" />
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                <CardTitle className="text-muted-foreground text-sm font-medium">
-                  {stat.title}
-                </CardTitle>
-                <div
-                  className={cn(
-                    "rounded-xl p-2.5 ring-1 ring-white/40 backdrop-blur-sm dark:ring-white/10",
-                    stat.iconClass
-                  )}
+        {isLoading
+          ? // Loading skeletons
+            Array.from({ length: 4 }, (_, index) => (
+              <Card className="animate-pulse" key={index}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                  <Skeleton className="h-4 w-[120px]" />
+                  <Skeleton className="h-9 w-9 rounded-xl" />
+                </CardHeader>
+                <CardContent>
+                  <Skeleton className="mb-2 h-8 w-[100px]" />
+                  <Skeleton className="h-4 w-[80px]" />
+                </CardContent>
+              </Card>
+            ))
+          : stats
+            ? // Live data
+              stats.map(stat => {
+                const Icon = stat.icon;
+                return (
+                  <Card
+                    key={stat.title}
+                    className={cn(
+                      "relative overflow-hidden border border-white/60 transition-transform duration-300 ease-out hover:-translate-y-1 hover:shadow-2xl dark:border-white/10",
+                      stat.cardClass
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "pointer-events-none absolute top-0 bottom-0 left-0 w-1 rounded-tl-xl rounded-bl-xl",
+                        stat.accentClass,
+                        "dark:opacity-90"
+                      )}
+                    />
+                    <span className="pointer-events-none absolute top-0 -right-12 h-32 w-32 rounded-full bg-white/25 blur-3xl dark:bg-white/10" />
+                    <span className="pointer-events-none absolute -bottom-16 left-1/2 h-36 w-36 -translate-x-1/2 rounded-full bg-white/20 blur-3xl dark:bg-white/5" />
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                      <CardTitle className="text-muted-foreground text-sm font-medium">
+                        {stat.title}
+                      </CardTitle>
+                      <div
+                        className={cn(
+                          "rounded-xl p-2.5 ring-1 ring-white/40 backdrop-blur-sm dark:ring-white/10",
+                          stat.iconClass
+                        )}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-semibold text-[color:var(--foreground)]">
+                        {stat.value}
+                      </div>
+                      <BodySmall className="mt-2 flex items-center gap-2 text-[color:var(--foreground-muted)]">
+                        <SuccessText className="rounded-full bg-white/60 px-2 py-0.5 leading-none font-medium shadow-sm dark:bg-emerald-500/10">
+                          {stat.change}
+                        </SuccessText>
+                      </BodySmall>
+                    </CardContent>
+                  </Card>
+                );
+              })
+            : // Error state - show empty cards with error message
+              Array.from({ length: 4 }, (_, index) => (
+                <Card
+                  className="border-red-200 dark:border-red-800"
+                  key={index}
                 >
-                  <Icon className="h-5 w-5" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-semibold text-[color:var(--foreground)]">
-                  {stat.value}
-                </div>
-                <BodySmall className="mt-2 flex items-center gap-2 text-[color:var(--foreground-muted)]">
-                  <SuccessText className="rounded-full bg-white/60 px-2 py-0.5 leading-none font-medium shadow-sm dark:bg-emerald-500/10">
-                    {stat.change}
-                  </SuccessText>
-                  <span className="text-xs tracking-wide uppercase">
-                    vs last month
-                  </span>
-                </BodySmall>
-              </CardContent>
-            </Card>
-          );
-        })}
+                  <CardHeader>
+                    <CardTitle className="text-sm text-red-600 dark:text-red-400">
+                      Unable to load data
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-lg text-gray-400">--</div>
+                    <BodySmall className="text-red-500 dark:text-red-400">
+                      Please refresh
+                    </BodySmall>
+                  </CardContent>
+                </Card>
+              ))}
       </div>
       {}
       <EvOwnersPreview />
