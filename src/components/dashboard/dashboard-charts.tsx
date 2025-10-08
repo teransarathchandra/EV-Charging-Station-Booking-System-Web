@@ -190,7 +190,9 @@ export function AcDcDistributionChart() {
     return (
       <Card className="col-span-1">
         <CardHeader>
-          <CardTitle className="text-base">AC vs DC Sessions</CardTitle>
+          <CardTitle className="text-xl font-semibold">
+            AC vs DC Sessions
+          </CardTitle>
           <CardDescription>Last 7 days distribution</CardDescription>
         </CardHeader>
         <CardContent className="h-[280px]">
@@ -206,7 +208,7 @@ export function AcDcDistributionChart() {
     return (
       <Card className="col-span-1 border-red-200 dark:border-red-800">
         <CardHeader>
-          <CardTitle className="text-base text-red-600 dark:text-red-400">
+          <CardTitle className="text-xl font-semibold text-red-600 dark:text-red-400">
             AC vs DC Sessions
           </CardTitle>
           <CardDescription>Unable to load data</CardDescription>
@@ -223,15 +225,17 @@ export function AcDcDistributionChart() {
   return (
     <Card className="col-span-1">
       <CardHeader>
-        <CardTitle className="text-base">AC vs DC Sessions</CardTitle>
+        <CardTitle className="text-xl font-semibold">
+          AC vs DC Sessions
+        </CardTitle>
         <CardDescription>Last 30 days distribution</CardDescription>
       </CardHeader>
       <CardContent className="h-[280px]">
         <div className="flex h-full items-center justify-between">
-          <div className="h-40 w-40">
+          <div className="h-36 w-36">
             <Doughnut data={chartData} options={PIE_CHART_OPTIONS} />
           </div>
-          <div className="ml-6 flex-1">
+          <div className="ml-4 flex-1">
             <ChartLegend data={legendData} />
           </div>
         </div>
@@ -292,7 +296,9 @@ export function BookingStatusChart() {
     return (
       <Card className="col-span-1">
         <CardHeader>
-          <CardTitle className="text-base">Booking Status</CardTitle>
+          <CardTitle className="text-xl font-semibold">
+            Booking Status
+          </CardTitle>
           <CardDescription>Today&apos;s distribution</CardDescription>
         </CardHeader>
         <CardContent className="h-[280px]">
@@ -308,7 +314,7 @@ export function BookingStatusChart() {
     return (
       <Card className="col-span-1 border-red-200 dark:border-red-800">
         <CardHeader>
-          <CardTitle className="text-base text-red-600 dark:text-red-400">
+          <CardTitle className="text-xl font-semibold text-red-600 dark:text-red-400">
             Booking Status
           </CardTitle>
           <CardDescription>Unable to load data</CardDescription>
@@ -325,15 +331,15 @@ export function BookingStatusChart() {
   return (
     <Card className="col-span-1">
       <CardHeader>
-        <CardTitle className="text-base">Booking Status</CardTitle>
+        <CardTitle className="text-xl font-semibold">Booking Status</CardTitle>
         <CardDescription>Today&apos;s distribution</CardDescription>
       </CardHeader>
       <CardContent className="h-[280px]">
         <div className="flex h-full items-center justify-between">
-          <div className="h-40 w-40">
+          <div className="h-36 w-36">
             <Doughnut data={chartData} options={PIE_CHART_OPTIONS} />
           </div>
-          <div className="ml-6 flex-1">
+          <div className="ml-4 flex-1">
             <ChartLegend className="text-xs" data={legendData} />
           </div>
         </div>
@@ -393,7 +399,9 @@ export function DailyBookingsTrendChart() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Daily Bookings Trend</CardTitle>
+          <CardTitle className="text-xl font-semibold">
+            Daily Bookings Trend
+          </CardTitle>
           <CardDescription>Last 14 days overview</CardDescription>
         </CardHeader>
         <CardContent className="h-[280px]">
@@ -409,7 +417,7 @@ export function DailyBookingsTrendChart() {
     return (
       <Card className="border-red-200 dark:border-red-800">
         <CardHeader>
-          <CardTitle className="text-base text-red-600 dark:text-red-400">
+          <CardTitle className="text-xl font-semibold text-red-600 dark:text-red-400">
             Daily Bookings Trend
           </CardTitle>
           <CardDescription>Unable to load data</CardDescription>
@@ -426,7 +434,9 @@ export function DailyBookingsTrendChart() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Daily Bookings Trend</CardTitle>
+        <CardTitle className="text-xl font-semibold">
+          Daily Bookings Trend
+        </CardTitle>
         <CardDescription>Last 14 days overview</CardDescription>
       </CardHeader>
       <CardContent className="h-[280px]">
@@ -491,7 +501,9 @@ export function CancellationReasonsChart() {
     return (
       <Card className="col-span-1">
         <CardHeader>
-          <CardTitle className="text-base">Cancellation Reasons</CardTitle>
+          <CardTitle className="text-xl font-semibold">
+            Cancellation Reasons
+          </CardTitle>
           <CardDescription>Last 30 days distribution</CardDescription>
         </CardHeader>
         <CardContent className="h-[280px]">
@@ -507,7 +519,7 @@ export function CancellationReasonsChart() {
     return (
       <Card className="col-span-1 border-red-200 dark:border-red-800">
         <CardHeader>
-          <CardTitle className="text-base text-red-600 dark:text-red-400">
+          <CardTitle className="text-xl font-semibold text-red-600 dark:text-red-400">
             Cancellation Reasons
           </CardTitle>
           <CardDescription>Unable to load data</CardDescription>
@@ -524,12 +536,14 @@ export function CancellationReasonsChart() {
   return (
     <Card className="col-span-1">
       <CardHeader>
-        <CardTitle className="text-base">Cancellation Reasons</CardTitle>
+        <CardTitle className="text-xl font-semibold">
+          Cancellation Reasons
+        </CardTitle>
         <CardDescription>Last 30 days distribution</CardDescription>
       </CardHeader>
       <CardContent className="h-[280px]">
         <div className="flex h-full flex-col items-center justify-center gap-4">
-          <div className="h-40 w-40">
+          <div className="h-36 w-36">
             <Doughnut data={chartData} options={PIE_CHART_OPTIONS} />
           </div>
           <ChartLegend className="text-xs" data={legendData} />
@@ -544,17 +558,25 @@ export function TopBusiestStationsWidget() {
 
   if (isLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Top Busiest Stations</CardTitle>
+      <Card className="relative overflow-hidden border border-white/60 bg-gradient-to-br from-white/85 via-white/70 to-white/50 shadow-[0_32px_60px_-40px_rgba(79,70,229,0.35)] transition-transform hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40">
+        <span className="pointer-events-none absolute top-10 -right-24 h-52 w-52 rounded-full bg-blue-400/15 blur-3xl dark:bg-blue-500/20" />
+        <span className="pointer-events-none absolute -top-10 -left-10 h-48 w-48 rounded-full bg-violet-400/15 blur-3xl dark:bg-violet-500/20" />
+        <CardHeader className="relative pb-4">
+          <CardTitle className="text-xl font-semibold">
+            Top Busiest Stations
+          </CardTitle>
           <CardDescription>Today&apos;s utilization leaders</CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
+        <CardContent className="relative">
+          <div className="space-y-6">
             {Array.from({ length: 5 }).map((_, index) => (
-              <div className="flex items-center justify-between" key={index}>
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-4 w-12" />
+              <div className="flex items-center gap-4" key={index}>
+                <Skeleton className="h-11 w-11 rounded-2xl" />
+                <div className="flex-1 space-y-1">
+                  <Skeleton className="h-4 w-[150px]" />
+                  <Skeleton className="h-3 w-[120px]" />
+                </div>
+                <Skeleton className="h-4 w-[40px]" />
               </div>
             ))}
           </div>
@@ -565,16 +587,16 @@ export function TopBusiestStationsWidget() {
 
   if (error || !data || data.length === 0) {
     return (
-      <Card className="border-red-200 dark:border-red-800">
-        <CardHeader>
-          <CardTitle className="text-base text-red-600 dark:text-red-400">
+      <Card className="relative overflow-hidden border border-red-200/60 bg-gradient-to-br from-red-50/80 via-white/80 to-white/40 dark:border-red-800/40 dark:from-red-950/25">
+        <CardHeader className="relative pb-4">
+          <CardTitle className="text-xl font-semibold text-red-700 dark:text-red-300">
             Top Busiest Stations
           </CardTitle>
-          <CardDescription>Unable to load data</CardDescription>
+          <CardDescription>Unable to load station data</CardDescription>
         </CardHeader>
-        <CardContent>
-          <p className="text-sm text-red-500 dark:text-red-400">
-            Failed to load station data
+        <CardContent className="relative">
+          <p className="text-sm text-red-600 dark:text-red-400">
+            Failed to load station data. Please try refreshing the page.
           </p>
         </CardContent>
       </Card>
@@ -582,36 +604,56 @@ export function TopBusiestStationsWidget() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Top Busiest Stations</CardTitle>
+    <Card className="relative overflow-hidden border border-white/60 bg-gradient-to-br from-white/85 via-white/70 to-white/50 shadow-[0_32px_60px_-40px_rgba(79,70,229,0.35)] transition-transform hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40">
+      <span className="pointer-events-none absolute top-10 -right-24 h-52 w-52 rounded-full bg-blue-400/15 blur-3xl dark:bg-blue-500/20" />
+      <span className="pointer-events-none absolute -top-10 -left-10 h-48 w-48 rounded-full bg-violet-400/15 blur-3xl dark:bg-violet-500/20" />
+      <CardHeader className="relative pb-4">
+        <CardTitle className="text-xl font-semibold text-[color:var(--foreground)]">
+          Top Busiest Stations
+        </CardTitle>
         <CardDescription>Today&apos;s utilization leaders</CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="space-y-3">
+      <CardContent className="relative">
+        <div className="space-y-6">
           {data.map((station, index) => (
-            <div
-              className="flex items-center justify-between"
-              key={station.stationId}
-            >
-              <div className="flex items-center gap-3">
-                <div className="bg-primary/10 text-primary flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold">
-                  {index + 1}
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{station.stationName}</p>
-                  <p className="text-muted-foreground text-xs">
-                    {station.bookedSlotsToday}/{station.totalSlotsToday} slots
-                  </p>
-                </div>
+            <div className="flex items-center gap-4" key={station.stationId}>
+              <div
+                className={`flex h-11 w-11 items-center justify-center rounded-2xl shadow-inner ${
+                  index === 0
+                    ? "bg-gradient-to-br from-yellow-400/25 to-yellow-400/10 text-yellow-600 dark:text-yellow-300"
+                    : index === 1
+                      ? "bg-gradient-to-br from-gray-400/25 to-gray-400/10 text-gray-600 dark:text-gray-300"
+                      : index === 2
+                        ? "bg-gradient-to-br from-orange-400/25 to-orange-400/10 text-orange-600 dark:text-orange-300"
+                        : "bg-gradient-to-br from-blue-400/25 to-blue-400/10 text-blue-600 dark:text-blue-300"
+                }`}
+              >
+                <span className="text-lg font-bold">#{index + 1}</span>
+              </div>
+              <div className="flex-1 space-y-1">
+                <p className="text-sm leading-none font-medium">
+                  {station.stationName}
+                </p>
+                <p className="text-muted-foreground text-sm">
+                  {station.bookedSlotsToday}/{station.totalSlotsToday} slots
+                  booked
+                </p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-semibold">
+                <div className="text-muted-foreground mb-1 text-sm font-medium">
                   {station.utilizationPct}%
-                </p>
-                <div className="mt-1 h-1.5 w-16 rounded-full bg-gray-200">
+                </div>
+                <div className="h-2 w-16 rounded-full bg-gray-200/60 dark:bg-gray-700/60">
                   <div
-                    className="bg-primary h-full rounded-full transition-all"
+                    className={`h-full rounded-full transition-all ${
+                      station.utilizationPct >= 80
+                        ? "bg-gradient-to-r from-red-500 to-red-400"
+                        : station.utilizationPct >= 60
+                          ? "bg-gradient-to-r from-orange-500 to-orange-400"
+                          : station.utilizationPct >= 40
+                            ? "bg-gradient-to-r from-yellow-500 to-yellow-400"
+                            : "bg-gradient-to-r from-green-500 to-green-400"
+                    }`}
                     style={{
                       width: `${Math.min(station.utilizationPct, 100)}%`,
                     }}
