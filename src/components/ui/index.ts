@@ -113,3 +113,4 @@ export {
   WarningText,
   DangerText,
 } from "./typography";
+export { ScrollArea, ScrollBar } from "./scroll-area";

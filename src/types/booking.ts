@@ -55,8 +55,9 @@ export const createBookingSchema = z.object({
 export const createBookingFormSchema = z.object({
   evOwnerNIC: z.string().min(1, "EV Owner NIC is required"),
   chargingStationId: z.string().min(1, "Charging Station is required"),
-  reservationDate: z.string().min(1, "Reservation date is required"),
-  reservationTime: z.string().min(1, "Reservation time is required"),
+  reservationDateTime: z.date().refine(date => {
+    return date > new Date();
+  }, "Reservation date and time must be in the future"),
   slotNumber: z.number().min(1, "Slot number is required"),
   duration: z.number().min(15, "Duration must be at least 15 minutes"),
   notes: z.string().optional(),
