@@ -1,1 +1,6 @@
+# Check if build passes before allowing commit
+# Use type-check for faster validation or change to 'npm run build' for full build validation
+npm run type-check
+
+# Run linting and formatting on staged files
 npx lint-staged
