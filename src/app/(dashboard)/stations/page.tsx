@@ -66,8 +66,8 @@ export default function StationsPage() {
   } = useTableState<StationSearchParams>({
     page: 1,
     pageSize: 10,
-    sortBy: "name",
-    sortOrder: "asc",
+    sortBy: "createdDate",
+    sortOrder: "desc",
   });
 
   const [editingStation, setEditingStation] = useState<

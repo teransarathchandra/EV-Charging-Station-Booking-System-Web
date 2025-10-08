@@ -125,6 +125,7 @@ export interface FilterParams {
 }
 export * from "./auth";
 export * from "./booking";
+export * from "./dashboard";
 export * from "./ev-owner";
 export * from "./network-monitoring";
 export * from "./station";

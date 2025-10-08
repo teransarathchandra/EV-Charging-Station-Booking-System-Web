@@ -68,8 +68,8 @@ export default function UsersPage() {
   } = useTableState<ExtendedUserSearchParams>({
     page: 1,
     pageSize: 10,
-    sortBy: "firstName",
-    sortOrder: "asc",
+    sortBy: "createdDate",
+    sortOrder: "desc",
   });
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
