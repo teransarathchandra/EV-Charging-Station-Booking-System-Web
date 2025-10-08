@@ -63,6 +63,17 @@ export const API_ENDPOINTS = {
     APPROVE: (id: string) => buildApiEndpoint(`/bookings/${id}/approve`),
     CANCEL: (id: string) => buildApiEndpoint(`/bookings/${id}/cancel`),
   },
+  DASHBOARD: {
+    ADMIN_STATS: buildApiEndpoint("/dashboard/admin/stats"),
+    RECENT: buildApiEndpoint("/dashboard/recent"),
+    TOP_BUSIEST_STATIONS: buildApiEndpoint("/dashboard/stations/top-busiest"),
+    DAILY_TREND: buildApiEndpoint("/dashboard/trend/daily"),
+    AC_DC_DISTRIBUTION: buildApiEndpoint("/dashboard/distribution/acdc"),
+    STATUS_DISTRIBUTION: buildApiEndpoint("/dashboard/distribution/status"),
+    CANCELLATION_REASONS: buildApiEndpoint(
+      "/dashboard/distribution/cancellations"
+    ),
+  },
   HEALTH: buildApiEndpoint("/health"),
 } as const;
 
@@ -113,6 +124,15 @@ export const FRONTEND_API_ENDPOINTS = {
     DELETE: (id: string) => `/bookings/${id}`,
     APPROVE: (id: string) => `/bookings/${id}/approve`,
     CANCEL: (id: string) => `/bookings/${id}/cancel`,
+  },
+  DASHBOARD: {
+    ADMIN_STATS: "/dashboard/admin/stats",
+    RECENT: "/dashboard/recent",
+    TOP_BUSIEST_STATIONS: "/dashboard/stations/top-busiest",
+    DAILY_TREND: "/dashboard/trend/daily",
+    AC_DC_DISTRIBUTION: "/dashboard/distribution/acdc",
+    STATUS_DISTRIBUTION: "/dashboard/distribution/status",
+    CANCELLATION_REASONS: "/dashboard/distribution/cancellations",
   },
 } as const;
 

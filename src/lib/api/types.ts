@@ -106,6 +106,17 @@ export const queryKeys = {
   dashboard: {
     all: ["dashboard"] as const,
     stats: () => [...queryKeys.dashboard.all, "stats"] as const,
-    activity: () => [...queryKeys.dashboard.all, "activity"] as const,
+    recent: (limit?: number) =>
+      [...queryKeys.dashboard.all, "recent", limit] as const,
+    topBusiest: (limit?: number) =>
+      [...queryKeys.dashboard.all, "topBusiest", limit] as const,
+    dailyTrend: (days?: number) =>
+      [...queryKeys.dashboard.all, "dailyTrend", days] as const,
+    acDcDistribution: (days?: number) =>
+      [...queryKeys.dashboard.all, "acDcDistribution", days] as const,
+    statusDistribution: () =>
+      [...queryKeys.dashboard.all, "statusDistribution"] as const,
+    cancellationReasons: (days?: number) =>
+      [...queryKeys.dashboard.all, "cancellationReasons", days] as const,
   },
 } as const;

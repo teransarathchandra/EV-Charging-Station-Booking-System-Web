@@ -76,8 +76,8 @@ export default function EvOwnersPage() {
   } = useTableState<ExtendedEvOwnerSearchParams>({
     page: 1,
     pageSize: 10,
-    sortBy: "firstName",
-    sortOrder: "asc",
+    sortBy: "createdAt",
+    sortOrder: "desc",
   });
 
   const [deleteDialog, setDeleteDialog] = useState<{
