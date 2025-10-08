@@ -61,6 +61,9 @@ function EVOwnerItem({ name, nic, email, createdAt }: EVOwnerItemProps) {
         <p className="text-muted-foreground truncate text-xs leading-tight">
           {email}
         </p>
+        <p className="text-muted-foreground truncate text-xs leading-tight">
+          NIC: {maskedNIC} • Registered
+        </p>
       </div>
       <div className="text-muted-foreground flex-shrink-0 text-xs font-medium">
         {formatTimeAgo(createdAt)}

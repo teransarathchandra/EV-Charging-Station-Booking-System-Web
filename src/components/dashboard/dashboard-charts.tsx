@@ -575,10 +575,22 @@ export function TopBusiestStationsWidget() {
                 <div className="flex-1 space-y-1">
                   <Skeleton className="h-4 w-[150px]" />
                   <Skeleton className="h-3 w-[120px]" />
+                  <Skeleton className="h-3 w-[100px]" />
                 </div>
                 <Skeleton className="h-4 w-[40px]" />
               </div>
             ))}
+            {/* Loading skeleton for summary section */}
+            <div className="mt-6 border-t border-gray-200/60 pt-4 dark:border-gray-700/60">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-[120px]" />
+                <Skeleton className="h-4 w-[60px]" />
+              </div>
+              <div className="mt-2 flex items-center justify-between">
+                <Skeleton className="h-4 w-[140px]" />
+                <Skeleton className="h-4 w-[50px]" />
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -638,6 +650,12 @@ export function TopBusiestStationsWidget() {
                   {station.bookedSlotsToday}/{station.totalSlotsToday} slots
                   booked
                 </p>
+                <p className="text-muted-foreground text-xs">
+                  Peak activity today •{" "}
+                  {station.bookedSlotsToday > 5
+                    ? "High demand"
+                    : "Moderate demand"}
+                </p>
               </div>
               <div className="text-right">
                 <div className="text-muted-foreground mb-1 text-sm font-medium">
@@ -662,6 +680,30 @@ export function TopBusiestStationsWidget() {
               </div>
             </div>
           ))}
+
+          {/* Additional summary info for height consistency */}
+          <div className="mt-6 border-t border-gray-200/60 pt-4 dark:border-gray-700/60">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">
+                Total active stations:
+              </span>
+              <span className="font-medium">{data.length} stations</span>
+            </div>
+            <div className="mt-2 flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">
+                Average utilization:
+              </span>
+              <span className="font-medium">
+                {(
+                  data.reduce(
+                    (sum, station) => sum + station.utilizationPct,
+                    0
+                  ) / data.length
+                ).toFixed(1)}
+                %
+              </span>
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>

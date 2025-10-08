@@ -21,7 +21,11 @@ interface StationItemProps {
   utilizationPct: number;
 }
 
-function StationItem({ stationName, utilizationPct }: StationItemProps) {
+function StationItem({
+  stationName,
+  stationId,
+  utilizationPct,
+}: StationItemProps) {
   const getUtilizationColor = (utilization: number) => {
     if (utilization >= 80)
       return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300";
@@ -62,6 +66,9 @@ function StationItem({ stationName, utilizationPct }: StationItemProps) {
           <MapPin className="h-3 w-3" />
           <span>{utilizationPct.toFixed(1)}% utilization</span>
         </div>
+        <p className="text-muted-foreground text-xs leading-tight">
+          Station ID: {stationId.slice(-8)} • Active Network
+        </p>
       </div>
       <div className="text-muted-foreground flex-shrink-0 text-xs font-medium">
         Active
