@@ -51,8 +51,8 @@ function StationItem({
         <Zap className="h-5 w-5" />
       </div>
       <div className="flex-1 space-y-1">
-        <div className="flex items-center gap-2">
-          <p className="text-sm leading-none font-medium">{stationName}</p>
+        <div className="flex items-baseline gap-2">
+          <p className="text-sm font-medium">{stationName}</p>
           <Badge className={cn("px-2 py-0.5 text-xs", getRankColor(rank))}>
             {getRankIcon(rank)}
           </Badge>
