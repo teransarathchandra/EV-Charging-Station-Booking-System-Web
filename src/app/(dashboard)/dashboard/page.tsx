@@ -4,7 +4,9 @@ import { Users, Zap, Calendar, TrendingUp } from "lucide-react";
 import {
   AcDcDistributionChart,
   BookingStatusChart,
+  CancellationReasonsChart,
   DailyBookingsTrendChart,
+  TopBusiestStationsWidget,
 } from "@/components/dashboard/dashboard-charts";
 import { LastUpdated } from "@/components/dashboard/last-updated";
 import { RecentActivityCard } from "@/components/dashboard/recent-activity-card";
@@ -186,14 +188,21 @@ export default function DashboardPage() {
               ))}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <DailyBookingsTrendChart />
+      <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
         <RecentActivityCard />
+        <TopBusiestStationsWidget />
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
         <AcDcDistributionChart />
         <BookingStatusChart />
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <DailyBookingsTrendChart />
+        </div>
+        <CancellationReasonsChart />
       </div>
     </div>
   );

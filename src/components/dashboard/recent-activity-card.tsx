@@ -46,7 +46,7 @@ function RecentActivityItem({
 
 function LoadingSkeleton() {
   return (
-    <Card className="relative col-span-3 overflow-hidden border border-white/60 bg-gradient-to-br from-white/85 via-white/70 to-white/50 shadow-[0_32px_60px_-40px_rgba(79,70,229,0.35)] transition-transform hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40">
+    <Card className="relative overflow-hidden border border-white/60 bg-gradient-to-br from-white/85 via-white/70 to-white/50 shadow-[0_32px_60px_-40px_rgba(79,70,229,0.35)] transition-transform hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40">
       <CardHeader className="relative pb-4">
         <CardTitle className="text-xl font-semibold">Recent Activity</CardTitle>
         <CardDescription>Latest system events and updates</CardDescription>
@@ -71,7 +71,7 @@ function LoadingSkeleton() {
 
 function ErrorState() {
   return (
-    <Card className="relative col-span-3 overflow-hidden border border-red-200/60 bg-gradient-to-br from-red-50/80 via-white/80 to-white/40 dark:border-red-800/40 dark:from-red-950/25">
+    <Card className="relative overflow-hidden border border-red-200/60 bg-gradient-to-br from-red-50/80 via-white/80 to-white/40 dark:border-red-800/40 dark:from-red-950/25">
       <CardHeader className="relative pb-4">
         <CardTitle className="text-xl font-semibold text-red-700 dark:text-red-300">
           Recent Activity
@@ -174,7 +174,7 @@ export function RecentActivityCard() {
   const activities = getActivityData(data);
 
   return (
-    <Card className="relative col-span-3 overflow-hidden border border-white/60 bg-gradient-to-br from-white/85 via-white/70 to-white/50 shadow-[0_32px_60px_-40px_rgba(79,70,229,0.35)] transition-transform hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40">
+    <Card className="relative overflow-hidden border border-white/60 bg-gradient-to-br from-white/85 via-white/70 to-white/50 shadow-[0_32px_60px_-40px_rgba(79,70,229,0.35)] transition-transform hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:from-slate-950/80 dark:via-slate-950/60 dark:to-slate-900/40">
       <span className="pointer-events-none absolute top-10 -right-24 h-52 w-52 rounded-full bg-amber-400/15 blur-3xl dark:bg-amber-500/20" />
       <span className="pointer-events-none absolute -top-10 -left-10 h-48 w-48 rounded-full bg-emerald-400/15 blur-3xl dark:bg-emerald-500/20" />
       <CardHeader className="relative pb-4">
