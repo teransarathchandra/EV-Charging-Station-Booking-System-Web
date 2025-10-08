@@ -69,10 +69,8 @@ function BookingItem({
         <Calendar className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <p className="truncate text-sm leading-tight font-medium">
-            {displayName}
-          </p>
+        <div className="flex items-baseline gap-2">
+          <p className="truncate text-sm font-medium">{displayName}</p>
           <Badge
             className={cn(
               "flex-shrink-0 px-2 py-0.5 text-xs",
@@ -113,7 +111,10 @@ function LoadingSkeleton() {
       <CardContent className="relative">
         <div className="space-y-4">
           {Array.from({ length: 2 }, (_, index) => (
-            <div className="flex items-center gap-3 rounded-lg p-2" key={index}>
+            <div
+              className="flex items-center gap-3 rounded-lg bg-white/50 p-2 dark:bg-slate-900/30"
+              key={index}
+            >
               <Skeleton className="h-8 w-8 rounded-full" />
               <div className="flex-1 space-y-1">
                 <div className="flex items-center gap-2">
@@ -126,7 +127,11 @@ function LoadingSkeleton() {
               <Skeleton className="h-3 w-[40px]" />
             </div>
           ))}
-          <Skeleton className="mt-3 h-9 w-full rounded-lg" />
+          {/* Add skeleton for the "View All Bookings" button */}
+          <div className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-fuchsia-500/10 p-2">
+            <Skeleton className="h-4 w-[120px]" />
+            <Skeleton className="h-4 w-4" />
+          </div>
         </div>
       </CardContent>
     </Card>
