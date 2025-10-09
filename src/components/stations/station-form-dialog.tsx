@@ -51,6 +51,8 @@ import {
   DEFAULT_SCHEDULE,
   DAY_OF_WEEK_LABELS,
 } from "@/types";
+
+import { MapSelector } from "./MapSelector";
 interface StationFormDialogProps {
   station?: ChargingStation;
   trigger?: React.ReactNode;
@@ -409,6 +411,39 @@ export function StationFormDialog({
                         </FormItem>
                       )}
                     />
+
+                    {/* here add a google maps location picker , according to the selected city */}
+                    <FormField
+                      control={form.control}
+                      name="location.latitude"
+                      render={() => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="text-sm font-medium">
+                            Select Location on Map
+                          </FormLabel>
+                          <FormControl>
+                            <div className="rounded-md border">
+                              <MapSelector
+                                defaultCenter={{
+                                  lat:
+                                    form.getValues("location.latitude") ||
+                                    6.9271,
+                                  lng:
+                                    form.getValues("location.longitude") ||
+                                    79.8612,
+                                }}
+                                onSelect={(lat, lng) => {
+                                  form.setValue("location.latitude", lat);
+                                  form.setValue("location.longitude", lng);
+                                }}
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                       <FormField
                         control={form.control}
