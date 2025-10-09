@@ -40,6 +40,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCreateStation, useUpdateStation } from "@/hooks/use-stations";
 import { useToast } from "@/hooks/use-toast";
+import { useRequireMap } from "@/providers/conditional-map-provider";
 import {
   CreateStationSchema,
   UpdateStationSchema,
@@ -65,6 +66,9 @@ export function StationFormDialog({
   open,
   onOpenChange,
 }: StationFormDialogProps) {
+  // Enable map loading when this dialog is used
+  useRequireMap();
+
   const [isOpen, setIsOpen] = React.useState(false);
   const [currentStep, setCurrentStep] = React.useState("basic");
   const { toast } = useToast();

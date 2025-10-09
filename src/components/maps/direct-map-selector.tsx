@@ -1,12 +1,17 @@
 "use client";
 
+import { GoogleMap, useJsApiLoader } from "@react-google-maps/api";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdvancedMarker } from "@/components/maps/advanced-marker";
-import { DirectMap } from "@/components/maps/direct-map";
+import { MapErrorFallback } from "@/components/maps/map-error-boundary";
+import { MapSkeleton } from "@/components/maps/map-skeleton";
 import {
   formatCoordinates,
   getDefaultCenter,
+  getMapApiKey,
+  GOOGLE_MAPS_LIBRARIES,
+  MAP_CONFIG,
   validateSriLankaBounds,
 } from "@/lib/map-config";
 
@@ -27,6 +32,14 @@ export function DirectMapSelector({
     defaultCenter ?? null
   );
   const [map, setMap] = useState<google.maps.Map | null>(null);
+  const [isMapReady, setIsMapReady] = useState(false);
+
+  // Load Google Maps API
+  const { isLoaded, loadError } = useJsApiLoader({
+    id: "google-map-script",
+    googleMapsApiKey: getMapApiKey(),
+    libraries: GOOGLE_MAPS_LIBRARIES,
+  });
 
   // Update position when defaultCenter changes
   useEffect(() => {
@@ -57,23 +70,66 @@ export function DirectMapSelector({
 
   const handleMapLoad = useCallback((loadedMap: google.maps.Map) => {
     setMap(loadedMap);
+
+    // Wait for map to be fully ready
+    const idleListener = loadedMap.addListener("idle", () => {
+      setIsMapReady(true);
+      google.maps.event.removeListener(idleListener);
+    });
+
+    // Fallback timeout
+    const timeout = setTimeout(() => {
+      setIsMapReady(true);
+    }, 2000);
+
+    // Cleanup function (will be called when component unmounts)
+    const cleanup = () => {
+      if (idleListener) {
+        google.maps.event.removeListener(idleListener);
+      }
+      clearTimeout(timeout);
+    };
+
+    // Store cleanup function for later use
+    window.addEventListener("beforeunload", cleanup);
   }, []);
+
+  const handleRetry = () => {
+    window.location.reload();
+  };
+
+  if (loadError) {
+    return <MapErrorFallback onRetry={handleRetry} />;
+  }
+
+  if (!isLoaded) {
+    return <MapSkeleton height={MAP_CONFIG.containerStyle.height} />;
+  }
 
   return (
     <div className="space-y-3">
-      <DirectMap
+      <GoogleMap
         center={position ?? getDefaultCenter()}
-        onMapClick={handleMapClick}
-        onMapLoad={handleMapLoad}
+        mapContainerStyle={MAP_CONFIG.containerStyle}
+        zoom={MAP_CONFIG.defaultZoom}
+        options={{
+          ...MAP_CONFIG.options,
+          restriction: {
+            latLngBounds: MAP_CONFIG.bounds,
+            strictBounds: false,
+          },
+        }}
+        onClick={handleMapClick}
+        onLoad={handleMapLoad}
       >
-        {position && map && (
+        {position && map && isMapReady && (
           <AdvancedMarker
             map={map}
             position={position}
             title={`Selected location: ${formatCoordinates(position.lat, position.lng)}`}
           />
         )}
-      </DirectMap>
+      </GoogleMap>
 
       {showCoordinateDisplay && position && (
         <div className="bg-muted rounded-md p-2">
