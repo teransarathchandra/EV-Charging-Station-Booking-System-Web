@@ -2,6 +2,12 @@
  * Google Maps configuration constants
  */
 
+// Define libraries as a static constant to prevent LoadScript reloading
+export const GOOGLE_MAPS_LIBRARIES: ("places" | "geometry")[] = [
+  "places",
+  "geometry",
+];
+
 export const MAP_CONFIG = {
   // Default location (Colombo, Sri Lanka)
   defaultCenter: {
@@ -16,8 +22,8 @@ export const MAP_CONFIG = {
     height: "350px",
   },
 
-  // Required Google Maps libraries
-  libraries: ["places", "geometry"] as const,
+  // Required Google Maps libraries (use static constant)
+  libraries: GOOGLE_MAPS_LIBRARIES,
 
   // Sri Lanka bounds for validation
   bounds: {

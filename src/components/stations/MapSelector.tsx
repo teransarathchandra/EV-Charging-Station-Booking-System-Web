@@ -1,8 +1,9 @@
 "use client";
 
-import { GoogleMap, Marker } from "@react-google-maps/api";
+import { GoogleMap } from "@react-google-maps/api";
 import { useCallback, useEffect, useState } from "react";
 
+import { AdvancedMarker } from "@/components/maps/advanced-marker";
 import { MapErrorFallback } from "@/components/maps/map-error-boundary";
 import {
   formatCoordinates,
@@ -33,6 +34,7 @@ export function MapSelector({
     defaultCenter ?? null
   );
   const [mapError, setMapError] = useState(false);
+  const [map, setMap] = useState<google.maps.Map | null>(null);
 
   // Update position when defaultCenter changes
   useEffect(() => {
@@ -73,13 +75,11 @@ export function MapSelector({
     return <MapErrorFallback onRetry={handleRetry} />;
   }
 
-  const center = position ?? defaultCenter ?? getDefaultCenter();
-
   return (
     <div className="space-y-3">
       <GoogleMap
-        center={center}
-        mapContainerClassName="w-full h-[350px] rounded-lg border"
+        center={position ?? getDefaultCenter()}
+        mapContainerStyle={MAP_CONFIG.containerStyle}
         zoom={MAP_CONFIG.defaultZoom}
         options={{
           ...MAP_CONFIG.options,
@@ -89,9 +89,11 @@ export function MapSelector({
           },
         }}
         onClick={handleClick}
+        onLoad={setMap}
       >
-        {position && (
-          <Marker
+        {position && map && (
+          <AdvancedMarker
+            map={map}
             position={position}
             title={`Selected location: ${formatCoordinates(position.lat, position.lng)}`}
           />

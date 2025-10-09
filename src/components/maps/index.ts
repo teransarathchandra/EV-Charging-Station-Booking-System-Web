@@ -1,3 +1,4 @@
+export { AdvancedMarker } from "./advanced-marker";
 export {
   MapErrorBoundary,
   MapLoadingSkeleton,
