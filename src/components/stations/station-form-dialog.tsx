@@ -13,6 +13,7 @@ import {
 import React from "react";
 import { useForm } from "react-hook-form";
 
+import { DirectMapSelector } from "@/components/maps/direct-map-selector";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
@@ -52,8 +53,6 @@ import {
   DEFAULT_SCHEDULE,
   DAY_OF_WEEK_LABELS,
 } from "@/types";
-
-import { MapSelector } from "./MapSelector";
 interface StationFormDialogProps {
   station?: ChargingStation;
   trigger?: React.ReactNode;
@@ -428,7 +427,7 @@ export function StationFormDialog({
                           </FormDescription>
                           <FormControl>
                             <div className="rounded-md border">
-                              <MapSelector
+                              <DirectMapSelector
                                 disabled={isLoading}
                                 showCoordinateDisplay={true}
                                 defaultCenter={{
@@ -439,7 +438,7 @@ export function StationFormDialog({
                                     form.getValues("location.longitude") ||
                                     79.8612,
                                 }}
-                                onSelect={(lat, lng) => {
+                                onSelect={(lat: number, lng: number) => {
                                   form.setValue("location.latitude", lat, {
                                     shouldValidate: true,
                                   });
