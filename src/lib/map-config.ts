@@ -3,9 +3,10 @@
  */
 
 // Define libraries as a static constant to prevent LoadScript reloading
-export const GOOGLE_MAPS_LIBRARIES: ("places" | "geometry")[] = [
+export const GOOGLE_MAPS_LIBRARIES: ("places" | "geometry" | "marker")[] = [
   "places",
   "geometry",
+  "marker",
 ];
 
 export const MAP_CONFIG = {
@@ -40,6 +41,7 @@ export const MAP_CONFIG = {
     mapTypeControl: false,
     streetViewControl: false,
     fullscreenControl: true,
+    mapId: "DEMO_MAP_ID", // Required for Advanced Markers
   },
 } as const;
 

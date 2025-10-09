@@ -1,19 +1,17 @@
 "use client";
 
-import { GoogleMap, useJsApiLoader } from "@react-google-maps/api";
+import { GoogleMap } from "@react-google-maps/api";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdvancedMarker } from "@/components/maps/advanced-marker";
-import { MapErrorFallback } from "@/components/maps/map-error-boundary";
 import { MapSkeleton } from "@/components/maps/map-skeleton";
 import {
   formatCoordinates,
   getDefaultCenter,
-  getMapApiKey,
-  GOOGLE_MAPS_LIBRARIES,
   MAP_CONFIG,
   validateSriLankaBounds,
 } from "@/lib/map-config";
+import { useRequireMap } from "@/providers/conditional-map-provider";
 
 interface DirectMapSelectorProps {
   defaultCenter?: { lat: number; lng: number };
@@ -28,18 +26,14 @@ export function DirectMapSelector({
   disabled = false,
   showCoordinateDisplay = true,
 }: DirectMapSelectorProps) {
+  // Enable map loading when this component is used
+  useRequireMap();
+
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(
     defaultCenter ?? null
   );
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [isMapReady, setIsMapReady] = useState(false);
-
-  // Load Google Maps API
-  const { isLoaded, loadError } = useJsApiLoader({
-    id: "google-map-script",
-    googleMapsApiKey: getMapApiKey(),
-    libraries: GOOGLE_MAPS_LIBRARIES,
-  });
 
   // Update position when defaultCenter changes
   useEffect(() => {
@@ -78,31 +72,17 @@ export function DirectMapSelector({
     });
 
     // Fallback timeout
-    const timeout = setTimeout(() => {
+    setTimeout(() => {
       setIsMapReady(true);
     }, 2000);
-
-    // Cleanup function (will be called when component unmounts)
-    const cleanup = () => {
-      if (idleListener) {
-        google.maps.event.removeListener(idleListener);
-      }
-      clearTimeout(timeout);
-    };
-
-    // Store cleanup function for later use
-    window.addEventListener("beforeunload", cleanup);
   }, []);
 
-  const handleRetry = () => {
-    window.location.reload();
-  };
+  // Check if Google Maps is available
+  const isGoogleMapsLoaded = !!(
+    window as unknown as { google?: { maps?: unknown } }
+  ).google?.maps;
 
-  if (loadError) {
-    return <MapErrorFallback onRetry={handleRetry} />;
-  }
-
-  if (!isLoaded) {
+  if (!isGoogleMapsLoaded) {
     return <MapSkeleton height={MAP_CONFIG.containerStyle.height} />;
   }
 
