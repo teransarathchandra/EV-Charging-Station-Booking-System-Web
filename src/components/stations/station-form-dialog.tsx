@@ -99,7 +99,6 @@ export function StationFormDialog({
           name: "",
           type: StationType.AC,
           location: {
-            address: "",
             city: "",
             latitude: 0,
             longitude: 0,
@@ -141,8 +140,25 @@ export function StationFormDialog({
         await createMutation.mutateAsync(data as CreateStationInput);
         toast({ title: "Station created successfully", variant: "success" });
       }
+
+      // Close dialog and reset form
       setDialogOpen(false);
-      form.reset();
+      setCurrentStep("basic");
+
+      // Reset form to initial values for next use
+      form.reset({
+        name: "",
+        type: StationType.AC,
+        location: {
+          city: "",
+          latitude: 0,
+          longitude: 0,
+        },
+        totalSlots: 4,
+        pricePerHour: 250,
+        status: StationStatus.ACTIVE,
+        schedule: DEFAULT_SCHEDULE,
+      });
     } catch (error) {
       toast({
         title:
@@ -153,8 +169,27 @@ export function StationFormDialog({
   };
   const handleOpenChange = (newOpen: boolean) => {
     if (!newOpen) {
+      // When closing, reset form and step
       form.reset();
       setCurrentStep("basic");
+    } else {
+      // When opening, ensure we start fresh for new stations
+      if (!isEditing) {
+        form.reset({
+          name: "",
+          type: StationType.AC,
+          location: {
+            city: "",
+            latitude: 0,
+            longitude: 0,
+          },
+          totalSlots: 4,
+          pricePerHour: 250,
+          status: StationStatus.ACTIVE,
+          schedule: DEFAULT_SCHEDULE,
+        });
+        setCurrentStep("basic");
+      }
     }
     setDialogOpen(newOpen);
   };
@@ -425,61 +460,44 @@ export function StationFormDialog({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    <FormField
-                      control={form.control}
-                      name="location.address"
-                      render={({ field }) => (
-                        <FormItem className="space-y-3">
-                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                            <Building2 className="text-muted-foreground h-4 w-4" />
-                            Street Address
-                          </FormLabel>
-                          <FormControl>
-                            <Input
-                              className="h-11"
-                              placeholder="123 Main Street, Building A"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                    {/* Display auto-detected city */}
                     <FormField
                       control={form.control}
                       name="location.city"
                       render={({ field }) => (
                         <FormItem className="space-y-3">
                           <FormLabel className="text-sm font-medium">
-                            City
+                            Detected City
                           </FormLabel>
                           <FormControl>
                             <Input
-                              className="h-11"
-                              placeholder="Colombo"
-                              {...field}
+                              readOnly
+                              className="bg-muted h-11"
+                              placeholder="City will be detected from address..."
+                              value={field.value || ""}
                             />
                           </FormControl>
-                          <FormMessage />
+                          <FormDescription className="text-muted-foreground text-xs">
+                            City is automatically detected from the selected
+                            address
+                          </FormDescription>
                         </FormItem>
                       )}
                     />
 
-                    {/* Interactive map location picker */}
-                    {/* Google Places Autocomplete */}
+                    {/* Google Places Search */}
                     <FormField
                       control={form.control}
-                      name="location.address"
-                      render={({ field }) => (
+                      name="location.city"
+                      render={() => (
                         <FormItem className="space-y-3">
                           <FormControl>
                             <GooglePlacesAutocomplete
                               disabled={isLoading}
                               placeholder="Search for your station location..."
-                              value={field.value || ""}
-                              onChange={(address: string, placeDetails) => {
-                                // Update form with place details
-                                field.onChange(address);
+                              value=""
+                              onChange={(_address: string, placeDetails) => {
+                                // Set coordinates for map
                                 form.setValue(
                                   "location.latitude",
                                   placeDetails.location.latitude,
@@ -495,9 +513,19 @@ export function StationFormDialog({
                                   }
                                 );
 
-                                // Trigger validation for all location fields
+                                // Use the detected city from the API response
+                                const detectedCity =
+                                  placeDetails.detectedCity ||
+                                  placeDetails.city ||
+                                  placeDetails.displayName ||
+                                  "Unknown";
+                                form.setValue("location.city", detectedCity, {
+                                  shouldValidate: true,
+                                });
+
+                                // Trigger validation for location fields
                                 form.trigger([
-                                  "location.address",
+                                  "location.city",
                                   "location.latitude",
                                   "location.longitude",
                                 ]);
@@ -506,8 +534,8 @@ export function StationFormDialog({
                           </FormControl>
                           <FormDescription className="text-muted-foreground text-xs">
                             Search for your station location using Google
-                            Places. You can also select a location on the map
-                            below.
+                            Places. City is automatically detected from the
+                            selected place.
                           </FormDescription>
                           <FormMessage />
                         </FormItem>

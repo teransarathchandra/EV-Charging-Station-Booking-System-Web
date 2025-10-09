@@ -52,9 +52,19 @@ const stationsApi = {
   createStation: async (
     station: CreateStationInput
   ): Promise<ChargingStation> => {
+    // Transform the nested location object to flat parameters for the backend
+    const requestData = {
+      name: station.name,
+      latitude: station.location.latitude,
+      longitude: station.location.longitude,
+      city: station.location.city,
+      stationType: station.type,
+      totalSlots: station.totalSlots,
+    };
+
     const response = await frontendApi.post<ChargingStation>(
       FRONTEND_API_ENDPOINTS.STATIONS.CREATE,
-      station
+      requestData
     );
 
     if (response.error || !response.data) {

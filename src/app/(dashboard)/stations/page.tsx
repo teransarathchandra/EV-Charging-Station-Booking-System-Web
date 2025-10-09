@@ -149,15 +149,8 @@ export default function StationsPage() {
               )}
             </div>
             <div className="text-muted-foreground text-sm">
-              {searchTerm && location.address ? (
-                <HighlightedText
-                  options={{ type: HIGHLIGHT_TYPES.ACCENT }}
-                  searchTerm={searchTerm}
-                  text={location.address || "No address"}
-                />
-              ) : (
-                location.address || "No address"
-              )}
+              Lat: {location.latitude?.toFixed(4)}, Lng:{" "}
+              {location.longitude?.toFixed(4)}
             </div>
           </div>
         );

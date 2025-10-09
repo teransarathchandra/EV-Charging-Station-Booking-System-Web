@@ -57,9 +57,9 @@ export async function POST(request: NextRequest) {
 
     // Map frontend data structure to backend API contract
     // Note: Backend creates default schedule automatically, so we don't send schedule data
+    // Note: Backend will detect city from coordinates using Google Places API
     const stationData = {
       name: validationResult.data.name,
-      address: validationResult.data.location.address,
       latitude: validationResult.data.location.latitude,
       longitude: validationResult.data.location.longitude,
       stationType: validationResult.data.type, // Maps to backend StationType enum

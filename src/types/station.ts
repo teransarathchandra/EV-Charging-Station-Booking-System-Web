@@ -24,7 +24,6 @@ export const DailyScheduleSchema = z.object({
   timeSlots: z.array(TimeSlotSchema).optional(),
 });
 export const LocationSchema = z.object({
-  address: z.string().min(5, "Address must be at least 5 characters"),
   city: z.string().min(2, "City is required"),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),

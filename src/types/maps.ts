@@ -20,7 +20,16 @@ export interface PlaceDetailsResponse {
   placeId: string;
   displayName: string;
   formattedAddress: string;
+  city: string;
+  detectedCity: string;
   location: PlaceLocation;
+  addressComponents: AddressComponent[];
+}
+
+export interface AddressComponent {
+  longName: string;
+  shortName: string;
+  types: string[];
 }
 
 // Request/Query parameters
