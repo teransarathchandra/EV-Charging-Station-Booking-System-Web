@@ -1,20 +1,8 @@
 import { MapPin, Search, Loader2 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import {
   useGooglePlaces,
   useGooglePlaceDetails,
@@ -45,6 +33,7 @@ export function GooglePlacesAutocomplete({
   // Debounced search query
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // React Query hooks
   const {
@@ -70,8 +59,10 @@ export function GooglePlacesAutocomplete({
     debounceTimeoutRef.current = setTimeout(() => {
       if (searchQuery.length > 2) {
         setDebouncedQuery(searchQuery);
+        setIsOpen(true);
       } else {
         setDebouncedQuery("");
+        setIsOpen(false);
       }
     }, 300);
 
@@ -92,14 +83,35 @@ export function GooglePlacesAutocomplete({
     }
   }, [placeDetails, selectedPlace, onChange]);
 
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   const handleSelectPlace = (place: PlacePrediction) => {
     setSelectedPlace(place);
     setSearchQuery(place.description);
+    setIsOpen(false);
   };
 
   const handleInputChange = (newValue: string) => {
     setSearchQuery(newValue);
-    if (newValue !== value) {
+  };
+
+  const handleInputFocus = () => {
+    if (searchQuery.length > 2) {
       setIsOpen(true);
     }
   };
@@ -107,93 +119,85 @@ export function GooglePlacesAutocomplete({
   const isLoading = isSearching || isLoadingDetails;
   const hasError = searchError || detailsError;
   const predictions = placesData?.predictions || [];
+  const showDropdown =
+    isOpen && (predictions.length > 0 || isSearching || hasError);
 
   return (
-    <div className={`space-y-2 ${className}`}>
+    <div className={`space-y-2 ${className}`} ref={containerRef}>
       <Label className="flex items-center gap-2 text-sm font-medium">
         <Search className="text-muted-foreground h-4 w-4" />
         Location
       </Label>
 
-      <Popover open={isOpen} onOpenChange={setIsOpen}>
-        <PopoverTrigger asChild>
-          <div className="relative">
-            <Input
-              className="h-11 pr-8"
-              disabled={disabled}
-              placeholder={placeholder}
-              value={searchQuery}
-              onChange={e => handleInputChange(e.target.value)}
-              onFocus={() => {
-                if (searchQuery.length > 2) {
-                  setIsOpen(true);
-                }
-              }}
-            />
-            {isLoading && (
-              <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                <Loader2 className="text-muted-foreground h-4 w-4 animate-spin" />
+      <div className="relative">
+        <Input
+          className="h-11 pr-8"
+          disabled={disabled}
+          placeholder={placeholder}
+          value={searchQuery}
+          onChange={e => handleInputChange(e.target.value)}
+          onFocus={handleInputFocus}
+        />
+        {isLoading && (
+          <div className="absolute inset-y-0 right-0 flex items-center pr-3">
+            <Loader2 className="text-muted-foreground h-4 w-4 animate-spin" />
+          </div>
+        )}
+
+        {/* Custom dropdown */}
+        {showDropdown && (
+          <div className="bg-popover absolute top-full right-0 left-0 z-50 mt-1 max-h-64 overflow-auto rounded-md border shadow-md">
+            {isSearching && (
+              <div className="flex items-center gap-2 p-4 text-sm">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Searching for places...
               </div>
             )}
-          </div>
-        </PopoverTrigger>
 
-        <PopoverContent align="start" className="w-[400px] p-0">
-          <Command shouldFilter={false}>
-            <CommandList>
-              {isSearching && (
-                <CommandEmpty>
-                  <div className="flex items-center gap-2 py-4">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Searching for places...
-                  </div>
-                </CommandEmpty>
+            {!isSearching &&
+              predictions.length === 0 &&
+              searchQuery.length > 2 && (
+                <div className="text-muted-foreground p-4 text-sm">
+                  No places found for &quot;{searchQuery}&quot;
+                </div>
               )}
 
-              {!isSearching &&
-                predictions.length === 0 &&
-                searchQuery.length > 2 && (
-                  <CommandEmpty>
-                    No places found for &quot;{searchQuery}&quot;
-                  </CommandEmpty>
-                )}
+            {hasError && (
+              <div className="text-destructive p-4 text-sm">
+                Failed to search places. Please try again.
+              </div>
+            )}
 
-              {hasError && (
-                <CommandEmpty>
-                  <div className="text-destructive py-4">
-                    Failed to search places. Please try again.
-                  </div>
-                </CommandEmpty>
-              )}
-
-              {predictions.length > 0 && (
-                <CommandGroup heading="Places">
-                  {predictions.map(place => (
-                    <CommandItem
-                      className="flex items-start gap-3 p-3"
-                      key={place.placeId}
-                      value={place.description}
-                      onSelect={() => handleSelectPlace(place)}
-                    >
-                      <MapPin className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium">
-                          {place.structuredFormatting.mainText}
-                        </div>
-                        <div className="text-muted-foreground truncate text-xs">
-                          {place.structuredFormatting.secondaryText}
-                        </div>
+            {predictions.length > 0 && !isSearching && (
+              <>
+                <div className="text-muted-foreground border-b px-3 py-2 text-xs font-medium">
+                  Places
+                </div>
+                {predictions.map(place => (
+                  <button
+                    className="hover:bg-accent focus:bg-accent flex w-full items-start gap-3 p-3 text-left focus:outline-none"
+                    key={place.placeId}
+                    type="button"
+                    onClick={() => handleSelectPlace(place)}
+                  >
+                    <MapPin className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-medium">
+                        {place.structuredFormatting.mainText}
                       </div>
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              )}
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
+                      <div className="text-muted-foreground truncate text-xs">
+                        {place.structuredFormatting.secondaryText}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+        )}
+      </div>
 
-      {searchQuery && searchQuery.length <= 2 && (
+      {searchQuery && searchQuery.length <= 2 && !isOpen && (
         <p className="text-muted-foreground text-xs">
           Type at least 3 characters to search for places
         </p>
