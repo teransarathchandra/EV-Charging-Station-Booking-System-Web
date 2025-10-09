@@ -1,6 +1,7 @@
 export * from "./use-auth";
 export * from "./use-bookings";
 export * from "./use-dashboard";
+export * from "./use-error-handler";
 export * from "./use-ev-owners";
 export * from "./use-form";
 export * from "./use-stations";

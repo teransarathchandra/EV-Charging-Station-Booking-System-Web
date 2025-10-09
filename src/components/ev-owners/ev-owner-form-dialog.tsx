@@ -38,6 +38,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useCreateEvOwner, useUpdateEvOwner } from "@/hooks/use-ev-owners";
 import { useToast } from "@/hooks/use-toast";
+import { showErrorToast } from "@/lib/error-mapping";
 import { formatDate } from "@/lib/utils/date";
 import {
   createEvOwnerSchema,
@@ -232,18 +233,9 @@ export function EvOwnerFormDialog({
           return;
         }
 
-        toast({
-          title: "Error",
-          description: errorMessage || "Failed to save EV Owner",
-          variant: "destructive",
-        });
+        showErrorToast(error, toast, "Failed to save EV Owner");
       } else {
-        toast({
-          title: "Error",
-          description:
-            "An unexpected error occurred while saving the EV Owner. Please try again.",
-          variant: "destructive",
-        });
+        showErrorToast(error, toast, "Failed to save EV Owner");
       }
     }
   };
