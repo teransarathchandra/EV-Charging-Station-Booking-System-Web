@@ -4,6 +4,7 @@ export * from "./use-dashboard";
 export * from "./use-error-handler";
 export * from "./use-ev-owners";
 export * from "./use-form";
+export * from "./use-map-loading-state";
 export * from "./use-stations";
 export * from "./use-toast";
 export * from "./use-data-table";

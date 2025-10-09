@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 
 import { AdvancedMarker } from "@/components/maps/advanced-marker";
 import { MapErrorFallback } from "@/components/maps/map-error-boundary";
+import { MapSkeleton } from "@/components/maps/map-skeleton";
+import { useMapLoadingState } from "@/hooks/use-map-loading-state";
 import {
   formatCoordinates,
   getDefaultCenter,
@@ -30,10 +32,12 @@ export function MapSelector({
   // Enable map loading when this component is used
   useRequireMap();
 
+  // Use improved loading state management
+  const mapLoadingState = useMapLoadingState();
+
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(
     defaultCenter ?? null
   );
-  const [mapError, setMapError] = useState(false);
   const [map, setMap] = useState<google.maps.Map | null>(null);
 
   // Update position when defaultCenter changes
@@ -67,11 +71,25 @@ export function MapSelector({
     [disabled, onSelect]
   );
 
+  const handleMapLoad = useCallback(
+    (loadedMap: google.maps.Map) => {
+      setMap(loadedMap);
+      mapLoadingState.onMapLoad(loadedMap);
+    },
+    [mapLoadingState]
+  );
+
   const handleRetry = () => {
-    setMapError(false);
+    mapLoadingState.resetState();
   };
 
-  if (mapError) {
+  // Show skeleton while loading
+  if (mapLoadingState.isLoading || !mapLoadingState.isReady) {
+    return <MapSkeleton height={MAP_CONFIG.containerStyle.height} />;
+  }
+
+  // Show error state
+  if (mapLoadingState.error) {
     return <MapErrorFallback onRetry={handleRetry} />;
   }
 
@@ -89,9 +107,9 @@ export function MapSelector({
           },
         }}
         onClick={handleClick}
-        onLoad={setMap}
+        onLoad={handleMapLoad}
       >
-        {position && map && (
+        {position && map && mapLoadingState.isMapReady && (
           <AdvancedMarker
             map={map}
             position={position}

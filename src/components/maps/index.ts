@@ -4,3 +4,4 @@ export {
   MapLoadingSkeleton,
   MapErrorFallback,
 } from "./map-error-boundary";
+export { MapSkeleton } from "./map-skeleton";

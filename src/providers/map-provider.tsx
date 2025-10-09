@@ -4,10 +4,7 @@ import { LoadScript } from "@react-google-maps/api";
 import type { ReactNode } from "react";
 import React, { useState } from "react";
 
-import {
-  MapErrorBoundary,
-  MapLoadingSkeleton,
-} from "@/components/maps/map-error-boundary";
+import { MapErrorBoundary, MapSkeleton } from "@/components/maps";
 import { getMapApiKey, GOOGLE_MAPS_LIBRARIES } from "@/lib/map-config";
 
 interface MapProviderProps {
@@ -64,11 +61,11 @@ export function MapProvider({ children }: MapProviderProps) {
       <LoadScript
         googleMapsApiKey={apiKey}
         libraries={GOOGLE_MAPS_LIBRARIES}
-        loadingElement={<MapLoadingSkeleton />}
+        loadingElement={<MapSkeleton />}
         onError={handleError}
         onLoad={handleLoad}
       >
-        {isLoaded ? children : <MapLoadingSkeleton />}
+        {isLoaded ? children : <MapSkeleton />}
       </LoadScript>
     </MapErrorBoundary>
   );
