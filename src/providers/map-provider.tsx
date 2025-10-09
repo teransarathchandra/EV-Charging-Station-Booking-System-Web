@@ -2,15 +2,74 @@
 
 import { LoadScript } from "@react-google-maps/api";
 import type { ReactNode } from "react";
-import React from "react";
+import React, { useState } from "react";
 
-export function MapProvider({ children }: { children: ReactNode }) {
+import {
+  MapErrorBoundary,
+  MapLoadingSkeleton,
+} from "@/components/maps/map-error-boundary";
+import { getMapApiKey, MAP_CONFIG } from "@/lib/map-config";
+
+interface MapProviderProps {
+  children: ReactNode;
+}
+
+export function MapProvider({ children }: MapProviderProps) {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Validate API key before rendering
+  let apiKey: string;
+  try {
+    apiKey = getMapApiKey();
+  } catch (err) {
+    console.error("Map Provider Error:", err);
+    return (
+      <MapErrorBoundary>
+        <div className="flex h-[350px] w-full items-center justify-center">
+          <div className="text-center">
+            <p className="text-destructive text-sm">
+              Google Maps API key is not configured
+            </p>
+            <p className="text-muted-foreground text-xs">
+              Please contact your administrator
+            </p>
+          </div>
+        </div>
+      </MapErrorBoundary>
+    );
+  }
+
+  const handleLoad = () => {
+    setIsLoaded(true);
+    setError(null);
+  };
+
+  const handleError = (error: Error) => {
+    console.error("Google Maps loading error:", error);
+    setError(error.message);
+    setIsLoaded(false);
+  };
+
+  if (error) {
+    return (
+      <MapErrorBoundary>
+        <div>{children}</div>
+      </MapErrorBoundary>
+    );
+  }
+
   return (
-    <LoadScript
-      googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!}
-      libraries={["places"]}
-    >
-      {children}
-    </LoadScript>
+    <MapErrorBoundary>
+      <LoadScript
+        googleMapsApiKey={apiKey}
+        libraries={[...MAP_CONFIG.libraries]}
+        loadingElement={<MapLoadingSkeleton />}
+        onError={handleError}
+        onLoad={handleLoad}
+      >
+        {isLoaded ? children : <MapLoadingSkeleton />}
+      </LoadScript>
+    </MapErrorBoundary>
   );
 }

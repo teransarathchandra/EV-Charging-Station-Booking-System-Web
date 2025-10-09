@@ -5,7 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/auth-context";
 import { enableQueryMonitoringDevTools } from "@/lib/react-query-monitoring";
-import { MapProvider } from "@/providers/map-provider";
+import { ConditionalMapProvider } from "@/providers/conditional-map-provider";
 import { QueryProvider } from "@/providers/query-provider";
 
 import "@/lib/network-logger";
@@ -50,23 +50,23 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} bg-background min-h-screen font-sans antialiased`}
       >
-        <MapProvider>
-          <ThemeProvider
-            disableTransitionOnChange
-            enableSystem
-            attribute="class"
-            defaultTheme="system"
-          >
-            <QueryProvider>
-              <AuthProvider>
+        <ThemeProvider
+          disableTransitionOnChange
+          enableSystem
+          attribute="class"
+          defaultTheme="system"
+        >
+          <QueryProvider>
+            <AuthProvider>
+              <ConditionalMapProvider>
                 <div className="relative flex min-h-screen flex-col" id="root">
                   {children}
                 </div>
                 <Toaster />
-              </AuthProvider>
-            </QueryProvider>
-          </ThemeProvider>
-        </MapProvider>
+              </ConditionalMapProvider>
+            </AuthProvider>
+          </QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
