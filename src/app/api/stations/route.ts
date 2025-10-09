@@ -55,10 +55,16 @@ export async function POST(request: NextRequest) {
       return createErrorResponse(errorMessage, 400);
     }
 
+    // Map frontend data structure to backend API contract
+    // Note: Backend creates default schedule automatically, so we don't send schedule data
     const stationData = {
-      ...validationResult.data,
-      stationType: validationResult.data.type,
-      createdBy: "507f1f77bcf86cd799439011",
+      name: validationResult.data.name,
+      address: validationResult.data.location.address,
+      latitude: validationResult.data.location.latitude,
+      longitude: validationResult.data.location.longitude,
+      stationType: validationResult.data.type, // Maps to backend StationType enum
+      totalSlots: validationResult.data.totalSlots,
+      createdBy: "507f1f77bcf86cd799439011", // TODO: Get from authenticated user
     };
 
     const { data, error, status } = await backendApi.post<ChargingStation>(
@@ -69,6 +75,9 @@ export async function POST(request: NextRequest) {
     if (error || !data) {
       return createErrorResponse(error || "Failed to create station", status);
     }
+
+    // TODO: If custom schedule was provided, update it after creation
+    // This would require a separate schedule update endpoint in the backend
 
     return createSuccessResponse(data, status);
   } catch (error) {

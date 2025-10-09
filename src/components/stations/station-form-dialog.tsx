@@ -122,6 +122,17 @@ export function StationFormDialog({
   });
 
   const onSubmit = async (data: CreateStationInput | UpdateStationInput) => {
+    // Only allow form submission on the last step
+    if (!isLastStep) {
+      console.warn(
+        "Form submission prevented - not on the last step. Current step:",
+        currentStep
+      );
+      return;
+    }
+
+    console.log("Form submission allowed - on last step:", currentStep);
+
     try {
       if (isEditing) {
         await updateMutation.mutateAsync(data as UpdateStationInput);
@@ -176,6 +187,11 @@ export function StationFormDialog({
         fieldsToValidate = ["location"];
         break;
       case "schedule":
+        // Schedule is optional for creation - backend creates defaults
+        // Only validate if user has made changes
+        if (!isEditing) {
+          return true; // Skip validation for creation
+        }
         fieldsToValidate = ["schedule"];
         break;
     }
@@ -186,10 +202,27 @@ export function StationFormDialog({
     return isValid;
   };
 
-  const handleStepNext = async () => {
+  const handleStepNext = async (e?: React.MouseEvent) => {
+    // Prevent any form submission
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    console.log("handleStepNext called for step:", currentStep);
     const isValid = await validateCurrentStep();
+    console.log("Step validation result:", isValid);
+
     if (isValid) {
       handleNext();
+    }
+  };
+
+  // Prevent form submission on Enter key press when not on the last step
+  const handleFormKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === "Enter" && !isLastStep) {
+      e.preventDefault();
+      handleStepNext();
     }
   };
   return (
@@ -210,7 +243,11 @@ export function StationFormDialog({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
+          <form
+            className="space-y-8"
+            onKeyDown={handleFormKeyDown}
+            onSubmit={form.handleSubmit(onSubmit)}
+          >
             <Tabs
               className="w-full"
               value={currentStep}

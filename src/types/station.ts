@@ -53,6 +53,8 @@ export const CreateStationSchema = ChargingStationSchema.omit({
   createdAt: true,
   updatedAt: true,
   availableSlots: true,
+}).partial({
+  schedule: true, // Make schedule optional for creation
 });
 export const UpdateStationSchema = ChargingStationSchema.omit({
   createdAt: true,
