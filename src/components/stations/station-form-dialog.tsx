@@ -11,7 +11,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { DirectMapSelector } from "@/components/maps/direct-map-selector";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { GooglePlacesAutocomplete } from "@/components/ui/google-places-autocomplete";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -109,6 +110,17 @@ export function StationFormDialog({
           schedule: DEFAULT_SCHEDULE,
         },
   });
+
+  // Watch location coordinates for map center updates
+  const watchedLatitude = useWatch({
+    control: form.control,
+    name: "location.latitude",
+  });
+  const watchedLongitude = useWatch({
+    control: form.control,
+    name: "location.longitude",
+  });
+
   const onSubmit = async (data: CreateStationInput | UpdateStationInput) => {
     try {
       if (isEditing) {
@@ -417,16 +429,64 @@ export function StationFormDialog({
                     />
 
                     {/* Interactive map location picker */}
+                    {/* Google Places Autocomplete */}
+                    <FormField
+                      control={form.control}
+                      name="location.address"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormControl>
+                            <GooglePlacesAutocomplete
+                              disabled={isLoading}
+                              placeholder="Search for your station location..."
+                              value={field.value || ""}
+                              onChange={(address: string, placeDetails) => {
+                                // Update form with place details
+                                field.onChange(address);
+                                form.setValue(
+                                  "location.latitude",
+                                  placeDetails.location.latitude,
+                                  {
+                                    shouldValidate: true,
+                                  }
+                                );
+                                form.setValue(
+                                  "location.longitude",
+                                  placeDetails.location.longitude,
+                                  {
+                                    shouldValidate: true,
+                                  }
+                                );
+
+                                // Trigger validation for all location fields
+                                form.trigger([
+                                  "location.address",
+                                  "location.latitude",
+                                  "location.longitude",
+                                ]);
+                              }}
+                            />
+                          </FormControl>
+                          <FormDescription className="text-muted-foreground text-xs">
+                            Search for your station location using Google
+                            Places. You can also select a location on the map
+                            below.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
                     <FormField
                       control={form.control}
                       name="location.latitude"
                       render={() => (
                         <FormItem className="space-y-3">
                           <FormLabel className="text-sm font-medium">
-                            Select Location on Map
+                            Map Location
                           </FormLabel>
                           <FormDescription className="text-muted-foreground text-xs">
-                            Click on the map to select the exact location for
+                            Click on the map to fine-tune the exact location for
                             your charging station
                           </FormDescription>
                           <FormControl>
@@ -435,12 +495,8 @@ export function StationFormDialog({
                                 disabled={isLoading}
                                 showCoordinateDisplay={true}
                                 defaultCenter={{
-                                  lat:
-                                    form.getValues("location.latitude") ||
-                                    6.9271,
-                                  lng:
-                                    form.getValues("location.longitude") ||
-                                    79.8612,
+                                  lat: watchedLatitude || 6.9271,
+                                  lng: watchedLongitude || 79.8612,
                                 }}
                                 onSelect={(lat: number, lng: number) => {
                                   form.setValue("location.latitude", lat, {
@@ -462,69 +518,6 @@ export function StationFormDialog({
                         </FormItem>
                       )}
                     />
-
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      <FormField
-                        control={form.control}
-                        name="location.latitude"
-                        render={({ field }) => (
-                          <FormItem className="space-y-3">
-                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                              <MapPin className="text-muted-foreground h-4 w-4" />
-                              Latitude
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                readOnly
-                                className="bg-muted/50 h-11"
-                                placeholder="Select location on map above"
-                                step="any"
-                                type="number"
-                                value={field.value || ""}
-                                onChange={e =>
-                                  field.onChange(Number(e.target.value))
-                                }
-                              />
-                            </FormControl>
-                            <FormDescription className="text-muted-foreground text-xs">
-                              Automatically filled when you select a location on
-                              the map
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="location.longitude"
-                        render={({ field }) => (
-                          <FormItem className="space-y-3">
-                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                              <MapPin className="text-muted-foreground h-4 w-4" />
-                              Longitude
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                readOnly
-                                className="bg-muted/50 h-11"
-                                placeholder="Select location on map above"
-                                step="any"
-                                type="number"
-                                value={field.value || ""}
-                                onChange={e =>
-                                  field.onChange(Number(e.target.value))
-                                }
-                              />
-                            </FormControl>
-                            <FormDescription className="text-muted-foreground text-xs">
-                              Automatically filled when you select a location on
-                              the map
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
                   </CardContent>
                 </Card>
               </TabsContent>

@@ -48,6 +48,7 @@ export {
   FormMessage,
   FormField,
 } from "./form";
+export { GooglePlacesAutocomplete } from "./google-places-autocomplete";
 export { Input } from "./input";
 export { Label } from "./label";
 export {
