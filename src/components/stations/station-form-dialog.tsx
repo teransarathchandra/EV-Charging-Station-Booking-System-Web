@@ -15,6 +15,7 @@ import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Combobox } from "@/components/ui/combobox";
 import { TimePicker } from "@/components/ui/date-time-picker";
 import {
   Dialog,
@@ -33,13 +34,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCreateStation, useUpdateStation } from "@/hooks/use-stations";
@@ -267,25 +261,21 @@ export function StationFormDialog({
                               <Zap className="text-muted-foreground h-4 w-4" />
                               Charging Type
                             </FormLabel>
-                            <Select
-                              value={field.value || ""}
-                              onValueChange={field.onChange}
-                            >
-                              <FormControl>
-                                <SelectTrigger className="h-11">
-                                  <SelectValue placeholder="Select charging type" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {Object.entries(STATION_TYPE_LABELS).map(
-                                  ([value, label]) => (
-                                    <SelectItem key={value} value={value}>
-                                      {label}
-                                    </SelectItem>
-                                  )
-                                )}
-                              </SelectContent>
-                            </Select>
+                            <FormControl>
+                              <Combobox
+                                emptyMessage="No charging types found."
+                                placeholder="Select charging type"
+                                searchPlaceholder="Search charging types..."
+                                value={field.value || ""}
+                                options={Object.entries(
+                                  STATION_TYPE_LABELS
+                                ).map(([value, label]) => ({
+                                  value,
+                                  label,
+                                }))}
+                                onValueChange={field.onChange}
+                              />
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
@@ -350,25 +340,21 @@ export function StationFormDialog({
                             <FormLabel className="text-sm font-medium">
                               Status
                             </FormLabel>
-                            <Select
-                              value={field.value || ""}
-                              onValueChange={field.onChange}
-                            >
-                              <FormControl>
-                                <SelectTrigger className="h-11">
-                                  <SelectValue placeholder="Select status" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {Object.entries(STATION_STATUS_LABELS).map(
-                                  ([value, label]) => (
-                                    <SelectItem key={value} value={value}>
-                                      {label}
-                                    </SelectItem>
-                                  )
-                                )}
-                              </SelectContent>
-                            </Select>
+                            <FormControl>
+                              <Combobox
+                                emptyMessage="No statuses found."
+                                placeholder="Select status"
+                                searchPlaceholder="Search statuses..."
+                                value={field.value || ""}
+                                options={Object.entries(
+                                  STATION_STATUS_LABELS
+                                ).map(([value, label]) => ({
+                                  value,
+                                  label,
+                                }))}
+                                onValueChange={field.onChange}
+                              />
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}

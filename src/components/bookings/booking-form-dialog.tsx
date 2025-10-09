@@ -2,7 +2,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarIcon,
-  Clock,
   Loader2,
   Plus,
   Car,
@@ -16,7 +15,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { DatePicker, TimePicker } from "@/components/ui/date-time-picker";
+import { Combobox } from "@/components/ui/combobox";
+import { DateTimePicker } from "@/components/ui/date-time-picker-improved";
 import {
   Dialog,
   DialogContent,
@@ -34,20 +34,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  useCreateBooking,
-  useEvOwners,
-  useStations,
-  bookingValidation,
-} from "@/hooks";
+import { useCreateBooking, useEvOwners, useStations } from "@/hooks";
 import { useToast } from "@/hooks/use-toast";
 import {
   createBookingFormSchema,
@@ -71,46 +59,49 @@ export function BookingFormDialog() {
       evOwnerNIC: "",
       chargingStationId: "",
       slotNumber: 1,
-      reservationDate: "",
-      reservationTime: "",
+      reservationDateTime: new Date(),
       duration: 60,
       notes: "",
     },
   });
 
   const handleSubmit = async (data: CreateBookingFormUIData) => {
-    if (!bookingValidation.isWithinSevenDays(data.reservationDate)) {
-      form.setError("reservationDate", {
-        message: "Booking must be within 7 days from today",
+    if (!data.reservationDateTime) {
+      form.setError("reservationDateTime", {
+        message: "Reservation date and time is required",
       });
       return;
     }
 
-    if (
-      !bookingValidation.isNotInPast(data.reservationDate, data.reservationTime)
-    ) {
-      form.setError("reservationTime", {
+    const now = new Date();
+    const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+    if (data.reservationDateTime <= now) {
+      form.setError("reservationDateTime", {
         message: "Reservation cannot be in the past",
       });
       return;
     }
 
-    try {
-      const reservationDateTime = new Date(
-        `${data.reservationDate}T${data.reservationTime}`
-      );
+    if (data.reservationDateTime > sevenDaysFromNow) {
+      form.setError("reservationDateTime", {
+        message: "Booking must be within 7 days from today",
+      });
+      return;
+    }
 
+    try {
       const bookingData = {
         evOwnerNIC: data.evOwnerNIC,
         chargingStationId: data.chargingStationId,
-        reservationDateTime: reservationDateTime.toISOString(),
+        reservationDateTime: data.reservationDateTime.toISOString(),
       };
 
       await createBooking.mutateAsync(bookingData);
       toast({
         title: "Success",
         description: "Booking created successfully",
-        variant: "default",
+        variant: "success",
       });
       setIsOpen(false);
       form.reset();
@@ -118,27 +109,57 @@ export function BookingFormDialog() {
       console.error("Failed to create booking:", error);
 
       let errorMessage = "Failed to create booking";
+      let errorTitle = "Error";
 
       if (error && typeof error === "object" && "message" in error) {
         const message = error.message as string;
+        const errorStatus =
+          "status" in error ? (error as { status?: number }).status : undefined;
+
         if (message.includes("Booking.ActiveBookingExists")) {
+          errorTitle = "Active Booking Exists";
           errorMessage =
             "You already have an active booking. Please complete or cancel your existing booking before creating a new one.";
         } else if (message.includes("Booking.TooFarInAdvance")) {
+          errorTitle = "Booking Too Far in Advance";
           errorMessage = "Bookings can only be made up to 7 days in advance.";
         } else if (message.includes("Booking.InThePast")) {
+          errorTitle = "Invalid Booking Date";
           errorMessage = "Cannot create a booking for a past date and time.";
         } else if (message.includes("ChargingStation.NotFound")) {
+          errorTitle = "Station Not Available";
           errorMessage = "The selected charging station is not available.";
         } else if (message.includes("EVOwner.NotFound")) {
+          errorTitle = "EV Owner Not Found";
           errorMessage = "EV Owner not found. Please check the selected owner.";
+        } else if (message.includes("TimeSlot.NotAvailable")) {
+          errorTitle = "Time Slot Unavailable";
+          errorMessage =
+            "The selected time slot is no longer available. Please choose a different time.";
+        } else if (message.includes("Station.Inactive")) {
+          errorTitle = "Station Inactive";
+          errorMessage =
+            "The selected charging station is currently inactive. Please choose a different station.";
+        } else if (errorStatus === 500) {
+          errorTitle = "Server Error";
+          errorMessage =
+            "An internal server error occurred. Please try again later or contact support if the problem persists.";
+        } else if (errorStatus === 400) {
+          errorTitle = "Invalid Request";
+          errorMessage =
+            message || "Please check your booking details and try again.";
         } else {
-          errorMessage = message;
+          errorMessage =
+            message ||
+            "An unexpected error occurred while creating the booking.";
         }
+      } else {
+        errorMessage =
+          "An unexpected error occurred while creating the booking. Please try again.";
       }
 
       toast({
-        title: "Error",
+        title: errorTitle,
         description: errorMessage,
         variant: "destructive",
       });
@@ -176,66 +197,90 @@ export function BookingFormDialog() {
             className="space-y-6"
             onSubmit={form.handleSubmit(handleSubmit)}
           >
+            {/* EV Owner - Full Width */}
+            <FormField
+              control={form.control}
+              name="evOwnerNIC"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                    <Car className="text-muted-foreground h-4 w-4" />
+                    EV Owner
+                  </FormLabel>
+                  <FormControl>
+                    <Combobox
+                      emptyMessage="No EV owners found."
+                      placeholder="Select EV Owner"
+                      searchPlaceholder="Search EV owners..."
+                      value={field.value}
+                      options={evOwners.map((owner: EvOwner) => ({
+                        value: owner.nic,
+                        label: `${owner.firstName} ${owner.lastName} (${owner.nic})`,
+                      }))}
+                      onValueChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Charging Station - Full Width */}
+            <FormField
+              control={form.control}
+              name="chargingStationId"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                    <MapPin className="text-muted-foreground h-4 w-4" />
+                    Charging Station
+                  </FormLabel>
+                  <FormControl>
+                    <Combobox
+                      emptyMessage="No stations found."
+                      placeholder="Select Station"
+                      searchPlaceholder="Search stations..."
+                      value={field.value}
+                      options={stations.map((station: ChargingStation) => ({
+                        value: station.id!,
+                        label: `${station.name} - ${station.location.city}`,
+                      }))}
+                      onValueChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Reservation Date & Time - Full Width Combined */}
+            <FormField
+              control={form.control}
+              name="reservationDateTime"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                    <CalendarIcon className="text-muted-foreground h-4 w-4" />
+                    Reservation Date & Time
+                  </FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      disablePastDates={true}
+                      placeholder="Select date and time"
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormDescription className="text-xs">
+                    Must be within 7 days from today
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Slot Number and Duration - Inline Full Width */}
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {}
-              <FormField
-                control={form.control}
-                name="evOwnerNIC"
-                render={({ field }) => (
-                  <FormItem className="space-y-3">
-                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                      <Car className="text-muted-foreground h-4 w-4" />
-                      EV Owner
-                    </FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger className="h-11">
-                          <SelectValue placeholder="Select EV Owner" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {evOwners.map((owner: EvOwner) => (
-                          <SelectItem key={owner.nic} value={owner.nic}>
-                            {owner.firstName} {owner.lastName} ({owner.nic})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {}
-              <FormField
-                control={form.control}
-                name="chargingStationId"
-                render={({ field }) => (
-                  <FormItem className="space-y-3">
-                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                      <MapPin className="text-muted-foreground h-4 w-4" />
-                      Charging Station
-                    </FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger className="h-11">
-                          <SelectValue placeholder="Select Station" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {stations.map((station: ChargingStation) => (
-                          <SelectItem key={station.id} value={station.id!}>
-                            {station.name} - {station.location.city}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {}
               <FormField
                 control={form.control}
                 name="slotNumber"
@@ -245,124 +290,70 @@ export function BookingFormDialog() {
                       <Hash className="text-muted-foreground h-4 w-4" />
                       Slot Number
                     </FormLabel>
-                    <Select
-                      value={field.value.toString()}
-                      onValueChange={value => field.onChange(parseInt(value))}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="h-11">
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {Array.from({ length: maxSlots }, (_, i) => i + 1).map(
-                          slot => (
-                            <SelectItem key={slot} value={slot.toString()}>
-                              Slot {slot}
-                            </SelectItem>
-                          )
-                        )}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <Combobox
+                        emptyMessage="No slots available."
+                        placeholder="Select slot"
+                        searchPlaceholder="Search slots..."
+                        value={field.value.toString()}
+                        options={Array.from(
+                          { length: maxSlots },
+                          (_, i) => i + 1
+                        ).map(slot => ({
+                          value: slot.toString(),
+                          label: `Slot ${slot}`,
+                        }))}
+                        onValueChange={(value: string) =>
+                          field.onChange(parseInt(value))
+                        }
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {}
+
               <FormField
                 control={form.control}
-                name="reservationDate"
+                name="duration"
                 render={({ field }) => (
                   <FormItem className="space-y-3">
                     <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                      <CalendarIcon className="text-muted-foreground h-4 w-4" />
-                      Reservation Date
+                      <Timer className="text-muted-foreground h-4 w-4" />
+                      Duration (minutes)
                     </FormLabel>
                     <FormControl>
-                      <div className="relative">
-                        <DatePicker
-                          className="z-50"
-                          placeholder="Select date"
-                          value={
-                            field.value ? new Date(field.value) : undefined
-                          }
-                          onChange={date =>
-                            field.onChange(date?.toISOString().split("T")[0])
-                          }
-                        />
-                      </div>
+                      <Combobox
+                        emptyMessage="No durations available."
+                        placeholder="Select duration"
+                        searchPlaceholder="Search durations..."
+                        value={field.value.toString()}
+                        options={[
+                          { value: "15", label: "15 minutes" },
+                          { value: "30", label: "30 minutes" },
+                          { value: "60", label: "1 hour" },
+                          { value: "90", label: "1.5 hours" },
+                          { value: "120", label: "2 hours" },
+                          { value: "180", label: "3 hours" },
+                          { value: "240", label: "4 hours" },
+                          { value: "360", label: "6 hours" },
+                          { value: "480", label: "8 hours" },
+                        ]}
+                        onValueChange={(value: string) =>
+                          field.onChange(parseInt(value))
+                        }
+                      />
                     </FormControl>
                     <FormDescription className="text-xs">
-                      Must be within 7 days
+                      Maximum 8 hours per booking
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {}
-              <FormField
-                control={form.control}
-                name="reservationTime"
-                render={({ field }) => (
-                  <FormItem className="space-y-3">
-                    <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                      <Clock className="text-muted-foreground h-4 w-4" />
-                      Time
-                    </FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <TimePicker
-                          className="z-50"
-                          placeholder="Select time"
-                          value={field.value}
-                          onChange={field.onChange}
-                        />
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </div>
-            {}
-            <FormField
-              control={form.control}
-              name="duration"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                    <Timer className="text-muted-foreground h-4 w-4" />
-                    Duration (minutes)
-                  </FormLabel>
-                  <Select
-                    value={field.value.toString()}
-                    onValueChange={value => field.onChange(parseInt(value))}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="h-11">
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="15">15 minutes</SelectItem>
-                      <SelectItem value="30">30 minutes</SelectItem>
-                      <SelectItem value="60">1 hour</SelectItem>
-                      <SelectItem value="90">1.5 hours</SelectItem>
-                      <SelectItem value="120">2 hours</SelectItem>
-                      <SelectItem value="180">3 hours</SelectItem>
-                      <SelectItem value="240">4 hours</SelectItem>
-                      <SelectItem value="360">6 hours</SelectItem>
-                      <SelectItem value="480">8 hours</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormDescription className="text-xs">
-                    Maximum 8 hours per booking
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {}
+
+            {/* Notes - Full Width */}
             <FormField
               control={form.control}
               name="notes"
@@ -376,8 +367,8 @@ export function BookingFormDialog() {
                     <Textarea
                       className="min-h-[80px]"
                       placeholder="Any special requirements or notes..."
-                      {...field}
                       rows={3}
+                      {...field}
                     />
                   </FormControl>
                   <FormMessage />

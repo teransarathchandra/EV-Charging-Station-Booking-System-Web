@@ -1,20 +1,16 @@
 import { z } from "zod";
 
-export enum BookingStatus {
-  PENDING = "Pending",
-  APPROVED = "Approved",
-  CANCELLED = "Cancelled",
-  COMPLETED = "Completed",
-  IN_PROGRESS = "InProgress",
-}
+import type { BookingStatus } from "./enums";
 
 export interface Booking {
   id: string;
+  bookingNumber: string;
   evOwnerNIC: string;
   evOwnerFirstName: string;
   evOwnerLastName: string;
   evOwnerFullName: string;
   chargingStationId: string;
+  stationCode: string;
   chargingStationName: string;
   bookingDate: string;
   reservationDateTime: string;
@@ -24,6 +20,9 @@ export interface Booking {
   updatedDate?: string;
   cancelledDate?: string;
   cancelledBy?: string;
+  cancelledByName?: string;
+  cancelledByRole?: string;
+  cancellationReason?: string;
   canBeModified: boolean;
 }
 
@@ -56,8 +55,9 @@ export const createBookingSchema = z.object({
 export const createBookingFormSchema = z.object({
   evOwnerNIC: z.string().min(1, "EV Owner NIC is required"),
   chargingStationId: z.string().min(1, "Charging Station is required"),
-  reservationDate: z.string().min(1, "Reservation date is required"),
-  reservationTime: z.string().min(1, "Reservation time is required"),
+  reservationDateTime: z.date().refine(date => {
+    return date > new Date();
+  }, "Reservation date and time must be in the future"),
   slotNumber: z.number().min(1, "Slot number is required"),
   duration: z.number().min(15, "Duration must be at least 15 minutes"),
   notes: z.string().optional(),

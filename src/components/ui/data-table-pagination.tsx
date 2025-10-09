@@ -7,13 +7,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import type { PaginationInfo } from "@/types/table";
 interface DataTablePaginationProps {
   pagination: PaginationInfo;
@@ -47,21 +41,18 @@ export function DataTablePagination({
           <p className="font-medium text-[color:var(--foreground)]">
             Rows per page
           </p>
-          <Select
+          <Combobox
+            className="h-8 w-[72px]"
+            emptyMessage="No options found."
+            placeholder={limit.toString()}
+            searchPlaceholder="Search..."
             value={limit.toString()}
-            onValueChange={value => onPageSizeChange?.(Number(value))}
-          >
-            <SelectTrigger className="h-8 w-[72px]">
-              <SelectValue placeholder={limit.toString()} />
-            </SelectTrigger>
-            <SelectContent side="top">
-              {pageSizeOptions.map(pageSize => (
-                <SelectItem key={pageSize} value={pageSize.toString()}>
-                  {pageSize}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={pageSizeOptions.map(pageSize => ({
+              value: pageSize.toString(),
+              label: pageSize.toString(),
+            }))}
+            onValueChange={(value: string) => onPageSizeChange?.(Number(value))}
+          />
         </div>
         {}
         <div className="flex w-[100px] items-center justify-center font-medium text-[color:var(--foreground)]">

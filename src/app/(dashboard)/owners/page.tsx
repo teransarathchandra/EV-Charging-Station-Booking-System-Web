@@ -36,6 +36,7 @@ import {
   TABLE_HIGHLIGHT_PRESETS,
 } from "@/hooks/use-table-highlight";
 import { useTableState } from "@/hooks/use-table-state";
+import { useToast } from "@/hooks/use-toast";
 import { hasPermission } from "@/lib/permissions";
 import {
   EvOwnerStatus,
@@ -75,8 +76,8 @@ export default function EvOwnersPage() {
   } = useTableState<ExtendedEvOwnerSearchParams>({
     page: 1,
     pageSize: 10,
-    sortBy: "firstName",
-    sortOrder: "asc",
+    sortBy: "createdAt",
+    sortOrder: "desc",
   });
 
   const [deleteDialog, setDeleteDialog] = useState<{
@@ -97,6 +98,7 @@ export default function EvOwnersPage() {
   const { data, isLoading, error, refetch } = useEvOwners(memoizedSearchParams);
   const changeStatusMutation = useChangeEvOwnerStatus();
   const deleteMutation = useDeleteEvOwner();
+  const { toast } = useToast();
   const { createColumn, createStatusColumn } = useTableColumns<EvOwner>();
   const baseColumns: TableColumn<EvOwner>[] = [
     createColumn("nic", "NIC", {
@@ -173,6 +175,7 @@ export default function EvOwnersPage() {
     const isActive =
       confirmDialog.owner.isActive || confirmDialog.owner.IsActive || false;
     const newStatus = !isActive ? EvOwnerStatus.ACTIVE : EvOwnerStatus.INACTIVE;
+    const actionText = isActive ? "deactivated" : "activated";
 
     try {
       await changeStatusMutation.mutateAsync({
@@ -180,9 +183,19 @@ export default function EvOwnersPage() {
         status: newStatus,
         reason: `Status changed to ${newStatus}`,
       });
+      toast({
+        title: "Success",
+        description: `EV Owner ${actionText} successfully`,
+        variant: "success",
+      });
       setConfirmDialog({ open: false });
     } catch (error) {
       console.error("Failed to change status:", error);
+      toast({
+        title: "Error",
+        description: `Failed to ${isActive ? "deactivate" : "activate"} EV Owner`,
+        variant: "destructive",
+      });
     }
   };
 
@@ -190,9 +203,19 @@ export default function EvOwnersPage() {
     if (!deleteDialog.ownerId) return;
     try {
       await deleteMutation.mutateAsync(deleteDialog.ownerId);
+      toast({
+        title: "Success",
+        description: "EV Owner deleted successfully",
+        variant: "success",
+      });
       setDeleteDialog({ open: false });
     } catch (error) {
       console.error("Failed to delete owner:", error);
+      toast({
+        title: "Error",
+        description: "Failed to delete EV Owner",
+        variant: "destructive",
+      });
     }
   };
 
