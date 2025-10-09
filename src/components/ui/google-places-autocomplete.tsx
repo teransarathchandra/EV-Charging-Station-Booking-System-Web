@@ -102,7 +102,7 @@ export function GooglePlacesAutocomplete({
 
   const handleSelectPlace = (place: PlacePrediction) => {
     setSelectedPlace(place);
-    setSearchQuery(place.description);
+    setSearchQuery(place.text);
     setIsOpen(false);
   };
 
@@ -183,10 +183,10 @@ export function GooglePlacesAutocomplete({
                     <MapPin className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">
-                        {place.structuredFormatting.mainText}
+                        {place.mainText}
                       </div>
                       <div className="text-muted-foreground truncate text-xs">
-                        {place.structuredFormatting.secondaryText}
+                        {place.secondaryText}
                       </div>
                     </div>
                   </button>

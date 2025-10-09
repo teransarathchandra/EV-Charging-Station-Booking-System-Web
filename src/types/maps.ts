@@ -2,11 +2,9 @@
 
 export interface PlacePrediction {
   placeId: string;
-  description: string;
-  structuredFormatting: {
-    mainText: string;
-    secondaryText: string;
-  };
+  text: string;
+  mainText: string;
+  secondaryText: string;
 }
 
 export interface PlaceAutocompleteResponse {
@@ -20,7 +18,7 @@ export interface PlaceLocation {
 
 export interface PlaceDetailsResponse {
   placeId: string;
-  name: string;
+  displayName: string;
   formattedAddress: string;
   location: PlaceLocation;
 }
