@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { StationType } from "@/types/enums";
+import { DailyScheduleSchema } from "@/types/station";
 
 const coordinatesSchema = z.object({
   latitude: z
@@ -161,6 +162,7 @@ export const apiCreateStationSchema = z.object({
     .number()
     .min(0, "Price cannot be negative")
     .max(10000, "Price cannot exceed 10,000"),
+  schedule: z.array(DailyScheduleSchema).optional(), // Add schedule field as array
 });
 export const updateStationSchema = stationSchema
   .extend({

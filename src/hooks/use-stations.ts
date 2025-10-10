@@ -61,6 +61,7 @@ const stationsApi = {
       stationType: station.type,
       totalSlots: station.totalSlots,
       pricePerHour: station.pricePerHour,
+      schedule: station.schedule, // Include the schedule data
     };
 
     const response = await frontendApi.post<ChargingStation>(
