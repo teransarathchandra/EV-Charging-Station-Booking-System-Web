@@ -80,44 +80,44 @@ export function StationStatusToggleDialog({
             />
             {transitionConfig.title}
           </DialogTitle>
-          <DialogDescription className="space-y-4">
-            <div className="text-base">{transitionConfig.description}</div>
+          <DialogDescription>{transitionConfig.description}</DialogDescription>
+        </DialogHeader>
 
-            <div className="bg-muted/50 flex items-center justify-between rounded-lg border p-3">
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Station: {station.name}</p>
-                <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground text-xs">
-                    Current Status:
-                  </span>
-                  <Badge variant={currentStatusConfig.variant}>
-                    <Shield className="mr-1 h-3 w-3" />
-                    {currentStatusConfig.label}
-                  </Badge>
-                </div>
-              </div>
-              <div className="text-center">
-                <div className="text-muted-foreground mb-1 text-xs">
-                  Will change to:
-                </div>
-                <Badge variant={nextStatusConfig.variant}>
+        <div className="space-y-4">
+          <div className="bg-muted/50 flex items-center justify-between rounded-lg border p-3">
+            <div className="space-y-1">
+              <p className="text-sm font-medium">Station: {station.name}</p>
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground text-xs">
+                  Current Status:
+                </span>
+                <Badge variant={currentStatusConfig.variant}>
                   <Shield className="mr-1 h-3 w-3" />
-                  {nextStatusConfig.label}
+                  {currentStatusConfig.label}
                 </Badge>
               </div>
             </div>
-
-            {station.status === StationStatus.ACTIVE && (
-              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-                <AlertTriangle className="mt-0.5 h-4 w-4 text-amber-600 dark:text-amber-400" />
-                <div className="text-xs text-amber-700 dark:text-amber-300">
-                  <strong>Important:</strong>{" "}
-                  {STATION_DIALOG_MESSAGES.STATUS_TOGGLE_WARNING}
-                </div>
+            <div className="text-center">
+              <div className="text-muted-foreground mb-1 text-xs">
+                Will change to:
               </div>
-            )}
-          </DialogDescription>
-        </DialogHeader>
+              <Badge variant={nextStatusConfig.variant}>
+                <Shield className="mr-1 h-3 w-3" />
+                {nextStatusConfig.label}
+              </Badge>
+            </div>
+          </div>
+
+          {station.status === StationStatus.ACTIVE && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
+              <AlertTriangle className="mt-0.5 h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <div className="text-xs text-amber-700 dark:text-amber-300">
+                <strong>Important:</strong>{" "}
+                {STATION_DIALOG_MESSAGES.STATUS_TOGGLE_WARNING}
+              </div>
+            </div>
+          )}
+        </div>
 
         <DialogFooter>
           <Button disabled={isPending} variant="outline" onClick={onClose}>
