@@ -1,4 +1,9 @@
-import { type TimeSlot, type DailySchedule } from "@/types";
+import {
+  type TimeSlot,
+  type DailySchedule,
+  type OperatingHours,
+  BACKEND_DAY_TO_ENUM,
+} from "@/types";
 
 export function parseTimeToMinutes(timeString: string): number {
   const [hours, minutes] = timeString.split(":").map(Number);
@@ -160,4 +165,46 @@ export function deduplicateScheduleDays(
   return dayOrder
     .map(dayKey => uniqueDays.get(dayKey))
     .filter((day): day is DailySchedule => day !== undefined);
+}
+
+/**
+ * Converts backend OperatingHours to frontend DailySchedule format
+ */
+export function convertOperatingHoursToSchedule(
+  operatingHours: OperatingHours[]
+): DailySchedule[] {
+  if (!operatingHours || operatingHours.length === 0) {
+    return [];
+  }
+
+  // Deduplicate by day of week (take first occurrence)
+  const uniqueHours = new Map<string, OperatingHours>();
+  for (const hours of operatingHours) {
+    if (!uniqueHours.has(hours.dayOfWeek)) {
+      uniqueHours.set(hours.dayOfWeek, hours);
+    }
+  }
+
+  return Array.from(uniqueHours.values()).map(hours => {
+    const dayOfWeek = BACKEND_DAY_TO_ENUM[hours.dayOfWeek] || hours.dayOfWeek;
+
+    if (!hours.isOpen) {
+      return {
+        dayOfWeek,
+        isOpen: false,
+        timeSlots: [],
+      } as DailySchedule;
+    }
+
+    return {
+      dayOfWeek,
+      isOpen: true,
+      timeSlots: [
+        {
+          startTime: hours.startTime,
+          endTime: hours.endTime,
+        },
+      ],
+    } as DailySchedule;
+  });
 }

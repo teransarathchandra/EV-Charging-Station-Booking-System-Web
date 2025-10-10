@@ -42,6 +42,7 @@ import {
   isFullDaySchedule,
   getDayOfWeekKey,
   deduplicateScheduleDays,
+  convertOperatingHoursToSchedule,
 } from "@/lib/utils/schedule-utils";
 import {
   type ChargingStation,
@@ -65,9 +66,12 @@ export function StationViewDialog({
   const statusConfig = STATION_STATUS_CONFIG[station.status];
   const typeLabel = STATION_TYPE_LABELS[station.type];
 
-  const deduplicatedSchedule = station.schedule
-    ? deduplicateScheduleDays(station.schedule)
-    : [];
+  // Convert operatingHours to schedule format and deduplicate
+  const scheduleData = station.operatingHours
+    ? convertOperatingHoursToSchedule(station.operatingHours)
+    : station.schedule || [];
+
+  const deduplicatedSchedule = deduplicateScheduleDays(scheduleData);
 
   const renderScheduleDay = (schedule: DailySchedule, _index: number) => {
     const dayLabel =

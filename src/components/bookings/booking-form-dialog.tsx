@@ -95,6 +95,8 @@ export function BookingFormDialog() {
         evOwnerNIC: data.evOwnerNIC,
         chargingStationId: data.chargingStationId,
         reservationDateTime: data.reservationDateTime.toISOString(),
+        physicalSlot: data.slotNumber, // Convert UI slot number to backend physical slot
+        durationMinutes: data.duration, // Duration in minutes
       };
 
       await createBooking.mutateAsync(bookingData);

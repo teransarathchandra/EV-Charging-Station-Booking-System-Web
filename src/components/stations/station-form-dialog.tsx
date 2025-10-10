@@ -41,6 +41,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCreateStation, useUpdateStation } from "@/hooks/use-stations";
 import { useToast } from "@/hooks/use-toast";
+import { convertOperatingHoursToSchedule } from "@/lib/utils/schedule-utils";
 import { useRequireMap } from "@/providers/conditional-map-provider";
 import {
   CreateStationSchema,
@@ -92,7 +93,9 @@ export function StationFormDialog({
           totalSlots: station.totalSlots,
           pricePerHour: station.pricePerHour,
           status: station.status,
-          schedule: station.schedule,
+          schedule: station.operatingHours
+            ? convertOperatingHoursToSchedule(station.operatingHours)
+            : station.schedule || DEFAULT_SCHEDULE,
           operatorId: station.operatorId,
         }
       : {
