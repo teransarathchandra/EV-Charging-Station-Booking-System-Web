@@ -231,9 +231,29 @@ export function StationFormDialog({
         break;
     }
 
+    // First trigger validation for all fields
     const isValid = await form.trigger(
       fieldsToValidate as (keyof CreateStationInput)[]
     );
+
+    // Force validation state to show errors immediately
+    const errors = form.formState.errors;
+    console.log("Validation errors:", errors);
+
+    // Check each field individually to ensure validation shows
+    for (const field of fieldsToValidate) {
+      if (field === "pricePerHour") {
+        const value = form.getValues("pricePerHour");
+        if (value === undefined || value === null || !value) {
+          // Explicitly set error state for price field if empty
+          form.setError("pricePerHour", {
+            type: "required",
+            message: "Price per hour is required",
+          });
+        }
+      }
+    }
+
     return isValid;
   };
 
@@ -421,10 +441,6 @@ export function StationFormDialog({
                                     : field.value?.toString() || ""
                                 }
                                 onBlur={() => {
-                                  // If empty when blurred, show validation error
-                                  if (!field.value) {
-                                    field.onChange(0); // This will trigger validation error
-                                  }
                                   field.onBlur();
                                 }}
                                 onChange={e => {
