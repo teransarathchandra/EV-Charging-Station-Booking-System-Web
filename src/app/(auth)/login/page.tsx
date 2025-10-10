@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLogin } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { mapAuthError, getRoleWelcomeMessage } from "@/lib/auth-utils";
+import { getRoleWelcomeMessage } from "@/lib/auth-utils";
+import { showErrorToast } from "@/lib/error-mapping";
 import { cn } from "@/lib/utils";
 import type { User } from "@/types/auth";
 type SocialProvider = {
@@ -107,25 +108,7 @@ export default function LoginPage() {
       router.push(redirectUrl);
     } catch (error: unknown) {
       console.error("Login error:", error);
-
-      let errorMessage = "Invalid credentials";
-      let status: number | undefined;
-
-      if (error instanceof Error) {
-        errorMessage = error.message;
-        const statusMatch = error.message.match(/status:\s*(\d+)/);
-        if (statusMatch) {
-          status = parseInt(statusMatch[1], 10);
-        }
-      }
-
-      const enhancedErrorMessage = mapAuthError(errorMessage, status);
-
-      toast({
-        title: "Login Failed",
-        description: enhancedErrorMessage,
-        variant: "destructive",
-      });
+      showErrorToast(error, toast, "Login Failed");
     }
   };
   const quietActionClassName = cn(

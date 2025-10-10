@@ -132,6 +132,34 @@ export const DAYS_OF_WEEK = [
   { value: 5, label: "Friday", short: "Fri" },
   { value: 6, label: "Saturday", short: "Sat" },
 ] as const;
+
+export const SCHEDULE_CONFIG = {
+  DISPLAY: {
+    MAX_SLOTS_PREVIEW: 3,
+    SHOW_DURATION: true,
+    MERGE_CONSECUTIVE: true,
+    FULL_DAY_LABELS: ["24/7", "All Day"],
+  },
+  TIME_FORMAT: {
+    HOUR_12: false,
+    SHOW_SECONDS: false,
+    SEPARATOR: " - ",
+  },
+  SLOT_GROUPING: {
+    MERGE_TOLERANCE_MINUTES: 0,
+    MIN_DISPLAY_DURATION_MINUTES: 30,
+  },
+} as const;
+
+export const DAY_NAME_MAPPING = {
+  Sunday: "SUNDAY",
+  Monday: "MONDAY",
+  Tuesday: "TUESDAY",
+  Wednesday: "WEDNESDAY",
+  Thursday: "THURSDAY",
+  Friday: "FRIDAY",
+  Saturday: "SATURDAY",
+} as const;
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: "/auth/login",
@@ -252,3 +280,27 @@ export const HIGHLIGHT_TYPES = {
 
 export type HighlightType =
   (typeof HIGHLIGHT_TYPES)[keyof typeof HIGHLIGHT_TYPES];
+
+// Station Action Labels
+export const STATION_ACTION_LABELS = {
+  VIEW_DETAILS: "View Details",
+  EDIT: "Edit",
+  MANAGE_SCHEDULE: "Manage Schedule",
+  TOGGLE_STATUS: "Toggle Status",
+  ACTIVATE: "Activate",
+  DEACTIVATE: "Deactivate",
+} as const;
+
+// Dialog Messages
+export const STATION_DIALOG_MESSAGES = {
+  VIEW_DETAILS_DESCRIPTION:
+    "View comprehensive information about this charging station including location, schedule, and operational details.",
+  STATUS_TOGGLE_WARNING:
+    "This action will prevent new bookings. Ensure there are no active charging sessions before proceeding.",
+  ACTIVATE_DESCRIPTION:
+    "This will mark the station as active and allow new bookings to be made.",
+  DEACTIVATE_DESCRIPTION:
+    "This will mark the station as inactive and prevent new bookings. Existing bookings will remain unchanged.",
+  MAINTENANCE_ACTIVATE_DESCRIPTION:
+    "This will mark the station as active and allow new bookings to be made after maintenance completion.",
+} as const;

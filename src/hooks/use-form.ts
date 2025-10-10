@@ -10,6 +10,7 @@ import {
   updateBookingSchema,
 } from "@/lib/validations";
 import { loginSchema } from "@/lib/validations/auth";
+import { StationType } from "@/types/enums";
 export function useCreateEvOwnerForm() {
   return useForm({
     resolver: zodResolver(createEvOwnerSchema),
@@ -47,9 +48,9 @@ export function useCreateStationForm() {
         city: "",
         coordinates: { latitude: 0, longitude: 0 },
       },
-      type: "AC" as const,
+      type: StationType.AC,
       totalSlots: 1,
-      pricePerHour: 0,
+      pricePerHour: 250,
       amenities: [],
     },
   });
@@ -65,7 +66,7 @@ export function useUpdateStationForm() {
         city: "",
         coordinates: { latitude: 0, longitude: 0 },
       },
-      type: "AC" as const,
+      type: StationType.AC,
       totalSlots: 1,
       pricePerHour: 0,
       amenities: [],

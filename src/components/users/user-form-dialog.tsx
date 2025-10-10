@@ -32,6 +32,7 @@ import {
   useUserRoles,
   type SystemUser,
 } from "@/hooks/use-users";
+import { showErrorToast } from "@/lib/error-mapping";
 import {
   createUserSchema,
   updateUserSchema,
@@ -121,12 +122,7 @@ export function UserFormDialog({
       onOpenChange(false);
       onSuccess?.();
     } catch (error) {
-      toast({
-        title: "Error",
-        description:
-          error instanceof Error ? error.message : "Failed to save user",
-        variant: "destructive",
-      });
+      showErrorToast(error, toast, "Failed to save user");
     }
   };
 

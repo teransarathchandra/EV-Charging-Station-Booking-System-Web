@@ -11,8 +11,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 import React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
+import { DirectMapSelector } from "@/components/maps/direct-map-selector";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
@@ -28,16 +29,20 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { GooglePlacesAutocomplete } from "@/components/ui/google-places-autocomplete";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCreateStation, useUpdateStation } from "@/hooks/use-stations";
 import { useToast } from "@/hooks/use-toast";
+import { convertOperatingHoursToSchedule } from "@/lib/utils/schedule-utils";
+import { useRequireMap } from "@/providers/conditional-map-provider";
 import {
   CreateStationSchema,
   UpdateStationSchema,
@@ -63,6 +68,9 @@ export function StationFormDialog({
   open,
   onOpenChange,
 }: StationFormDialogProps) {
+  // Enable map loading when this dialog is used
+  useRequireMap();
+
   const [isOpen, setIsOpen] = React.useState(false);
   const [currentStep, setCurrentStep] = React.useState("basic");
   const { toast } = useToast();
@@ -85,25 +93,48 @@ export function StationFormDialog({
           totalSlots: station.totalSlots,
           pricePerHour: station.pricePerHour,
           status: station.status,
-          schedule: station.schedule,
+          schedule: station.operatingHours
+            ? convertOperatingHoursToSchedule(station.operatingHours)
+            : station.schedule || DEFAULT_SCHEDULE,
           operatorId: station.operatorId,
         }
       : {
           name: "",
           type: StationType.AC,
           location: {
-            address: "",
             city: "",
             latitude: 0,
             longitude: 0,
           },
           totalSlots: 4,
-          pricePerHour: 250,
+          pricePerHour: undefined,
           status: StationStatus.ACTIVE,
           schedule: DEFAULT_SCHEDULE,
         },
   });
+
+  // Watch location coordinates for map center updates
+  const watchedLatitude = useWatch({
+    control: form.control,
+    name: "location.latitude",
+  });
+  const watchedLongitude = useWatch({
+    control: form.control,
+    name: "location.longitude",
+  });
+
   const onSubmit = async (data: CreateStationInput | UpdateStationInput) => {
+    // Only allow form submission on the last step
+    if (!isLastStep) {
+      console.warn(
+        "Form submission prevented - not on the last step. Current step:",
+        currentStep
+      );
+      return;
+    }
+
+    console.log("Form submission allowed - on last step:", currentStep);
+
     try {
       if (isEditing) {
         await updateMutation.mutateAsync(data as UpdateStationInput);
@@ -112,8 +143,25 @@ export function StationFormDialog({
         await createMutation.mutateAsync(data as CreateStationInput);
         toast({ title: "Station created successfully", variant: "success" });
       }
+
+      // Close dialog and reset form
       setDialogOpen(false);
-      form.reset();
+      setCurrentStep("basic");
+
+      // Reset form to initial values for next use
+      form.reset({
+        name: "",
+        type: StationType.AC,
+        location: {
+          city: "",
+          latitude: 0,
+          longitude: 0,
+        },
+        totalSlots: 4,
+        pricePerHour: undefined,
+        status: StationStatus.ACTIVE,
+        schedule: DEFAULT_SCHEDULE,
+      });
     } catch (error) {
       toast({
         title:
@@ -124,8 +172,27 @@ export function StationFormDialog({
   };
   const handleOpenChange = (newOpen: boolean) => {
     if (!newOpen) {
+      // When closing, reset form and step
       form.reset();
       setCurrentStep("basic");
+    } else {
+      // When opening, ensure we start fresh for new stations
+      if (!isEditing) {
+        form.reset({
+          name: "",
+          type: StationType.AC,
+          location: {
+            city: "",
+            latitude: 0,
+            longitude: 0,
+          },
+          totalSlots: 4,
+          pricePerHour: undefined,
+          status: StationStatus.ACTIVE,
+          schedule: DEFAULT_SCHEDULE,
+        });
+        setCurrentStep("basic");
+      }
     }
     setDialogOpen(newOpen);
   };
@@ -158,20 +225,48 @@ export function StationFormDialog({
         fieldsToValidate = ["location"];
         break;
       case "schedule":
+        // Schedule is optional for creation - backend creates defaults
+        // Only validate if user has made changes
+        if (!isEditing) {
+          return true; // Skip validation for creation
+        }
         fieldsToValidate = ["schedule"];
         break;
     }
 
+    // First trigger validation for all fields
     const isValid = await form.trigger(
       fieldsToValidate as (keyof CreateStationInput)[]
     );
+
+    // Force validation state to show errors immediately
+    const errors = form.formState.errors;
+    console.log("Validation errors:", errors);
+
     return isValid;
   };
 
-  const handleStepNext = async () => {
+  const handleStepNext = async (e?: React.MouseEvent) => {
+    // Prevent any form submission
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    console.log("handleStepNext called for step:", currentStep);
     const isValid = await validateCurrentStep();
+    console.log("Step validation result:", isValid);
+
     if (isValid) {
       handleNext();
+    }
+  };
+
+  // Prevent form submission on Enter key press when not on the last step
+  const handleFormKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === "Enter" && !isLastStep) {
+      e.preventDefault();
+      handleStepNext();
     }
   };
   return (
@@ -192,7 +287,11 @@ export function StationFormDialog({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
+          <form
+            className="space-y-8"
+            onKeyDown={handleFormKeyDown}
+            onSubmit={form.handleSubmit(onSubmit)}
+          >
             <Tabs
               className="w-full"
               value={currentStep}
@@ -229,27 +328,30 @@ export function StationFormDialog({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    {/* Station Name - Full Width Row */}
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                            <Building2 className="text-muted-foreground h-4 w-4" />
+                            Station Name
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              className="h-11"
+                              placeholder="e.g., Downtown Charging Hub"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Charging Type and Total Slots - Same Row */}
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem className="space-y-3">
-                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                              <Building2 className="text-muted-foreground h-4 w-4" />
-                              Station Name
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                className="h-11"
-                                placeholder="e.g., Downtown Charging Hub"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
                       <FormField
                         control={form.control}
                         name="type"
@@ -304,6 +406,10 @@ export function StationFormDialog({
                           </FormItem>
                         )}
                       />
+                    </div>
+
+                    {/* Price per Hour and Status - Same Row */}
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                       <FormField
                         control={form.control}
                         name="pricePerHour"
@@ -316,17 +422,55 @@ export function StationFormDialog({
                             <FormControl>
                               <Input
                                 className="h-11"
-                                min={0}
-                                placeholder="250.00"
-                                step={0.01}
+                                max="10000"
+                                min="1"
+                                placeholder="Enter price in LKR"
+                                step="1"
                                 type="number"
-                                {...field}
-                                onChange={e =>
-                                  field.onChange(Number(e.target.value))
+                                value={
+                                  field.value === 0
+                                    ? ""
+                                    : field.value?.toString() || ""
                                 }
+                                onBlur={() => {
+                                  field.onBlur();
+                                }}
+                                onChange={e => {
+                                  const value = e.target.value;
+
+                                  // Allow empty value during typing
+                                  if (value === "") {
+                                    field.onChange(undefined);
+                                    return;
+                                  }
+
+                                  // Only allow whole numbers (no decimal points)
+                                  const numericValue = value.replace(
+                                    /[^0-9]/g,
+                                    ""
+                                  );
+
+                                  // Remove leading zeros unless it's just "0"
+                                  const finalValue =
+                                    numericValue.replace(/^0+(?!$)/g, "") ||
+                                    "0";
+
+                                  // Convert to integer if valid
+                                  const integerValue = parseInt(finalValue, 10);
+                                  if (
+                                    !isNaN(integerValue) &&
+                                    integerValue >= 1
+                                  ) {
+                                    field.onChange(integerValue);
+                                  }
+                                }}
                               />
                             </FormControl>
                             <FormMessage />
+                            <p className="text-muted-foreground text-xs">
+                              Charging rate in Sri Lankan Rupees per hour (1 -
+                              10,000 LKR).
+                            </p>
                           </FormItem>
                         )}
                       />
@@ -370,97 +514,129 @@ export function StationFormDialog({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    <FormField
-                      control={form.control}
-                      name="location.address"
-                      render={({ field }) => (
-                        <FormItem className="space-y-3">
-                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                            <Building2 className="text-muted-foreground h-4 w-4" />
-                            Street Address
-                          </FormLabel>
-                          <FormControl>
-                            <Input
-                              className="h-11"
-                              placeholder="123 Main Street, Building A"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                    {/* Display auto-detected city */}
                     <FormField
                       control={form.control}
                       name="location.city"
                       render={({ field }) => (
                         <FormItem className="space-y-3">
                           <FormLabel className="text-sm font-medium">
-                            City
+                            Detected City
                           </FormLabel>
                           <FormControl>
                             <Input
-                              className="h-11"
-                              placeholder="Colombo"
-                              {...field}
+                              readOnly
+                              className="bg-muted h-11"
+                              placeholder="City will be detected from address..."
+                              value={field.value || ""}
                             />
+                          </FormControl>
+                          <FormDescription className="text-muted-foreground text-xs">
+                            City is automatically detected from the selected
+                            address
+                          </FormDescription>
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Google Places Search */}
+                    <FormField
+                      control={form.control}
+                      name="location.city"
+                      render={() => (
+                        <FormItem className="space-y-3">
+                          <FormControl>
+                            <GooglePlacesAutocomplete
+                              disabled={isLoading}
+                              placeholder="Search for your station location..."
+                              value=""
+                              onChange={(_address: string, placeDetails) => {
+                                // Set coordinates for map
+                                form.setValue(
+                                  "location.latitude",
+                                  placeDetails.location.latitude,
+                                  {
+                                    shouldValidate: true,
+                                  }
+                                );
+                                form.setValue(
+                                  "location.longitude",
+                                  placeDetails.location.longitude,
+                                  {
+                                    shouldValidate: true,
+                                  }
+                                );
+
+                                // Use the detected city from the API response
+                                const detectedCity =
+                                  placeDetails.detectedCity ||
+                                  placeDetails.city ||
+                                  placeDetails.displayName ||
+                                  "Unknown";
+                                form.setValue("location.city", detectedCity, {
+                                  shouldValidate: true,
+                                });
+
+                                // Trigger validation for location fields
+                                form.trigger([
+                                  "location.city",
+                                  "location.latitude",
+                                  "location.longitude",
+                                ]);
+                              }}
+                            />
+                          </FormControl>
+                          <FormDescription className="text-muted-foreground text-xs">
+                            Search for your station location using Google
+                            Places. City is automatically detected from the
+                            selected place.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="location.latitude"
+                      render={() => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="text-sm font-medium">
+                            Map Location
+                          </FormLabel>
+                          <FormDescription className="text-muted-foreground text-xs">
+                            Click on the map to fine-tune the exact location for
+                            your charging station
+                          </FormDescription>
+                          <FormControl>
+                            <div className="rounded-md border">
+                              <DirectMapSelector
+                                disabled={isLoading}
+                                showCoordinateDisplay={true}
+                                defaultCenter={{
+                                  lat: watchedLatitude || 6.9271,
+                                  lng: watchedLongitude || 79.8612,
+                                }}
+                                onSelect={(lat: number, lng: number) => {
+                                  form.setValue("location.latitude", lat, {
+                                    shouldValidate: true,
+                                  });
+                                  form.setValue("location.longitude", lng, {
+                                    shouldValidate: true,
+                                  });
+                                  // Trigger validation for location fields
+                                  form.trigger([
+                                    "location.latitude",
+                                    "location.longitude",
+                                  ]);
+                                }}
+                              />
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      <FormField
-                        control={form.control}
-                        name="location.latitude"
-                        render={({ field }) => (
-                          <FormItem className="space-y-3">
-                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                              <MapPin className="text-muted-foreground h-4 w-4" />
-                              Latitude
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                className="h-11"
-                                placeholder="6.9271"
-                                step="any"
-                                type="number"
-                                {...field}
-                                onChange={e =>
-                                  field.onChange(Number(e.target.value))
-                                }
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="location.longitude"
-                        render={({ field }) => (
-                          <FormItem className="space-y-3">
-                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                              <MapPin className="text-muted-foreground h-4 w-4" />
-                              Longitude
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                className="h-11"
-                                placeholder="79.8612"
-                                step="any"
-                                type="number"
-                                {...field}
-                                onChange={e =>
-                                  field.onChange(Number(e.target.value))
-                                }
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
                   </CardContent>
                 </Card>
               </TabsContent>
