@@ -1,5 +1,8 @@
 import { z } from "zod";
-const stationTypes = ["AC", "DC"] as const;
+
+import { StationType } from "@/types/enums";
+import { DailyScheduleSchema } from "@/types/station";
+
 const coordinatesSchema = z.object({
   latitude: z
     .number()
@@ -94,8 +97,8 @@ export const stationSchema = z.object({
       .max(50, "City must be less than 50 characters"),
     coordinates: coordinatesSchema,
   }),
-  type: z.enum(stationTypes, {
-    message: "Station type must be AC or DC",
+  type: z.nativeEnum(StationType, {
+    message: "Station type must be ac or dc",
   }),
   totalSlots: z
     .number()
@@ -129,6 +132,38 @@ export const createStationSchema = stationSchema.omit({
   updatedAt: true,
   status: true,
 });
+
+// API-specific schema for direct API calls with flat structure
+export const apiCreateStationSchema = z.object({
+  name: z
+    .string()
+    .min(3, "Station name must be at least 3 characters")
+    .max(100, "Station name must be less than 100 characters"),
+  latitude: z
+    .number()
+    .min(-90, "Latitude must be between -90 and 90")
+    .max(90, "Latitude must be between -90 and 90"),
+  longitude: z
+    .number()
+    .min(-180, "Longitude must be between -180 and 180")
+    .max(180, "Longitude must be between -180 and 180"),
+  city: z
+    .string()
+    .min(2, "City must be at least 2 characters")
+    .max(50, "City must be less than 50 characters"),
+  stationType: z.nativeEnum(StationType, {
+    message: "Station type must be ac or dc",
+  }),
+  totalSlots: z
+    .number()
+    .min(1, "Station must have at least 1 slot")
+    .max(50, "Station cannot have more than 50 slots"),
+  pricePerHour: z
+    .number()
+    .min(0, "Price cannot be negative")
+    .max(10000, "Price cannot exceed 10,000"),
+  schedule: z.array(DailyScheduleSchema).optional(), // Add schedule field as array
+});
 export const updateStationSchema = stationSchema
   .extend({
     id: z.string().min(1, "ID is required"),
@@ -149,6 +184,7 @@ export const stationScheduleSchema = z.object({
 });
 export type Station = z.infer<typeof stationSchema>;
 export type CreateStation = z.infer<typeof createStationSchema>;
+export type ApiCreateStation = z.infer<typeof apiCreateStationSchema>;
 export type UpdateStation = z.infer<typeof updateStationSchema>;
 export type StationStatus = z.infer<typeof stationStatusSchema>;
 export type StationSchedule = z.infer<typeof stationScheduleSchema>;

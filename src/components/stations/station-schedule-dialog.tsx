@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { useUpdateStationSchedule } from "@/hooks/use-stations";
 import { useToast } from "@/hooks/use-toast";
+import { convertOperatingHoursToSchedule } from "@/lib/utils/schedule-utils";
 import {
   type ChargingStation,
   DayOfWeek,
@@ -67,7 +68,9 @@ export function StationScheduleDialog({
   const form = useForm<ScheduleFormInput>({
     resolver: zodResolver(ScheduleFormSchema),
     defaultValues: {
-      schedule: station.schedule,
+      schedule: station.operatingHours
+        ? convertOperatingHoursToSchedule(station.operatingHours)
+        : station.schedule || DEFAULT_SCHEDULE,
     },
   });
   const isLoading = updateScheduleMutation.isPending;

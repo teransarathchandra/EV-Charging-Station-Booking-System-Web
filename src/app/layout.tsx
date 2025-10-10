@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/auth-context";
 import { enableQueryMonitoringDevTools } from "@/lib/react-query-monitoring";
+import { ConditionalMapProvider } from "@/providers/conditional-map-provider";
 import { QueryProvider } from "@/providers/query-provider";
 
 import "@/lib/network-logger";
@@ -57,10 +58,12 @@ export default async function RootLayout({
         >
           <QueryProvider>
             <AuthProvider>
-              <div className="relative flex min-h-screen flex-col" id="root">
-                {children}
-              </div>
-              <Toaster />
+              <ConditionalMapProvider>
+                <div className="relative flex min-h-screen flex-col" id="root">
+                  {children}
+                </div>
+                <Toaster />
+              </ConditionalMapProvider>
             </AuthProvider>
           </QueryProvider>
         </ThemeProvider>

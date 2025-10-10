@@ -11,8 +11,11 @@ export function useLogin() {
       const result = await frontendApi.login(credentials);
 
       if (result.error) {
-        const errorMessage = `${result.error}${result.status ? ` (status: ${result.status})` : ""}`;
-        throw new Error(errorMessage);
+        const error = new Error(result.error) as Error & { status?: number };
+        if (result.status) {
+          error.status = result.status;
+        }
+        throw error;
       }
 
       return result.data;

@@ -74,6 +74,11 @@ export const API_ENDPOINTS = {
       "/dashboard/distribution/cancellations"
     ),
   },
+  MAPS: {
+    PLACES: buildApiEndpoint("/maps/places"),
+    PLACE_DETAILS: (placeId: string) =>
+      buildApiEndpoint(`/maps/places/${placeId}`),
+  },
   HEALTH: buildApiEndpoint("/health"),
 } as const;
 

@@ -33,7 +33,12 @@ const EV_OWNERS_PARAM_MAPPINGS: BackendParamMapping = {
  */
 export function mapFrontendToBackendParams(
   frontendParams: FrontendParams,
-  endpointType: "stations" | "users" | "bookings" | "ev-owners" = "stations"
+  endpointType:
+    | "stations"
+    | "users"
+    | "bookings"
+    | "ev-owners"
+    | "maps" = "stations"
 ): URLSearchParams {
   const backendParams = new URLSearchParams();
 
@@ -60,7 +65,12 @@ export function mapFrontendToBackendParams(
 export function buildApiEndpointWithParams(
   baseEndpoint: string,
   frontendParams: FrontendParams,
-  endpointType: "stations" | "users" | "bookings" | "ev-owners" = "stations"
+  endpointType:
+    | "stations"
+    | "users"
+    | "bookings"
+    | "ev-owners"
+    | "maps" = "stations"
 ): string {
   const backendParams = mapFrontendToBackendParams(
     frontendParams,

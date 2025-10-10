@@ -7,8 +7,8 @@ import {
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import { buildApiEndpointWithParams } from "@/lib/api/parameter-mapper";
+import { apiCreateStationSchema } from "@/lib/validations";
 import type { ChargingStation, PaginatedResponse } from "@/types";
-import { CreateStationSchema } from "@/types/station";
 
 export async function GET(request: NextRequest) {
   try {
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    const validationResult = CreateStationSchema.safeParse(body);
+    const validationResult = apiCreateStationSchema.safeParse(body);
     if (!validationResult.success) {
       const errorMessage = validationResult.error.issues
         .map((issue: { message: string }) => issue.message)
@@ -55,10 +55,17 @@ export async function POST(request: NextRequest) {
       return createErrorResponse(errorMessage, 400);
     }
 
+    // Map API data structure to backend API contract
+    // The API accepts flat structure and passes it directly to backend
     const stationData = {
-      ...validationResult.data,
-      stationType: validationResult.data.type,
-      createdBy: "507f1f77bcf86cd799439011",
+      name: validationResult.data.name,
+      latitude: validationResult.data.latitude,
+      longitude: validationResult.data.longitude,
+      city: validationResult.data.city,
+      stationType: validationResult.data.stationType,
+      totalSlots: validationResult.data.totalSlots,
+      pricePerHour: validationResult.data.pricePerHour,
+      schedule: validationResult.data.schedule, // Include schedule data
     };
 
     const { data, error, status } = await backendApi.post<ChargingStation>(

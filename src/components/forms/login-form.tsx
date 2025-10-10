@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useLogin } from "@/hooks/use-auth";
+import { useErrorHandler } from "@/hooks/use-error-handler";
 import { useToast } from "@/hooks/use-toast";
 import { loginSchema, type LoginRequest } from "@/lib/validations/auth";
 interface LoginFormProps {
@@ -21,6 +22,7 @@ interface LoginFormProps {
 export function LoginForm({ onSuccess, className }: LoginFormProps) {
   const loginMutation = useLogin();
   const { toast } = useToast();
+  const { showError } = useErrorHandler();
 
   const form = useForm<LoginRequest>({
     resolver: zodResolver(loginSchema),
@@ -42,12 +44,7 @@ export function LoginForm({ onSuccess, className }: LoginFormProps) {
       onSuccess?.();
     } catch (error: unknown) {
       console.error("Login error:", error);
-      toast({
-        title: "Login Failed",
-        description:
-          error instanceof Error ? error.message : "Invalid credentials",
-        variant: "destructive",
-      });
+      showError(error, "Login Failed");
     }
   };
 

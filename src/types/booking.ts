@@ -49,6 +49,8 @@ export const createBookingSchema = z.object({
   evOwnerNIC: z.string().min(1, "EV Owner NIC is required"),
   chargingStationId: z.string().min(1, "Charging Station is required"),
   reservationDateTime: z.string().min(1, "Reservation date/time is required"),
+  physicalSlot: z.number().min(1, "Physical slot is required"),
+  durationMinutes: z.number().min(15, "Duration must be at least 15 minutes"),
 });
 
 // Extended schema for the form with additional UI fields
