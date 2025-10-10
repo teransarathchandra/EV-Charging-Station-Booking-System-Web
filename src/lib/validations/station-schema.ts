@@ -157,6 +157,10 @@ export const apiCreateStationSchema = z.object({
     .number()
     .min(1, "Station must have at least 1 slot")
     .max(50, "Station cannot have more than 50 slots"),
+  pricePerHour: z
+    .number()
+    .min(0, "Price cannot be negative")
+    .max(10000, "Price cannot exceed 10,000"),
 });
 export const updateStationSchema = stationSchema
   .extend({

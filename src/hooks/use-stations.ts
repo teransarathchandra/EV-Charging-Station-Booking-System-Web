@@ -60,6 +60,7 @@ const stationsApi = {
       city: station.location.city,
       stationType: station.type,
       totalSlots: station.totalSlots,
+      pricePerHour: station.pricePerHour,
     };
 
     const response = await frontendApi.post<ChargingStation>(

@@ -50,7 +50,7 @@ export function useCreateStationForm() {
       },
       type: StationType.AC,
       totalSlots: 1,
-      pricePerHour: 0,
+      pricePerHour: 250,
       amenities: [],
     },
   });
