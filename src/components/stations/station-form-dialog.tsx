@@ -319,27 +319,30 @@ export function StationFormDialog({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    {/* Station Name - Full Width Row */}
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                            <Building2 className="text-muted-foreground h-4 w-4" />
+                            Station Name
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              className="h-11"
+                              placeholder="e.g., Downtown Charging Hub"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Charging Type and Total Slots - Same Row */}
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem className="space-y-3">
-                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                              <Building2 className="text-muted-foreground h-4 w-4" />
-                              Station Name
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                className="h-11"
-                                placeholder="e.g., Downtown Charging Hub"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
                       <FormField
                         control={form.control}
                         name="type"
@@ -394,6 +397,10 @@ export function StationFormDialog({
                           </FormItem>
                         )}
                       />
+                    </div>
+
+                    {/* Price per Hour and Status - Same Row */}
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                       <FormField
                         control={form.control}
                         name="pricePerHour"
