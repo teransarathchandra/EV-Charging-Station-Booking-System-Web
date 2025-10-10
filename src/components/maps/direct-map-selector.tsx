@@ -3,8 +3,8 @@
 import { GoogleMap } from "@react-google-maps/api";
 import { useCallback, useEffect, useState } from "react";
 
+import { PageLoading } from "@/components/layout/page-loading";
 import { AdvancedMarker } from "@/components/maps/advanced-marker";
-import { MapSkeleton } from "@/components/maps/map-skeleton";
 import {
   formatCoordinates,
   getDefaultCenter,
@@ -83,7 +83,14 @@ export function DirectMapSelector({
   ).google?.maps;
 
   if (!isGoogleMapsLoaded) {
-    return <MapSkeleton height={MAP_CONFIG.containerStyle.height} />;
+    return (
+      <PageLoading
+        description="Initializing map for location selection..."
+        height={MAP_CONFIG.containerStyle.height}
+        label="Loading Direct Map Selector"
+        variant="container"
+      />
+    );
   }
 
   return (

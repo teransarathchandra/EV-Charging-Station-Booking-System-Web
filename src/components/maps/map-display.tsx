@@ -3,8 +3,8 @@
 import { GoogleMap } from "@react-google-maps/api";
 import { useCallback, useState } from "react";
 
+import { PageLoading } from "@/components/layout/page-loading";
 import { AdvancedMarker } from "@/components/maps/advanced-marker";
-import { MapSkeleton } from "@/components/maps/map-skeleton";
 import { formatCoordinates, MAP_CONFIG } from "@/lib/map-config";
 import { useRequireMap } from "@/providers/conditional-map-provider";
 
@@ -49,8 +49,11 @@ export function MapDisplay({
 
   if (!isGoogleMapsLoaded) {
     return (
-      <MapSkeleton
+      <PageLoading
+        description="Loading map display for location visualization..."
         height={typeof height === "string" ? height : `${height}px`}
+        label="Loading Location Display"
+        variant="container"
       />
     );
   }

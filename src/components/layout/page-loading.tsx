@@ -1,22 +1,34 @@
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+
 interface PageLoadingProps {
   label?: string;
   description?: string;
   className?: string;
+  variant?: "fullscreen" | "container";
+  height?: string;
 }
+
 export function PageLoading({
   label = "Loading",
   description = "We're preparing the next view for you.",
   className,
+  variant = "fullscreen",
+  height = "auto",
 }: PageLoadingProps) {
+  const isFullscreen = variant === "fullscreen";
+
   return (
     <div
       aria-live="polite"
       role="status"
+      style={!isFullscreen && height !== "auto" ? { height } : undefined}
       className={cn(
-        "page-loading fixed inset-0 z-[999] flex flex-col items-center justify-center gap-6 bg-[color:var(--background)] px-6 text-[color:var(--foreground)]",
+        "page-loading flex flex-col items-center justify-center gap-6 px-6",
+        isFullscreen
+          ? "fixed inset-0 z-[999] bg-[color:var(--background)] text-[color:var(--foreground)]"
+          : "relative min-h-[300px] w-full text-[color:var(--foreground)]",
         className
       )}
     >

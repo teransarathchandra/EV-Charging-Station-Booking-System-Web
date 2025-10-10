@@ -1,9 +1,9 @@
 "use client";
 
 import { Loader } from "@googlemaps/js-api-loader";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 
-import { MapSkeleton } from "@/components/maps/map-skeleton";
+import { PageLoading } from "@/components/layout/page-loading";
 import {
   getMapApiKey,
   GOOGLE_MAPS_LIBRARIES,
@@ -140,7 +140,14 @@ export function DirectMap({
   }
 
   if (isLoading) {
-    return <MapSkeleton height={MAP_CONFIG.containerStyle.height} />;
+    return (
+      <PageLoading
+        description="Loading interactive map with location markers..."
+        height={MAP_CONFIG.containerStyle.height}
+        label="Loading Map View"
+        variant="container"
+      />
+    );
   }
 
   return (

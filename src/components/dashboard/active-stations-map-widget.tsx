@@ -4,13 +4,13 @@ import { GoogleMap, Marker, InfoWindow } from "@react-google-maps/api";
 import { MapPin, Zap, Clock, DollarSign } from "lucide-react";
 import { useCallback, useState, useMemo, useEffect } from "react";
 
+import { PageLoading } from "@/components/layout/page-loading";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-  Skeleton,
   Badge,
 } from "@/components/ui";
 import { MAPS_WIDGET_CONFIG, STATION_TYPE_LABELS } from "@/constants";
@@ -149,37 +149,6 @@ function StationMarker({ station }: StationMarkerProps) {
 }
 
 /**
- * Loading skeleton component matching the dashboard card style
- */
-function LoadingSkeleton() {
-  return (
-    <Card className="relative overflow-hidden border border-emerald-200/60 bg-gradient-to-br from-emerald-50/80 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(16,185,129,0.45)] dark:border-emerald-800/40 dark:from-emerald-950/25 dark:via-slate-950/60 dark:to-slate-900/40">
-      <CardHeader className="relative pb-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/20 to-emerald-400/10">
-            <MapPin className="h-6 w-6 text-emerald-600 dark:text-emerald-300" />
-          </div>
-          <div>
-            <Skeleton className="mb-2 h-5 w-[180px]" />
-            <Skeleton className="h-4 w-[250px]" />
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="relative">
-        <Skeleton
-          className="w-full rounded-lg"
-          style={{ height: MAPS_WIDGET_CONFIG.HEIGHT }}
-        />
-        <div className="mt-4 flex justify-between">
-          <Skeleton className="h-4 w-[100px]" />
-          <Skeleton className="h-4 w-[80px]" />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-/**
  * Error display component with retry functionality
  */
 function ErrorDisplay({ onRetry }: { onRetry: () => void }) {
@@ -280,7 +249,33 @@ export function ActiveStationsMapWidget() {
   );
 
   if (isLoading || !isGoogleMapsReady) {
-    return <LoadingSkeleton />;
+    return (
+      <Card className="relative overflow-hidden border border-emerald-200/60 bg-gradient-to-br from-emerald-50/80 via-white/80 to-white/40 shadow-[0_28px_48px_-30px_rgba(16,185,129,0.45)] dark:border-emerald-800/40 dark:from-emerald-950/25 dark:via-slate-950/60 dark:to-slate-900/40">
+        <CardHeader className="relative pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/20 to-emerald-400/10">
+              <MapPin className="h-6 w-6 text-emerald-600 dark:text-emerald-300" />
+            </div>
+            <div className="flex-1">
+              <CardTitle className="text-lg">
+                {MAPS_WIDGET_CONFIG.TITLE}
+              </CardTitle>
+              <CardDescription>
+                {MAPS_WIDGET_CONFIG.DESCRIPTION}
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="relative">
+          <PageLoading
+            description="Loading charging station data and map components..."
+            height={MAPS_WIDGET_CONFIG.HEIGHT}
+            label="Preparing your map..."
+            variant="container"
+          />
+        </CardContent>
+      </Card>
+    );
   }
 
   if (error) {

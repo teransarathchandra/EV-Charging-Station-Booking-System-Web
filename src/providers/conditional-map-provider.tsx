@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-import { MapSkeleton } from "@/components/maps/map-skeleton";
+import { PageLoading } from "@/components/layout/page-loading";
 
 // Dynamically import MapProvider to avoid loading Google Maps on every page
 const DynamicMapProvider = dynamic(
@@ -13,7 +13,13 @@ const DynamicMapProvider = dynamic(
       default: mod.MapProvider,
     })),
   {
-    loading: () => <MapSkeleton />,
+    loading: () => (
+      <PageLoading
+        description="Initializing Google Maps components for your experience..."
+        label="Loading Map Services"
+        variant="container"
+      />
+    ),
     ssr: false,
   }
 );
