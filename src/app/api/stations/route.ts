@@ -64,6 +64,7 @@ export async function POST(request: NextRequest) {
       city: validationResult.data.city,
       stationType: validationResult.data.stationType,
       totalSlots: validationResult.data.totalSlots,
+      pricePerHour: validationResult.data.pricePerHour,
     };
 
     const { data, error, status } = await backendApi.post<ChargingStation>(

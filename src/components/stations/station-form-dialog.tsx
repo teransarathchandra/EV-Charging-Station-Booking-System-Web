@@ -240,20 +240,6 @@ export function StationFormDialog({
     const errors = form.formState.errors;
     console.log("Validation errors:", errors);
 
-    // Check each field individually to ensure validation shows
-    for (const field of fieldsToValidate) {
-      if (field === "pricePerHour") {
-        const value = form.getValues("pricePerHour");
-        if (value === undefined || value === null || !value) {
-          // Explicitly set error state for price field if empty
-          form.setError("pricePerHour", {
-            type: "required",
-            message: "Price per hour is required",
-          });
-        }
-      }
-    }
-
     return isValid;
   };
 
@@ -433,8 +419,11 @@ export function StationFormDialog({
                             <FormControl>
                               <Input
                                 className="h-11"
-                                placeholder="Enter price (required)"
-                                type="text"
+                                max="10000"
+                                min="1"
+                                placeholder="Enter price in LKR"
+                                step="1"
+                                type="number"
                                 value={
                                   field.value === 0
                                     ? ""
@@ -452,35 +441,32 @@ export function StationFormDialog({
                                     return;
                                   }
 
-                                  // Only allow numbers and decimal point
+                                  // Only allow whole numbers (no decimal points)
                                   const numericValue = value.replace(
-                                    /[^0-9.]/g,
+                                    /[^0-9]/g,
                                     ""
                                   );
 
-                                  // Prevent multiple decimal points
-                                  const parts = numericValue.split(".");
-                                  const cleanValue =
-                                    parts[0] +
-                                    (parts.length > 1 ? "." + parts[1] : "");
-
-                                  // Remove leading zeros unless it's a decimal
+                                  // Remove leading zeros unless it's just "0"
                                   const finalValue =
-                                    cleanValue.replace(/^0+(?!$|\.)/g, "") ||
+                                    numericValue.replace(/^0+(?!$)/g, "") ||
                                     "0";
 
-                                  // Convert to number if valid
-                                  const numberValue = parseFloat(finalValue);
-                                  if (!isNaN(numberValue) && numberValue >= 0) {
-                                    field.onChange(numberValue);
+                                  // Convert to integer if valid
+                                  const integerValue = parseInt(finalValue, 10);
+                                  if (
+                                    !isNaN(integerValue) &&
+                                    integerValue >= 1
+                                  ) {
+                                    field.onChange(integerValue);
                                   }
                                 }}
                               />
                             </FormControl>
                             <FormMessage />
                             <p className="text-muted-foreground text-xs">
-                              Enter the charging price in LKR per hour (Range: 0
-                              - 10,000)
+                              Charging rate in Sri Lankan Rupees per hour (1 -
+                              10,000 LKR).
                             </p>
                           </FormItem>
                         )}

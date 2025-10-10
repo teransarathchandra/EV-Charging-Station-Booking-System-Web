@@ -39,8 +39,9 @@ export const ChargingStationSchema = z.object({
     .max(50, "Cannot exceed 50 slots"),
   availableSlots: z.number().min(0),
   pricePerHour: z
-    .number()
-    .min(0, "Price cannot be negative")
+    .number({ message: "Price per hour is required" })
+    .int("Price must be a whole number")
+    .min(1, "Price must be at least LKR 1 per hour")
     .max(10000, "Price cannot exceed LKR 10,000 per hour"),
   status: z.nativeEnum(StationStatus),
   schedule: z
