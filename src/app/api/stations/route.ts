@@ -7,8 +7,8 @@ import {
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import { buildApiEndpointWithParams } from "@/lib/api/parameter-mapper";
+import { apiCreateStationSchema } from "@/lib/validations";
 import type { ChargingStation, PaginatedResponse } from "@/types";
-import { CreateStationSchema } from "@/types/station";
 
 export async function GET(request: NextRequest) {
   try {
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    const validationResult = CreateStationSchema.safeParse(body);
+    const validationResult = apiCreateStationSchema.safeParse(body);
     if (!validationResult.success) {
       const errorMessage = validationResult.error.issues
         .map((issue: { message: string }) => issue.message)
@@ -55,16 +55,15 @@ export async function POST(request: NextRequest) {
       return createErrorResponse(errorMessage, 400);
     }
 
-    // Map frontend data structure to backend API contract
-    // Note: Backend creates default schedule automatically, so we don't send schedule data
-    // Note: Backend will detect city from coordinates using Google Places API
+    // Map API data structure to backend API contract
+    // The API accepts flat structure and passes it directly to backend
     const stationData = {
       name: validationResult.data.name,
-      latitude: validationResult.data.location.latitude,
-      longitude: validationResult.data.location.longitude,
-      stationType: validationResult.data.type, // Maps to backend StationType enum
+      latitude: validationResult.data.latitude,
+      longitude: validationResult.data.longitude,
+      city: validationResult.data.city,
+      stationType: validationResult.data.stationType,
       totalSlots: validationResult.data.totalSlots,
-      createdBy: "507f1f77bcf86cd799439011", // TODO: Get from authenticated user
     };
 
     const { data, error, status } = await backendApi.post<ChargingStation>(
@@ -75,9 +74,6 @@ export async function POST(request: NextRequest) {
     if (error || !data) {
       return createErrorResponse(error || "Failed to create station", status);
     }
-
-    // TODO: If custom schedule was provided, update it after creation
-    // This would require a separate schedule update endpoint in the backend
 
     return createSuccessResponse(data, status);
   } catch (error) {
