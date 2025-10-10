@@ -127,6 +127,7 @@ export * from "./auth";
 export * from "./booking";
 export * from "./dashboard";
 export * from "./ev-owner";
+export * from "./maps";
 export * from "./network-monitoring";
 export * from "./station";
 export * from "./table";
