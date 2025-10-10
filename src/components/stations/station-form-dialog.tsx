@@ -104,7 +104,7 @@ export function StationFormDialog({
             longitude: 0,
           },
           totalSlots: 4,
-          pricePerHour: 250,
+          pricePerHour: undefined,
           status: StationStatus.ACTIVE,
           schedule: DEFAULT_SCHEDULE,
         },
@@ -155,7 +155,7 @@ export function StationFormDialog({
           longitude: 0,
         },
         totalSlots: 4,
-        pricePerHour: 250,
+        pricePerHour: undefined,
         status: StationStatus.ACTIVE,
         schedule: DEFAULT_SCHEDULE,
       });
@@ -184,7 +184,7 @@ export function StationFormDialog({
             longitude: 0,
           },
           totalSlots: 4,
-          pricePerHour: 250,
+          pricePerHour: undefined,
           status: StationStatus.ACTIVE,
           schedule: DEFAULT_SCHEDULE,
         });
@@ -406,17 +406,59 @@ export function StationFormDialog({
                             <FormControl>
                               <Input
                                 className="h-11"
-                                min={0}
-                                placeholder="250.00"
-                                step={0.01}
-                                type="number"
-                                {...field}
-                                onChange={e =>
-                                  field.onChange(Number(e.target.value))
+                                placeholder="Enter price (required)"
+                                type="text"
+                                value={
+                                  field.value === 0
+                                    ? ""
+                                    : field.value?.toString() || ""
                                 }
+                                onBlur={() => {
+                                  // If empty when blurred, show validation error
+                                  if (!field.value) {
+                                    field.onChange(0); // This will trigger validation error
+                                  }
+                                  field.onBlur();
+                                }}
+                                onChange={e => {
+                                  const value = e.target.value;
+
+                                  // Allow empty value during typing
+                                  if (value === "") {
+                                    field.onChange(undefined);
+                                    return;
+                                  }
+
+                                  // Only allow numbers and decimal point
+                                  const numericValue = value.replace(
+                                    /[^0-9.]/g,
+                                    ""
+                                  );
+
+                                  // Prevent multiple decimal points
+                                  const parts = numericValue.split(".");
+                                  const cleanValue =
+                                    parts[0] +
+                                    (parts.length > 1 ? "." + parts[1] : "");
+
+                                  // Remove leading zeros unless it's a decimal
+                                  const finalValue =
+                                    cleanValue.replace(/^0+(?!$|\.)/g, "") ||
+                                    "0";
+
+                                  // Convert to number if valid
+                                  const numberValue = parseFloat(finalValue);
+                                  if (!isNaN(numberValue) && numberValue >= 0) {
+                                    field.onChange(numberValue);
+                                  }
+                                }}
                               />
                             </FormControl>
                             <FormMessage />
+                            <p className="text-muted-foreground text-xs">
+                              Enter the charging price in LKR per hour (Range: 0
+                              - 10,000)
+                            </p>
                           </FormItem>
                         )}
                       />
