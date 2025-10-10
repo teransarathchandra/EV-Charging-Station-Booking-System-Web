@@ -132,6 +132,34 @@ export const DAYS_OF_WEEK = [
   { value: 5, label: "Friday", short: "Fri" },
   { value: 6, label: "Saturday", short: "Sat" },
 ] as const;
+
+export const SCHEDULE_CONFIG = {
+  DISPLAY: {
+    MAX_SLOTS_PREVIEW: 3,
+    SHOW_DURATION: true,
+    MERGE_CONSECUTIVE: true,
+    FULL_DAY_LABELS: ["24/7", "All Day"],
+  },
+  TIME_FORMAT: {
+    HOUR_12: false,
+    SHOW_SECONDS: false,
+    SEPARATOR: " - ",
+  },
+  SLOT_GROUPING: {
+    MERGE_TOLERANCE_MINUTES: 0,
+    MIN_DISPLAY_DURATION_MINUTES: 30,
+  },
+} as const;
+
+export const DAY_NAME_MAPPING = {
+  Sunday: "SUNDAY",
+  Monday: "MONDAY",
+  Tuesday: "TUESDAY",
+  Wednesday: "WEDNESDAY",
+  Thursday: "THURSDAY",
+  Friday: "FRIDAY",
+  Saturday: "SATURDAY",
+} as const;
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: "/auth/login",

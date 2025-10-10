@@ -34,11 +34,18 @@ import {
   STATION_STATUS_CONFIG,
   STATION_TYPE_LABELS,
   STATION_DIALOG_MESSAGES,
+  SCHEDULE_CONFIG,
 } from "@/constants";
+import {
+  processTimeSlots,
+  formatTimeSlotRange,
+  isFullDaySchedule,
+  getDayOfWeekKey,
+  deduplicateScheduleDays,
+} from "@/lib/utils/schedule-utils";
 import {
   type ChargingStation,
   type DailySchedule,
-  type TimeSlot,
   DAY_OF_WEEK_LABELS,
 } from "@/types";
 
@@ -58,19 +65,20 @@ export function StationViewDialog({
   const statusConfig = STATION_STATUS_CONFIG[station.status];
   const typeLabel = STATION_TYPE_LABELS[station.type];
 
-  const formatTimeSlot = (timeSlot: TimeSlot): string => {
-    return `${timeSlot.startTime} - ${timeSlot.endTime}`;
-  };
+  const deduplicatedSchedule = station.schedule
+    ? deduplicateScheduleDays(station.schedule)
+    : [];
 
-  const renderScheduleDay = (schedule: DailySchedule) => {
-    const dayLabel = DAY_OF_WEEK_LABELS[schedule.dayOfWeek];
+  const renderScheduleDay = (schedule: DailySchedule, _index: number) => {
+    const dayLabel =
+      DAY_OF_WEEK_LABELS[
+        getDayOfWeekKey(schedule.dayOfWeek) as keyof typeof DAY_OF_WEEK_LABELS
+      ] || schedule.dayOfWeek;
+    const uniqueKey = getDayOfWeekKey(schedule.dayOfWeek);
 
     if (!schedule.isOpen) {
       return (
-        <div
-          className="flex items-center justify-between py-3"
-          key={schedule.dayOfWeek}
-        >
+        <div className="flex items-center justify-between py-3" key={uniqueKey}>
           <span className="text-foreground text-sm font-medium">
             {dayLabel}
           </span>
@@ -81,24 +89,56 @@ export function StationViewDialog({
       );
     }
 
+    if (!schedule.timeSlots || schedule.timeSlots.length === 0) {
+      return (
+        <div className="flex items-center justify-between py-3" key={uniqueKey}>
+          <span className="text-foreground text-sm font-medium">
+            {dayLabel}
+          </span>
+          <Badge className="text-xs" variant="outline">
+            24/7
+          </Badge>
+        </div>
+      );
+    }
+
+    const processedSlots = processTimeSlots(schedule.timeSlots);
+
+    if (isFullDaySchedule(processedSlots)) {
+      return (
+        <div className="flex items-center justify-between py-3" key={uniqueKey}>
+          <span className="text-foreground text-sm font-medium">
+            {dayLabel}
+          </span>
+          <Badge className="text-xs" variant="outline">
+            24/7
+          </Badge>
+        </div>
+      );
+    }
+
+    const slotsToShow = processedSlots.slice(
+      0,
+      SCHEDULE_CONFIG.DISPLAY.MAX_SLOTS_PREVIEW
+    );
+    const remainingCount = processedSlots.length - slotsToShow.length;
+
     return (
-      <div
-        className="flex items-center justify-between py-3"
-        key={schedule.dayOfWeek}
-      >
+      <div className="flex items-center justify-between py-3" key={uniqueKey}>
         <span className="text-foreground text-sm font-medium">{dayLabel}</span>
         <div className="flex flex-col items-end gap-1">
-          {schedule.timeSlots?.map((slot, index) => (
+          {slotsToShow.map((slot, index) => (
             <span
               className="text-muted-foreground bg-muted rounded px-2 py-1 font-mono text-xs"
-              key={index}
+              key={`${formatTimeSlotRange(slot)}-${index}`}
             >
-              {formatTimeSlot(slot)}
+              {formatTimeSlotRange(slot)}
             </span>
-          )) || (
-            <Badge className="text-xs" variant="outline">
-              24/7
-            </Badge>
+          ))}
+          {remainingCount > 0 && (
+            <span className="text-muted-foreground text-xs italic">
+              +{remainingCount} more slot{remainingCount > 1 ? "s" : ""}
+            </span>
           )}
         </div>
       </div>
@@ -248,7 +288,9 @@ export function StationViewDialog({
             </CardHeader>
             <CardContent>
               <div className="divide-border space-y-0 divide-y">
-                {station.schedule?.map(renderScheduleDay)}
+                {deduplicatedSchedule.map((day, index) =>
+                  renderScheduleDay(day, index)
+                )}
               </div>
             </CardContent>
           </Card>
