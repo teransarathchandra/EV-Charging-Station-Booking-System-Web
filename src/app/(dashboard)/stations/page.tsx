@@ -1,20 +1,13 @@
 "use client";
-import {
-  Plus,
-  Edit,
-  Eye,
-  MoreHorizontal,
-  Settings,
-  MapPin,
-  Zap,
-  Power,
-} from "lucide-react";
+import { Plus, Edit, Eye, Settings, MapPin, Zap, Power } from "lucide-react";
 import React, { useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import {
   StationFormDialog,
   StationScheduleDialog,
+  StationViewDialog,
+  StationStatusToggleDialog,
 } from "@/components/stations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,7 +20,7 @@ import {
 } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { HighlightedText } from "@/components/ui/highlight";
-import { HIGHLIGHT_TYPES } from "@/constants";
+import { HIGHLIGHT_TYPES, STATION_ACTION_LABELS } from "@/constants";
 import { useTableColumns } from "@/hooks/use-data-table";
 import { useStations, useDeactivateStation } from "@/hooks/use-stations";
 import { useTableState } from "@/hooks/use-table-state";
@@ -74,6 +67,12 @@ export default function StationsPage() {
     ChargingStation | undefined
   >();
   const [scheduleStation, setScheduleStation] = useState<
+    ChargingStation | undefined
+  >();
+  const [viewingStation, setViewingStation] = useState<
+    ChargingStation | undefined
+  >();
+  const [statusToggleStation, setStatusToggleStation] = useState<
     ChargingStation | undefined
   >();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -212,44 +211,46 @@ export default function StationsPage() {
     },
   ];
 
-  const handleDeactivate = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to deactivate "${name}"?`)) {
-      return;
-    }
+  const handleStatusToggle = async () => {
+    if (!statusToggleStation) return;
+
     try {
-      await deactivateStationMutation.mutateAsync(id);
-      toast({ title: "Station deactivated successfully", variant: "success" });
+      await deactivateStationMutation.mutateAsync(statusToggleStation.id!);
+      toast({
+        title: "Station status updated successfully",
+        variant: "success",
+      });
+      setStatusToggleStation(undefined);
     } catch (error) {
       toast({
         title:
           error instanceof Error
             ? error.message
-            : "Failed to deactivate station",
+            : "Failed to update station status",
         variant: "destructive",
       });
     }
   };
   const actions = [
     {
-      label: "View Details",
+      label: STATION_ACTION_LABELS.VIEW_DETAILS,
       icon: Eye,
-      onClick: (item: ChargingStation) => setEditingStation(item),
+      onClick: (item: ChargingStation) => setViewingStation(item),
     },
     {
-      label: "Edit",
+      label: STATION_ACTION_LABELS.EDIT,
       icon: Edit,
       onClick: (item: ChargingStation) => setEditingStation(item),
     },
     {
-      label: "Manage Schedule",
+      label: STATION_ACTION_LABELS.MANAGE_SCHEDULE,
       icon: Settings,
       onClick: (item: ChargingStation) => setScheduleStation(item),
     },
     {
-      label: "Deactivate",
-      icon: MoreHorizontal,
-      onClick: (item: ChargingStation) => handleDeactivate(item.id!, item.name),
-      disabled: (item: ChargingStation) => item.status !== StationStatus.ACTIVE,
+      label: STATION_ACTION_LABELS.TOGGLE_STATUS,
+      icon: Power,
+      onClick: (item: ChargingStation) => setStatusToggleStation(item),
       variant: "destructive" as const,
     },
   ];
@@ -453,6 +454,22 @@ export default function StationsPage() {
           }}
         />
       )}
+
+      {/* View Station Details Dialog */}
+      <StationViewDialog
+        isOpen={!!viewingStation}
+        station={viewingStation || null}
+        onClose={() => setViewingStation(undefined)}
+      />
+
+      {/* Station Status Toggle Dialog */}
+      <StationStatusToggleDialog
+        isOpen={!!statusToggleStation}
+        isPending={deactivateStationMutation.isPending}
+        station={statusToggleStation || null}
+        onClose={() => setStatusToggleStation(undefined)}
+        onConfirm={handleStatusToggle}
+      />
     </div>
   );
 }

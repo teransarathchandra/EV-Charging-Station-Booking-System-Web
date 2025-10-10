@@ -115,3 +115,4 @@ export {
   DangerText,
 } from "./typography";
 export { ScrollArea, ScrollBar } from "./scroll-area";
+export { Separator } from "./separator";
