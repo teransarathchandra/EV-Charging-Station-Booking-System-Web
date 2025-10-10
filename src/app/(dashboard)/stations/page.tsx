@@ -223,7 +223,8 @@ export default function StationsPage() {
       setStatusToggleStation(undefined);
     } catch (error) {
       toast({
-        title:
+        title: "Unable to update station status",
+        description:
           error instanceof Error
             ? error.message
             : "Failed to update station status",

@@ -96,7 +96,25 @@ const stationsApi = {
     );
 
     if (response.error || !response.data) {
-      throw new Error(response.error || "Failed to deactivate station");
+      // Map backend error codes to user-friendly messages
+      let errorMessage = "Failed to deactivate station";
+
+      if (response.error) {
+        if (response.error.includes("ChargingStation.HasActiveBookings")) {
+          errorMessage =
+            "Cannot deactivate station - Active bookings exist. Please wait for current bookings to complete or cancel them first.";
+        } else if (
+          response.error.includes("ChargingStation.AlreadyDeactivated")
+        ) {
+          errorMessage = "This station is already deactivated.";
+        } else if (response.error.includes("ChargingStation.NotFound")) {
+          errorMessage = "Charging station not found.";
+        } else {
+          errorMessage = response.error;
+        }
+      }
+
+      throw new Error(errorMessage);
     }
 
     return response.data;
