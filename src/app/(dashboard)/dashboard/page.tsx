@@ -1,5 +1,6 @@
 "use client";
 
+import { ActiveStationsMapWidget } from "@/components/dashboard/active-stations-map-widget";
 import {
   AcDcDistributionChart,
   BookingStatusChart,
@@ -64,6 +65,13 @@ export default function DashboardPage() {
         </div>
         <div className="transform transition-all duration-300 hover:scale-[1.02]">
           <TopBusiestStationsWidget />
+        </div>
+      </div>
+
+      {/* Active Stations Map Section */}
+      <div className="animate-in fade-in slide-in-from-bottom-6 delay-400 duration-700">
+        <div className="transform transition-all duration-300 hover:scale-[1.01]">
+          <ActiveStationsMapWidget />
         </div>
       </div>
 

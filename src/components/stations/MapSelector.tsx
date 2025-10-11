@@ -3,9 +3,9 @@
 import { GoogleMap } from "@react-google-maps/api";
 import { useCallback, useEffect, useState } from "react";
 
+import { PageLoading } from "@/components/layout/page-loading";
 import { AdvancedMarker } from "@/components/maps/advanced-marker";
 import { MapErrorFallback } from "@/components/maps/map-error-boundary";
-import { MapSkeleton } from "@/components/maps/map-skeleton";
 import { useMapLoadingState } from "@/hooks/use-map-loading-state";
 import {
   formatCoordinates,
@@ -83,9 +83,16 @@ export function MapSelector({
     mapLoadingState.resetState();
   };
 
-  // Show skeleton while loading
+  // Show loading spinner while loading
   if (mapLoadingState.isLoading || !mapLoadingState.isReady) {
-    return <MapSkeleton height={MAP_CONFIG.containerStyle.height} />;
+    return (
+      <PageLoading
+        description="Preparing map selector for station location..."
+        height={MAP_CONFIG.containerStyle.height}
+        label="Loading Map Selector"
+        variant="container"
+      />
+    );
   }
 
   // Show error state

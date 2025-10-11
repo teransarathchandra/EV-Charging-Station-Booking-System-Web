@@ -304,3 +304,27 @@ export const STATION_DIALOG_MESSAGES = {
   MAINTENANCE_ACTIVATE_DESCRIPTION:
     "This will mark the station as active and allow new bookings to be made after maintenance completion.",
 } as const;
+
+// Maps Widget Configuration
+export const MAPS_WIDGET_CONFIG = {
+  TITLE: "Active Stations Map",
+  DESCRIPTION: "Real-time locations of all active charging stations",
+  HEIGHT: "400px",
+  MIN_HEIGHT: "350px",
+  CONTAINER_CLASS: "maps-widget-container",
+  MARKER_COLORS: {
+    AC: "#10b981", // green for AC stations
+    DC: "#3b82f6", // blue for DC stations
+  },
+  MARKER_ICONS: {
+    AC: "⚡",
+    DC: "🔋",
+  },
+  REFRESH_INTERVAL: 300000, // 5 minutes in milliseconds
+  MAX_STATIONS_DISPLAY: 100,
+  ZOOM_LEVELS: {
+    DEFAULT: 12,
+    FOCUSED: 15,
+    OVERVIEW: 10,
+  },
+} as const;
