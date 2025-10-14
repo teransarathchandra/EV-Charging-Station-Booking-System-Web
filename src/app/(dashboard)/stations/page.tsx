@@ -22,7 +22,11 @@ import { DataTable } from "@/components/ui/data-table";
 import { HighlightedText } from "@/components/ui/highlight";
 import { HIGHLIGHT_TYPES, STATION_ACTION_LABELS } from "@/constants";
 import { useTableColumns } from "@/hooks/use-data-table";
-import { useStations, useDeactivateStation } from "@/hooks/use-stations";
+import {
+  useStations,
+  useDeactivateStation,
+  useActivateStation,
+} from "@/hooks/use-stations";
 import { useTableState } from "@/hooks/use-table-state";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -83,6 +87,7 @@ export default function StationsPage() {
     error,
   } = useStations(memoizedSearchParams);
   const deactivateStationMutation = useDeactivateStation();
+  const activateStationMutation = useActivateStation();
   const { createColumn, createStatusColumn } =
     useTableColumns<ChargingStation>();
   function StationStatusBadge({ status }: { status: StationStatus }) {
@@ -215,9 +220,18 @@ export default function StationsPage() {
     if (!statusToggleStation) return;
 
     try {
-      await deactivateStationMutation.mutateAsync(statusToggleStation.id!);
+      const isCurrentlyActive =
+        statusToggleStation.status === StationStatus.ACTIVE;
+
+      if (isCurrentlyActive) {
+        await deactivateStationMutation.mutateAsync(statusToggleStation.id!);
+      } else {
+        await activateStationMutation.mutateAsync(statusToggleStation.id!);
+      }
       toast({
-        title: "Station status updated successfully",
+        title: isCurrentlyActive
+          ? "Station deactivated successfully"
+          : "Station activated successfully",
         variant: "success",
       });
       setStatusToggleStation(undefined);
@@ -466,8 +480,11 @@ export default function StationsPage() {
       {/* Station Status Toggle Dialog */}
       <StationStatusToggleDialog
         isOpen={!!statusToggleStation}
-        isPending={deactivateStationMutation.isPending}
         station={statusToggleStation || null}
+        isPending={
+          deactivateStationMutation.isPending ||
+          activateStationMutation.isPending
+        }
         onClose={() => setStatusToggleStation(undefined)}
         onConfirm={handleStatusToggle}
       />

@@ -90,12 +90,12 @@ const stationsApi = {
     return response.data;
   },
 
-  deactivateStation: async (id: string): Promise<ChargingStation> => {
+  deactivateStation: async (id: string): Promise<void> => {
     const response = await frontendApi.delete<ChargingStation>(
       FRONTEND_API_ENDPOINTS.STATIONS.DELETE(id)
     );
 
-    if (response.error || !response.data) {
+    if (response.error) {
       // Map backend error codes to user-friendly messages
       let errorMessage = "Failed to deactivate station";
 
@@ -117,7 +117,27 @@ const stationsApi = {
       throw new Error(errorMessage);
     }
 
-    return response.data;
+    return;
+  },
+
+  activateStation: async (id: string): Promise<void> => {
+    const response = await frontendApi.post<ChargingStation>(
+      FRONTEND_API_ENDPOINTS.STATIONS.ACTIVATE(id),
+      {}
+    );
+
+    if (response.error) {
+      let errorMessage = "Failed to activate station";
+
+      if (response.error.includes("ChargingStation.NotFound")) {
+        errorMessage = "Charging station not found.";
+      } else {
+        errorMessage = response.error;
+      }
+
+      throw new Error(errorMessage);
+    }
+    return;
   },
 
   updateSchedule: async (
@@ -198,9 +218,19 @@ export function useDeactivateStation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: stationsApi.deactivateStation,
-    onSuccess: data => {
+    onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: stationKeys.lists() });
-      queryClient.setQueryData(stationKeys.detail(data.id!), data);
+      queryClient.invalidateQueries({ queryKey: stationKeys.detail(id) });
+    },
+  });
+}
+export function useActivateStation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: stationsApi.activateStation,
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: stationKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: stationKeys.detail(id) });
     },
   });
 }

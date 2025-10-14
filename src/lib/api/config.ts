@@ -38,6 +38,8 @@ export const API_ENDPOINTS = {
     DETAIL: (id: string) => buildApiEndpoint(`/charging-stations/${id}`),
     CREATE: buildApiEndpoint("/charging-stations"),
     UPDATE: (id: string) => buildApiEndpoint(`/charging-stations/${id}`),
+    ACTIVATE: (id: string) =>
+      buildApiEndpoint(`/charging-stations/${id}/activate`),
     DELETE: (id: string) => buildApiEndpoint(`/charging-stations/${id}`),
     SCHEDULE: (id: string) =>
       buildApiEndpoint(`/charging-stations/${id}/schedule`),
@@ -106,6 +108,7 @@ export const FRONTEND_API_ENDPOINTS = {
     DETAIL: (id: string) => `/stations/${id}`,
     CREATE: "/stations",
     UPDATE: (id: string) => `/stations/${id}`,
+    ACTIVATE: (id: string) => `/stations/${id}/activate`,
     DELETE: (id: string) => `/stations/${id}`,
     SCHEDULE: (id: string) => `/stations/${id}/schedule`,
     SLOTS: (id: string) => `/stations/${id}/slots`,
