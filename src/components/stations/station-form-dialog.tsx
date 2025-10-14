@@ -56,6 +56,16 @@ import {
   DEFAULT_SCHEDULE,
   DAY_OF_WEEK_LABELS,
 } from "@/types";
+
+function normalizeStationType(type?: string | StationType | null): StationType {
+  if (!type) {
+    return StationType.AC;
+  }
+
+  const normalized = type.toString().toLowerCase();
+
+  return normalized === StationType.DC ? StationType.DC : StationType.AC;
+}
 interface StationFormDialogProps {
   station?: ChargingStation;
   trigger?: React.ReactNode;
@@ -88,7 +98,7 @@ export function StationFormDialog({
       ? {
           id: station.id,
           name: station.name,
-          type: station.type,
+          type: normalizeStationType(station.type),
           location: station.location,
           totalSlots: station.totalSlots,
           pricePerHour: station.pricePerHour,
