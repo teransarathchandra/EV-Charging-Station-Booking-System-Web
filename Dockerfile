@@ -6,6 +6,21 @@ COPY package.json package-lock.json* ./
 RUN npm install --frozen-lockfile || npm install
 
 FROM base AS builder
+
+# Accept build arguments for NEXT_PUBLIC_ environment variables
+ARG NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+ARG NEXT_PUBLIC_DEFAULT_LAT
+ARG NEXT_PUBLIC_DEFAULT_LNG
+ARG NEXT_PUBLIC_APP_NAME
+ARG NEXT_PUBLIC_ENABLE_MSW
+
+# Set them as environment variables for the build
+ENV NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+ENV NEXT_PUBLIC_DEFAULT_LAT=$NEXT_PUBLIC_DEFAULT_LAT
+ENV NEXT_PUBLIC_DEFAULT_LNG=$NEXT_PUBLIC_DEFAULT_LNG
+ENV NEXT_PUBLIC_APP_NAME=$NEXT_PUBLIC_APP_NAME
+ENV NEXT_PUBLIC_ENABLE_MSW=$NEXT_PUBLIC_ENABLE_MSW
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
