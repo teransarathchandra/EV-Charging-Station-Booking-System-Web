@@ -1,33 +1,49 @@
 "use client";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { Loader2 } from "lucide-react";
 
-export function MapSkeleton({ height = "350px" }: { height?: string }) {
+import { cn } from "@/lib/utils";
+
+interface MapSkeletonProps {
+  height?: string;
+  label?: string;
+  description?: string;
+  fullScreen?: boolean;
+}
+
+export function MapSkeleton({
+  height = "350px",
+  label = "Loading Map",
+  description = "Preparing the map experience...",
+  fullScreen = false,
+}: MapSkeletonProps) {
+  const style = fullScreen
+    ? { minHeight: "100vh", height: "100vh" }
+    : { minHeight: height };
+
   return (
     <div
-      className="bg-muted/20 relative w-full overflow-hidden rounded-lg border"
-      style={{ height }}
+      aria-live="polite"
+      role="status"
+      style={style}
+      className={cn(
+        "flex w-full items-center justify-center overflow-hidden px-6",
+        fullScreen
+          ? "bg-[color:var(--background)] text-[color:var(--foreground)]"
+          : "border-muted/60 bg-muted/40 rounded-lg border"
+      )}
     >
-      {/* Map container skeleton */}
-      <Skeleton className="h-full w-full" />
-
-      {/* Map controls skeletons */}
-      <div className="absolute top-3 right-3 space-y-2">
-        <Skeleton className="h-8 w-8 rounded" />
-        <Skeleton className="h-8 w-8 rounded" />
-      </div>
-
-      {/* Zoom controls skeleton */}
-      <div className="absolute right-3 bottom-6 space-y-1">
-        <Skeleton className="h-8 w-8 rounded" />
-        <Skeleton className="h-8 w-8 rounded" />
-      </div>
-
-      {/* Loading indicator */}
-      <div className="bg-background/80 absolute inset-0 flex items-center justify-center">
-        <div className="space-y-2 text-center">
-          <Skeleton className="mx-auto h-6 w-6 rounded-full" />
-          <Skeleton className="h-4 w-24" />
+      <div className="flex flex-col items-center gap-4 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[color:var(--border-subtle)] bg-[color:var(--background)]">
+          <Loader2 className="h-7 w-7 text-[color:var(--primary)] motion-safe:animate-spin" />
+        </div>
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-[color:var(--foreground)]">
+            {label}
+          </p>
+          <p className="text-muted-foreground max-w-[220px] text-xs">
+            {description}
+          </p>
         </div>
       </div>
     </div>
