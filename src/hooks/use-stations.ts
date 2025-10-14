@@ -77,17 +77,17 @@ const stationsApi = {
   },
   updateStation: async (
     station: UpdateStationInput
-  ): Promise<ChargingStation> => {
-    const response = await frontendApi.put<ChargingStation>(
+  ): Promise<ChargingStation | null> => {
+    const response = await frontendApi.put<ChargingStation | null>(
       FRONTEND_API_ENDPOINTS.STATIONS.UPDATE(station.id!),
       station
     );
 
-    if (response.error || !response.data) {
+    if (response.error) {
       throw new Error(response.error || "Failed to update station");
     }
 
-    return response.data;
+    return response.data ?? null;
   },
 
   deactivateStation: async (id: string): Promise<void> => {
@@ -208,9 +208,15 @@ export function useUpdateStation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: stationsApi.updateStation,
-    onSuccess: data => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: stationKeys.lists() });
-      queryClient.setQueryData(stationKeys.detail(data.id!), data);
+      if (variables.id) {
+        const detailKey = stationKeys.detail(variables.id);
+        queryClient.invalidateQueries({ queryKey: detailKey });
+        if (data) {
+          queryClient.setQueryData(detailKey, data);
+        }
+      }
     },
   });
 }

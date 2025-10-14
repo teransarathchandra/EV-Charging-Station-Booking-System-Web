@@ -5,7 +5,6 @@ import React, { useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import {
   StationFormDialog,
-  StationScheduleDialog,
   StationViewDialog,
   StationStatusToggleDialog,
 } from "@/components/stations";
@@ -68,9 +67,6 @@ export default function StationsPage() {
   });
 
   const [editingStation, setEditingStation] = useState<
-    ChargingStation | undefined
-  >();
-  const [scheduleStation, setScheduleStation] = useState<
     ChargingStation | undefined
   >();
   const [viewingStation, setViewingStation] = useState<
@@ -256,11 +252,6 @@ export default function StationsPage() {
       label: STATION_ACTION_LABELS.EDIT,
       icon: Edit,
       onClick: (item: ChargingStation) => setEditingStation(item),
-    },
-    {
-      label: STATION_ACTION_LABELS.MANAGE_SCHEDULE,
-      icon: Settings,
-      onClick: (item: ChargingStation) => setScheduleStation(item),
     },
     {
       label: STATION_ACTION_LABELS.TOGGLE_STATUS,
@@ -459,17 +450,6 @@ export default function StationsPage() {
           }}
         />
       )}
-      {}
-      {scheduleStation && (
-        <StationScheduleDialog
-          open={!!scheduleStation}
-          station={scheduleStation}
-          onOpenChange={open => {
-            if (!open) setScheduleStation(undefined);
-          }}
-        />
-      )}
-
       {/* View Station Details Dialog */}
       <StationViewDialog
         isOpen={!!viewingStation}

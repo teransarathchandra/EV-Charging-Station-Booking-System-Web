@@ -48,9 +48,35 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     const { id: _, ...updateData } = validationResult.data;
 
+    const { name, location, type, totalSlots } = updateData;
+
+    if (
+      !name ||
+      !location ||
+      typeof location.city !== "string" ||
+      typeof location.latitude !== "number" ||
+      typeof location.longitude !== "number" ||
+      !type ||
+      typeof totalSlots !== "number"
+    ) {
+      return createErrorResponse(
+        "Missing required station details for update",
+        400
+      );
+    }
+
+    const backendPayload = {
+      name,
+      address: location.city,
+      latitude: location.latitude,
+      longitude: location.longitude,
+      stationType: type.toString().toUpperCase(),
+      totalSlots,
+    };
+
     const { data, error, status } = await backendApi.put<ChargingStation>(
       API_ENDPOINTS.STATIONS.UPDATE(id),
-      updateData
+      backendPayload
     );
 
     return handleApiResponse(data, error, status, "Failed to update station");
