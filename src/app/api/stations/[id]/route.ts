@@ -68,6 +68,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const backendPayload = {
       name,
       address: location.city,
+      city: location.city,
       latitude: location.latitude,
       longitude: location.longitude,
       stationType: type.toString().toUpperCase(),
