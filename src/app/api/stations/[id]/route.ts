@@ -7,7 +7,7 @@ import {
   handleApiResponse,
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
-import type { ChargingStation } from "@/types";
+import type { ChargingStation, UpdateStationInput } from "@/types";
 import { UpdateStationSchema } from "@/types/station";
 
 interface RouteParams {
@@ -46,9 +46,18 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       return createErrorResponse(errorMessage, 400);
     }
 
-    const { id: _, ...updateData } = validationResult.data;
-
-    const { name, location, type, totalSlots } = updateData;
+    const parsed: UpdateStationInput =
+      validationResult.data as UpdateStationInput;
+    const {
+      id: _,
+      name,
+      location,
+      type,
+      totalSlots,
+      pricePerHour,
+      status,
+      schedule,
+    } = parsed;
 
     if (
       !name ||
@@ -57,7 +66,8 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       typeof location.latitude !== "number" ||
       typeof location.longitude !== "number" ||
       !type ||
-      typeof totalSlots !== "number"
+      typeof totalSlots !== "number" ||
+      typeof pricePerHour !== "number"
     ) {
       return createErrorResponse(
         "Missing required station details for update",
@@ -65,21 +75,65 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       );
     }
 
+    const isActive = (() => {
+      const s = status?.toString?.().toUpperCase?.();
+      if (!s) return true;
+      return s === "ACTIVE";
+    })();
+
     const backendPayload = {
       name,
       address: location.city,
+      city: location.city,
       latitude: location.latitude,
       longitude: location.longitude,
       stationType: type.toString().toUpperCase(),
       totalSlots,
+      pricePerHour,
+      isActive,
     };
 
-    const { data, error, status } = await backendApi.put<ChargingStation>(
+    const {
+      data,
+      error,
+      status: updateStatus,
+    } = await backendApi.put<ChargingStation>(
       API_ENDPOINTS.STATIONS.UPDATE(id),
       backendPayload
     );
 
-    return handleApiResponse(data, error, status, "Failed to update station");
+    const basicUpdateResponse = handleApiResponse(
+      data,
+      error,
+      updateStatus,
+      "Failed to update station"
+    );
+
+    // If schedule is present, forward to schedule endpoint too
+    if (
+      updateStatus >= 200 &&
+      updateStatus < 300 &&
+      Array.isArray(schedule) &&
+      schedule.length === 7
+    ) {
+      const {
+        data: schedData,
+        error: schedError,
+        status: schedStatus,
+      } = await backendApi.put<ChargingStation>(
+        API_ENDPOINTS.STATIONS.SCHEDULE(id),
+        { schedule }
+      );
+
+      return handleApiResponse(
+        schedData,
+        schedError,
+        schedStatus,
+        "Failed to update station schedule"
+      );
+    }
+
+    return basicUpdateResponse;
   } catch (error) {
     console.error("[API] Failed to update station:", error);
     return createErrorResponse("Internal server error", 500);
