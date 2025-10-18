@@ -68,6 +68,8 @@ export const API_ENDPOINTS = {
     APPROVE: (id: string) => buildApiEndpoint(`/bookings/${id}/approve`),
     CANCEL: (id: string) => buildApiEndpoint(`/bookings/${id}/cancel`),
     COMPLETE: (id: string) => buildApiEndpoint(`/bookings/${id}/complete`),
+    ACTIVE_BY_EV_OWNER: (evOwnerNIC: string) =>
+      buildApiEndpoint(`/bookings/evowner/${evOwnerNIC}/active`),
   },
   DASHBOARD: {
     ADMIN_STATS: buildApiEndpoint("/dashboard/admin/stats"),
@@ -138,6 +140,8 @@ export const FRONTEND_API_ENDPOINTS = {
     APPROVE: (id: string) => `/bookings/${id}/approve`,
     CANCEL: (id: string) => `/bookings/${id}/cancel`,
     COMPLETE: (id: string) => `/bookings/${id}/complete`,
+    ACTIVE_BY_EV_OWNER: (evOwnerNIC: string) =>
+      `/bookings/evowner/${evOwnerNIC}/active`,
   },
   DASHBOARD: {
     ADMIN_STATS: "/dashboard/admin/stats",
