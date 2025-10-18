@@ -52,6 +52,7 @@ export function BookingFormDialog() {
   });
   const { data: stationsResponse, refetch: refetchStations } = useStations({
     pageSize: 100,
+    status: "active",
   });
   const evOwners = evOwnersResponse?.data || [];
   const stations = stationsResponse?.data || [];
