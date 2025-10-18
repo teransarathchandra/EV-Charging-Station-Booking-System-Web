@@ -1,5 +1,14 @@
 "use client";
-import { Plus, Edit, Eye, Settings, MapPin, Zap, Power } from "lucide-react";
+import {
+  Plus,
+  Edit,
+  Eye,
+  Settings,
+  MapPin,
+  Zap,
+  Power,
+  Plug,
+} from "lucide-react";
 import React, { useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -284,19 +293,35 @@ export default function StationsPage() {
       </div>
     );
   }
-  const stations = stationsResponse?.data || [];
+  const stations = stationsResponse?.data ?? [];
   const pagination = stationsResponse?.pagination;
-  const totalStations = pagination?.total ?? stations.length;
+  const totalStations = stations.length;
+
+  const normalizeStatus = (status?: string) =>
+    typeof status === "string" ? status.toLowerCase() : status;
+
+  const normalizeType = (type?: string) =>
+    typeof type === "string" ? type.toLowerCase() : type;
+
   const activeStations = stations.filter(
-    (station: ChargingStation) => station.status === StationStatus.ACTIVE
+    (station: ChargingStation) =>
+      normalizeStatus(station.status) === StationStatus.ACTIVE
   ).length;
+
+  const acStations = stations.filter(
+    (station: ChargingStation) => normalizeType(station.type) === StationType.AC
+  ).length;
+
   const dcFastStations = stations.filter(
-    (station: ChargingStation) => station.type === StationType.DC
+    (station: ChargingStation) => normalizeType(station.type) === StationType.DC
   ).length;
-  const availableSlots = stations.reduce(
-    (sum: number, station: ChargingStation) => sum + station.availableSlots,
-    0
-  );
+
+  const availableSlots = stations.reduce((sum: number, station) => {
+    const slots = Number.isFinite(station.availableSlots)
+      ? station.availableSlots
+      : 0;
+    return sum + slots;
+  }, 0);
   const stationStats = [
     {
       title: "Total Stations",
@@ -317,6 +342,16 @@ export default function StationsPage() {
         "bg-gradient-to-br from-emerald-400/15 via-white/80 to-white/55 shadow-[0_28px_48px_-30px_rgba(16,185,129,0.45)] dark:from-emerald-500/20 dark:via-slate-950/65 dark:to-slate-900/45",
       iconClass:
         "bg-gradient-to-br from-emerald-400/25 to-teal-300/20 text-emerald-500 dark:text-emerald-200",
+    },
+    {
+      title: "AC Charging",
+      value: acStations,
+      icon: Plug,
+      accentClass: "bg-blue-500/90 dark:bg-blue-400/90",
+      cardClass:
+        "bg-gradient-to-br from-blue-400/15 via-white/80 to-white/55 shadow-[0_28px_48px_-30px_rgba(59,130,246,0.45)] dark:from-blue-500/20 dark:via-slate-950/65 dark:to-slate-900/45",
+      iconClass:
+        "bg-gradient-to-br from-blue-400/25 to-cyan-300/25 text-blue-500 dark:text-blue-200",
     },
     {
       title: "DC Fast Charging",
@@ -356,7 +391,7 @@ export default function StationsPage() {
         </Button>
       </PageHeader>
       {}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {stationStats.map(stat => {
           const Icon = stat.icon;
           return (
