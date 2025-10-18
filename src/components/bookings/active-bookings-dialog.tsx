@@ -132,7 +132,7 @@ export function ActiveBookingsDialog({
               </TableHeader>
               <TableBody>
                 {bookings.map(booking => (
-                  <TableRow key={booking.id}>
+                  <TableRow key={String(booking.id)}>
                     <TableCell className="font-mono text-xs">
                       {booking.bookingNumber || "N/A"}
                     </TableCell>

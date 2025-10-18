@@ -50,8 +50,16 @@ export async function GET(
       );
     }
 
-    // Convert ObjectIds to strings
+    // Convert ObjectIds to strings recursively
     const transformedData = convertObjectIds(data);
+
+    // Log to debug (remove in production)
+    if (Array.isArray(transformedData) && transformedData.length > 0) {
+      console.log(
+        "First booking after conversion:",
+        JSON.stringify(transformedData[0])
+      );
+    }
 
     return createSuccessResponse(transformedData, status);
   } catch (error) {
