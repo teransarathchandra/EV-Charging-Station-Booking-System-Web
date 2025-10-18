@@ -244,6 +244,46 @@ export function useApproveBooking() {
   });
 }
 
+export function useCompleteBooking() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string): Promise<Booking | null> => {
+      const response = await frontendApi.post<Booking>(
+        FRONTEND_API_ENDPOINTS.BOOKINGS.COMPLETE(id),
+        {}
+      );
+
+      if (response.error) {
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
+      }
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      if (response.data) {
+        return response.data;
+      }
+
+      throw {
+        message: "Failed to complete booking",
+        status: response.status || 500,
+        details: response,
+      };
+    },
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
+      if (id) {
+        queryClient.invalidateQueries({ queryKey: bookingKeys.detail(id) });
+      }
+    },
+  });
+}
+
 export const bookingValidation = {
   isWithinSevenDays: (date: string): boolean => {
     const targetDate = new Date(date);

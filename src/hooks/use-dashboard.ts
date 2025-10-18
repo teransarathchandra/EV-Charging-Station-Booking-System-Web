@@ -122,12 +122,12 @@ export function useDailyBookingsTrend(days: number = 14) {
   });
 }
 
-export function useAcDcDistribution(days: number = 7) {
+export function useAcDcDistribution() {
   return useQuery({
-    queryKey: queryKeys.dashboard.acDcDistribution(days),
+    queryKey: queryKeys.dashboard.acDcDistribution(),
     queryFn: async () => {
       const response = await frontendApi.get<DistributionData[]>(
-        `${FRONTEND_API_ENDPOINTS.DASHBOARD.AC_DC_DISTRIBUTION}?days=${days}`
+        FRONTEND_API_ENDPOINTS.DASHBOARD.AC_DC_DISTRIBUTION
       );
 
       if (response.error) {
