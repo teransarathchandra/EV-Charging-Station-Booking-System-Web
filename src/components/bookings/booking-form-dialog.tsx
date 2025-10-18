@@ -11,7 +11,7 @@ import {
   FileText,
   Calendar,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -47,11 +47,22 @@ import {
 export function BookingFormDialog() {
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
-  const { data: evOwnersResponse } = useEvOwners({ limit: 100 });
-  const { data: stationsResponse } = useStations({ limit: 100 });
+  const { data: evOwnersResponse, refetch: refetchEvOwners } = useEvOwners({
+    pageSize: 100,
+  });
+  const { data: stationsResponse, refetch: refetchStations } = useStations({
+    pageSize: 100,
+  });
   const evOwners = evOwnersResponse?.data || [];
   const stations = stationsResponse?.data || [];
   const createBooking = useCreateBooking();
+
+  useEffect(() => {
+    if (isOpen) {
+      refetchEvOwners();
+      refetchStations();
+    }
+  }, [isOpen, refetchEvOwners, refetchStations]);
 
   const form = useForm<CreateBookingFormUIData>({
     resolver: zodResolver(createBookingFormSchema),
