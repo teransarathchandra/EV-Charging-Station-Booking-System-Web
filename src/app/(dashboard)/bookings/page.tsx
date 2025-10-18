@@ -1,7 +1,13 @@
 "use client";
 
 import { format } from "date-fns";
-import { Eye, CheckCircle, XCircle, RefreshCw } from "lucide-react";
+import {
+  Eye,
+  CheckCircle,
+  CheckCircle2,
+  XCircle,
+  RefreshCw,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -28,6 +34,7 @@ import {
   useBookings,
   useCancelBooking,
   useApproveBooking,
+  useCompleteBooking,
   useTableState,
   useAuthStatus,
 } from "@/hooks";
@@ -132,6 +139,7 @@ export default function BookingsPage() {
   const { data, isLoading, error, refetch } = useBookings(memoizedSearchParams);
   const cancelMutation = useCancelBooking();
   const approveMutation = useApproveBooking();
+  const completeMutation = useCompleteBooking();
 
   const { createColumn, createStatusColumn } = useTableColumns<Booking>();
 
@@ -309,6 +317,43 @@ export default function BookingsPage() {
     }
   };
 
+  const handleCompleteBooking = async (booking: Booking) => {
+    const normalizedStatus = normalizeBookingStatus(booking.status);
+    if (normalizedStatus !== BookingStatus.APPROVED) {
+      return;
+    }
+
+    const bookingNumber =
+      booking.bookingNumber || (booking.id as string).slice(-8);
+
+    const confirmed = window.confirm(
+      `Mark booking ${bookingNumber} as completed?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await completeMutation.mutateAsync(booking.id);
+      toast({
+        title: "Success",
+        description: "Booking marked as completed",
+        variant: "success",
+      });
+    } catch (error: unknown) {
+      console.error("Failed to complete booking:", error);
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Failed to mark booking as completed",
+        variant: "destructive",
+      });
+    }
+  };
+
   const canModifyBooking = (booking: Booking): boolean => {
     const reservationDateTime = new Date(booking.reservationDateTime);
     const now = new Date();
@@ -337,6 +382,22 @@ export default function BookingsPage() {
             disabled: (booking: Booking) => {
               const normalizedStatus = normalizeBookingStatus(booking.status);
               return normalizedStatus !== BookingStatus.PENDING;
+            },
+          },
+        ]
+      : []),
+    ...(hasPermission(user || null, "canCompleteBookings")
+      ? [
+          {
+            label: "Complete",
+            icon: CheckCircle2,
+            onClick: (booking: Booking) => handleCompleteBooking(booking),
+            disabled: (booking: Booking) => {
+              const normalizedStatus = normalizeBookingStatus(booking.status);
+              return (
+                completeMutation.isPending ||
+                normalizedStatus !== BookingStatus.APPROVED
+              );
             },
           },
         ]

@@ -7,13 +7,10 @@ import {
 } from "@/lib/api/backend";
 import { API_ENDPOINTS } from "@/lib/api/config";
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
-    const searchParams = request.nextUrl.searchParams;
-    const days = searchParams.get("days") || "30";
-
     const { data, error, status } = await backendApi.get(
-      `${API_ENDPOINTS.DASHBOARD.AC_DC_DISTRIBUTION}?days=${days}`
+      API_ENDPOINTS.DASHBOARD.AC_DC_DISTRIBUTION
     );
 
     if (error || !data) {

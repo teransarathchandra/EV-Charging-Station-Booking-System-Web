@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { frontendApi } from "@/lib/api/frontend";
-import type { LoginRequest, RegisterRequest } from "@/lib/validations/auth";
+import type {
+  GoogleSignInRequest,
+  LoginRequest,
+  RegisterRequest,
+} from "@/lib/validations/auth";
 import type { User } from "@/types/auth";
 export function useLogin() {
   const queryClient = useQueryClient();
@@ -39,6 +43,32 @@ export function useRegister() {
       }
 
       return result.data;
+    },
+  });
+}
+export function useGoogleSignIn() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ idToken }: GoogleSignInRequest) => {
+      const result = await frontendApi.signInWithGoogle({ idToken });
+
+      if (result.error) {
+        const error = new Error(result.error) as Error & { status?: number };
+        if (result.status) {
+          error.status = result.status;
+        }
+        throw error;
+      }
+
+      return result.data;
+    },
+    onSuccess: data => {
+      if (data && typeof data === "object" && "user" in data) {
+        queryClient.setQueryData(["user"], data.user);
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["user"] });
     },
   });
 }

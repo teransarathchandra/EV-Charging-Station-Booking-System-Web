@@ -4,16 +4,20 @@ import { format } from "date-fns";
 import {
   ArrowLeft,
   Calendar,
+  CheckCircle,
+  CheckCircle2,
   Clock,
   User,
   Battery,
   QrCode,
-  RefreshCw,
   XCircle,
   Zap,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { use } from "react";
+import QRCode from "qrcode";
+import { use, useEffect, useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +29,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BOOKING_STATUS_CONFIG, ROUTES } from "@/constants";
 import { useBooking } from "@/hooks/use-bookings";
@@ -170,10 +182,12 @@ function normalizeBookingStatus(
       Pending: BookingStatus.PENDING,
       Approved: BookingStatus.APPROVED,
       Cancelled: BookingStatus.CANCELLED,
+      Completed: BookingStatus.COMPLETED,
       // Handle lowercase versions
       pending: BookingStatus.PENDING,
       approved: BookingStatus.APPROVED,
       cancelled: BookingStatus.CANCELLED,
+      completed: BookingStatus.COMPLETED,
     };
 
     return statusMapping[statusValue] || (statusValue as BookingStatus);
@@ -201,6 +215,179 @@ function StatusBadge({ status }: { status: BookingStatus }) {
 }
 
 function BookingDetailCard({ booking }: { booking: Booking }) {
+  const [qrDialogOpen, setQrDialogOpen] = useState(false);
+  const [qrImageData, setQrImageData] = useState<string | null>(null);
+
+  const normalizedStatus = normalizeBookingStatus(booking.status);
+  const statusLabel =
+    BOOKING_STATUS_CONFIG[normalizedStatus]?.label ?? normalizedStatus;
+  const bookingNumber = safeExtractString(booking.bookingNumber || booking.id);
+  const stationName = safeExtractStationName(booking.chargingStationName);
+  const reservationDisplay = safeFormatDate(
+    booking.reservationDateTime,
+    "PPP 'at' p"
+  );
+
+  const qrPayload = useMemo(() => {
+    const lines = [
+      `Booking Number: ${bookingNumber}`,
+      `Booking ID: ${booking.id}`,
+      `Status: ${statusLabel}`,
+      `Station: ${stationName} (${booking.stationCode})`,
+      `Reservation: ${safeFormatDate(
+        booking.reservationDateTime,
+        "yyyy-MM-dd HH:mm"
+      )}`,
+      `EV Owner NIC: ${safeExtractString(booking.evOwnerNIC)}`,
+    ];
+
+    if (booking.qrCode) {
+      lines.push(`Reference: ${booking.qrCode}`);
+    }
+
+    return lines.join("\n");
+  }, [
+    booking.evOwnerNIC,
+    booking.id,
+    booking.qrCode,
+    booking.reservationDateTime,
+    booking.stationCode,
+    bookingNumber,
+    stationName,
+    statusLabel,
+  ]);
+
+  useEffect(() => {
+    if (!qrDialogOpen) {
+      setQrImageData(null);
+      return;
+    }
+
+    let isCancelled = false;
+
+    QRCode.toDataURL(qrPayload, {
+      width: 280,
+      margin: 2,
+      errorCorrectionLevel: "M",
+    })
+      .then((url: string) => {
+        if (!isCancelled) {
+          setQrImageData(url);
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to generate booking QR code:", error);
+        if (!isCancelled) {
+          setQrImageData(null);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [qrPayload, qrDialogOpen]);
+
+  type TimelineStep = {
+    key: string;
+    title: string;
+    date: unknown;
+    icon: LucideIcon;
+    borderClass: string;
+    iconBgClass: string;
+    iconColor: string;
+    description?: string;
+  };
+
+  const approvedAt =
+    booking.approvedDate ??
+    ((normalizedStatus === BookingStatus.APPROVED ||
+      normalizedStatus === BookingStatus.COMPLETED) &&
+    booking.updatedDate
+      ? booking.updatedDate
+      : undefined);
+
+  const completedAt =
+    booking.completedDate ??
+    (normalizedStatus === BookingStatus.COMPLETED
+      ? booking.updatedDate
+      : undefined);
+
+  const timelineSteps = useMemo(() => {
+    const steps: TimelineStep[] = [
+      {
+        key: "created",
+        title: "Created",
+        date: booking.createdDate,
+        icon: Calendar,
+        borderClass: "border-green-200",
+        iconBgClass: "bg-green-100",
+        iconColor: "text-green-600",
+        description: "Booking was created successfully.",
+      },
+    ];
+
+    if (
+      (normalizedStatus === BookingStatus.APPROVED ||
+        normalizedStatus === BookingStatus.COMPLETED) &&
+      approvedAt
+    ) {
+      steps.push({
+        key: "approved",
+        title: "Approved",
+        date: approvedAt,
+        icon: CheckCircle,
+        borderClass: "border-blue-200",
+        iconBgClass: "bg-blue-100",
+        iconColor: "text-blue-600",
+        description: "Booking approved and QR code issued.",
+      });
+    }
+
+    if (normalizedStatus === BookingStatus.COMPLETED && completedAt) {
+      steps.push({
+        key: "completed",
+        title: "Completed",
+        date: completedAt,
+        icon: CheckCircle2,
+        borderClass: "border-emerald-200",
+        iconBgClass: "bg-emerald-100",
+        iconColor: "text-emerald-600",
+        description: "Charging session marked as completed.",
+      });
+    }
+
+    if (normalizedStatus === BookingStatus.CANCELLED) {
+      const cancelledAt = booking.cancelledDate ?? booking.updatedDate;
+      if (cancelledAt) {
+        steps.push({
+          key: "cancelled",
+          title: "Cancelled",
+          date: cancelledAt,
+          icon: XCircle,
+          borderClass: "border-red-200",
+          iconBgClass: "bg-red-100",
+          iconColor: "text-red-600",
+          description: booking.cancellationReason
+            ? "Reservation was cancelled."
+            : "Booking marked as cancelled.",
+        });
+      }
+      return steps;
+    }
+
+    return steps;
+  }, [
+    approvedAt,
+    booking.cancelledDate,
+    booking.cancellationReason,
+    booking.createdDate,
+    booking.updatedDate,
+    completedAt,
+    normalizedStatus,
+  ]);
+
+  const canDisplayQrCode = Boolean(booking.qrCode);
+
   try {
     return (
       <Card className="overflow-hidden">
@@ -293,17 +480,19 @@ function BookingDetailCard({ booking }: { booking: Booking }) {
                     </div>
                   </div>
 
-                  {booking.qrCode && (
+                  {canDisplayQrCode && (
                     <div>
                       <p className="text-muted-foreground mb-2 text-sm font-bold tracking-wide uppercase">
                         QR Code
                       </p>
-                      <div className="flex items-center gap-3">
-                        <QrCode className="h-4 w-4 text-green-600" />
-                        <span className="text-sm font-medium text-green-600">
-                          Available
-                        </span>
-                      </div>
+                      <button
+                        className="group inline-flex items-center gap-2 rounded-md border border-green-200 bg-white px-3 py-2 text-sm font-semibold text-green-700 transition-colors hover:bg-green-50 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:outline-none"
+                        type="button"
+                        onClick={() => setQrDialogOpen(true)}
+                      >
+                        <QrCode className="h-4 w-4 text-green-600 transition-transform group-hover:scale-105" />
+                        <span>View QR Code</span>
+                      </button>
                     </div>
                   )}
                 </div>
@@ -373,76 +562,85 @@ function BookingDetailCard({ booking }: { booking: Booking }) {
               </div>
 
               <div className="relative mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-3">
-                <div className="relative">
-                  <div className="bg-background rounded-xl border-2 border-green-200 p-6 text-center shadow-sm transition-shadow hover:shadow-md">
-                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
-                      <Calendar className="h-6 w-6 text-green-600" />
-                    </div>
-                    <p className="mb-3 text-sm font-bold tracking-wide text-green-700 uppercase">
-                      Created
-                    </p>
-                    <p className="text-foreground mb-1 text-lg font-bold">
-                      {safeFormatDate(booking.createdDate, "MMM dd, yyyy")}
-                    </p>
-                    <p className="text-muted-foreground text-sm font-medium">
-                      {safeFormatDate(booking.createdDate, "h:mm a")}
-                    </p>
-                  </div>
-                  {/* Connector line from Created to next step */}
-                  {(booking.updatedDate || booking.cancelledDate) && (
-                    <div className="absolute top-1/2 right-0 z-10 hidden h-0.5 w-6 translate-x-full -translate-y-1/2 transform bg-gradient-to-r from-green-400 to-blue-400 md:block"></div>
-                  )}
-                </div>
-
-                {booking.updatedDate && (
-                  <div className="relative">
-                    <div className="bg-background rounded-xl border-2 border-blue-200 p-6 text-center shadow-sm transition-shadow hover:shadow-md">
-                      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
-                        <RefreshCw className="h-6 w-6 text-blue-600" />
+                {timelineSteps.map((step, index) => {
+                  const Icon = step.icon;
+                  const isLast = index === timelineSteps.length - 1;
+                  return (
+                    <div className="relative" key={step.key}>
+                      <div
+                        className={`bg-background rounded-xl border-2 p-6 text-center shadow-sm transition-shadow hover:shadow-md ${step.borderClass}`}
+                      >
+                        <div
+                          className={`mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full ${step.iconBgClass}`}
+                        >
+                          <Icon className={`h-6 w-6 ${step.iconColor}`} />
+                        </div>
+                        <p
+                          className={`mb-3 text-sm font-bold tracking-wide uppercase ${step.iconColor}`}
+                        >
+                          {step.title}
+                        </p>
+                        <p className="text-foreground mb-1 text-lg font-bold">
+                          {safeFormatDate(step.date, "MMM dd, yyyy")}
+                        </p>
+                        <p className="text-muted-foreground text-sm font-medium">
+                          {safeFormatDate(step.date, "h:mm a")}
+                        </p>
+                        {step.description && (
+                          <p className="text-muted-foreground mt-3 text-xs">
+                            {step.description}
+                          </p>
+                        )}
                       </div>
-                      <p className="mb-3 text-sm font-bold tracking-wide text-blue-700 uppercase">
-                        Updated
-                      </p>
-                      <p className="text-foreground mb-1 text-lg font-bold">
-                        {safeFormatDate(booking.updatedDate, "MMM dd, yyyy")}
-                      </p>
-                      <p className="text-muted-foreground text-sm font-medium">
-                        {safeFormatDate(booking.updatedDate, "h:mm a")}
-                      </p>
+                      {!isLast && (
+                        <div className="absolute top-1/2 right-0 z-10 hidden h-0.5 w-6 translate-x-full -translate-y-1/2 transform bg-gradient-to-r from-gray-300 to-gray-200 md:block"></div>
+                      )}
                     </div>
-                    {/* Connector line from Updated to Cancelled */}
-                    {booking.cancelledDate && (
-                      <div className="absolute top-1/2 right-0 z-10 hidden h-0.5 w-6 translate-x-full -translate-y-1/2 transform bg-gradient-to-r from-blue-400 to-red-400 md:block"></div>
-                    )}
-                  </div>
-                )}
-
-                {booking.cancelledDate && !booking.updatedDate && (
-                  <div className="relative">
-                    {/* Empty middle column when going directly from Created to Cancelled */}
-                  </div>
-                )}
-
-                {booking.cancelledDate && (
-                  <div className="relative">
-                    <div className="bg-background rounded-xl border-2 border-red-200 p-6 text-center shadow-sm transition-shadow hover:shadow-md">
-                      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-                        <XCircle className="h-6 w-6 text-red-600" />
-                      </div>
-                      <p className="mb-3 text-sm font-bold tracking-wide text-red-700 uppercase">
-                        Cancelled
-                      </p>
-                      <p className="text-foreground mb-1 text-lg font-bold">
-                        {safeFormatDate(booking.cancelledDate, "MMM dd, yyyy")}
-                      </p>
-                      <p className="text-muted-foreground text-sm font-medium">
-                        {safeFormatDate(booking.cancelledDate, "h:mm a")}
-                      </p>
-                    </div>
-                  </div>
-                )}
+                  );
+                })}
               </div>
             </div>
+
+            <Dialog open={qrDialogOpen} onOpenChange={setQrDialogOpen}>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Booking QR Code</DialogTitle>
+                  <DialogDescription>
+                    Scan to view booking {bookingNumber} details scheduled for{" "}
+                    {reservationDisplay}.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="flex flex-col items-center gap-4 py-4">
+                  {qrImageData ? (
+                    <Image
+                      unoptimized
+                      alt={`QR code for booking ${bookingNumber}`}
+                      className="border-muted h-56 w-56 rounded-lg border bg-white p-2 shadow-sm"
+                      height={224}
+                      src={qrImageData}
+                      width={224}
+                    />
+                  ) : (
+                    <Skeleton className="h-56 w-56 rounded-lg" />
+                  )}
+                  <div className="bg-muted/60 text-muted-foreground rounded-md p-3 font-mono text-xs leading-relaxed">
+                    {qrPayload.split("\n").map(line => (
+                      <div key={line}>{line}</div>
+                    ))}
+                  </div>
+                </div>
+
+                <DialogFooter>
+                  <Button
+                    variant="outline"
+                    onClick={() => setQrDialogOpen(false)}
+                  >
+                    Close
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
             {/* Cancellation Details Section - Only show for cancelled bookings */}
             {booking.status === BookingStatus.CANCELLED &&

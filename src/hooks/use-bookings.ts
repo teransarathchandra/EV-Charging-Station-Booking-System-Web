@@ -30,6 +30,8 @@ const bookingKeys = {
     [...bookingKeys.lists(), params] as const,
   details: () => [...bookingKeys.all, "detail"] as const,
   detail: (id: string) => [...bookingKeys.details(), id] as const,
+  activeByEvOwner: (evOwnerNIC: string) =>
+    [...bookingKeys.all, "active", evOwnerNIC] as const,
 };
 export function useBookings(params: BookingQueryParams = {}) {
   return useQuery({
@@ -244,6 +246,46 @@ export function useApproveBooking() {
   });
 }
 
+export function useCompleteBooking() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string): Promise<Booking | null> => {
+      const response = await frontendApi.post<Booking>(
+        FRONTEND_API_ENDPOINTS.BOOKINGS.COMPLETE(id),
+        {}
+      );
+
+      if (response.error) {
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
+      }
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      if (response.data) {
+        return response.data;
+      }
+
+      throw {
+        message: "Failed to complete booking",
+        status: response.status || 500,
+        details: response,
+      };
+    },
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: bookingKeys.lists() });
+      if (id) {
+        queryClient.invalidateQueries({ queryKey: bookingKeys.detail(id) });
+      }
+    },
+  });
+}
+
 export const bookingValidation = {
   isWithinSevenDays: (date: string): boolean => {
     const targetDate = new Date(date);
@@ -277,3 +319,25 @@ export const bookingValidation = {
     return deadline.toLocaleString();
   },
 };
+
+// Hook to fetch active bookings for a specific EV owner by NIC
+export function useActiveBookingsByEvOwner(evOwnerNIC: string, enabled = true) {
+  return useQuery({
+    queryKey: bookingKeys.activeByEvOwner(evOwnerNIC),
+    queryFn: async (): Promise<Booking[]> => {
+      const response = await frontendApi.get<Booking[]>(
+        FRONTEND_API_ENDPOINTS.BOOKINGS.ACTIVE_BY_EV_OWNER(evOwnerNIC)
+      );
+      if (response.error) {
+        throw {
+          message: response.error,
+          status: response.status,
+          details: response,
+        };
+      }
+      return response.data || [];
+    },
+    enabled: enabled && !!evOwnerNIC,
+    staleTime: 30000,
+  });
+}

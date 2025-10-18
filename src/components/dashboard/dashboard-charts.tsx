@@ -144,7 +144,7 @@ const LINE_CHART_OPTIONS: ChartOptions<"line"> = {
 };
 
 export function AcDcDistributionChart() {
-  const { data, isLoading, error } = useAcDcDistribution(7);
+  const { data, isLoading, error } = useAcDcDistribution();
 
   const { chartData, legendData } = useMemo(() => {
     if (!data || data.length === 0) {
@@ -191,9 +191,9 @@ export function AcDcDistributionChart() {
       <Card className="col-span-1">
         <CardHeader>
           <CardTitle className="text-xl font-semibold">
-            AC vs DC Sessions
+            AC vs DC Stations
           </CardTitle>
-          <CardDescription>Last 7 days distribution</CardDescription>
+          <CardDescription>Current station mix</CardDescription>
         </CardHeader>
         <CardContent className="h-[280px]">
           <div className="flex h-full items-center justify-center">
@@ -209,7 +209,7 @@ export function AcDcDistributionChart() {
       <Card className="col-span-1 border-red-200 dark:border-red-800">
         <CardHeader>
           <CardTitle className="text-xl font-semibold text-red-600 dark:text-red-400">
-            AC vs DC Sessions
+            AC vs DC Stations
           </CardTitle>
           <CardDescription>Unable to load data</CardDescription>
         </CardHeader>
@@ -226,9 +226,9 @@ export function AcDcDistributionChart() {
     <Card className="col-span-1">
       <CardHeader>
         <CardTitle className="text-xl font-semibold">
-          AC vs DC Sessions
+          AC vs DC Stations
         </CardTitle>
-        <CardDescription>Last 30 days distribution</CardDescription>
+        <CardDescription>Total stations by charger type</CardDescription>
       </CardHeader>
       <CardContent className="h-[280px]">
         <div className="flex h-full items-center justify-between">

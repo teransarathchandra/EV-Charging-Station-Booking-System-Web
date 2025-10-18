@@ -1,8 +1,17 @@
 "use client";
-import { Edit, Eye, Plus, RefreshCw, Trash2, XCircle } from "lucide-react";
+import {
+  Edit,
+  Eye,
+  Plus,
+  RefreshCw,
+  Trash2,
+  XCircle,
+  ListChecks,
+} from "lucide-react";
 import { useState } from "react";
 
 import { PermissionGate } from "@/components/auth/permission-gate";
+import { ActiveBookingsDialog } from "@/components/bookings";
 import { EvOwnerFormDialog, StatusBadge } from "@/components/ev-owners";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -95,6 +104,12 @@ export default function EvOwnersPage() {
     owner?: EvOwner;
     mode?: "view" | "edit" | "create";
   }>({ open: false });
+
+  const [activeBookingsDialog, setActiveBookingsDialog] = useState<{
+    open: boolean;
+    owner?: EvOwner;
+  }>({ open: false });
+
   const { data, isLoading, error, refetch } = useEvOwners(memoizedSearchParams);
   const changeStatusMutation = useChangeEvOwnerStatus();
   const deleteMutation = useDeleteEvOwner();
@@ -233,6 +248,12 @@ export default function EvOwnersPage() {
       icon: Eye,
       onClick: (item: EvOwner) =>
         setFormDialog({ open: true, owner: item, mode: "view" }),
+    },
+    {
+      label: "View Active Bookings",
+      icon: ListChecks,
+      onClick: (item: EvOwner) =>
+        setActiveBookingsDialog({ open: true, owner: item }),
     },
     ...(hasPermission(user || null, "canEditEvOwners")
       ? [
@@ -432,6 +453,18 @@ export default function EvOwnersPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Active Bookings Dialog */}
+      {activeBookingsDialog.owner && (
+        <ActiveBookingsDialog
+          evOwnerNIC={activeBookingsDialog.owner.nic}
+          evOwnerName={`${activeBookingsDialog.owner.firstName} ${activeBookingsDialog.owner.lastName}`}
+          open={activeBookingsDialog.open}
+          onOpenChange={open =>
+            setActiveBookingsDialog({ ...activeBookingsDialog, open })
+          }
+        />
+      )}
     </div>
   );
 }

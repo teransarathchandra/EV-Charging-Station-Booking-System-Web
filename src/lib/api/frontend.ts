@@ -434,6 +434,12 @@ class FrontendApiClient {
       credentials
     );
   }
+  async signInWithGoogle(payload: { idToken: string }) {
+    return this.post<{ user: unknown; message: string }>(
+      FRONTEND_API_ENDPOINTS.AUTH.GOOGLE_SIGN_IN,
+      payload
+    );
+  }
   async register(userData: {
     email: string;
     firstName: string;

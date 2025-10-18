@@ -18,6 +18,8 @@ export interface Booking {
   qrCode?: string;
   createdDate: string;
   updatedDate?: string;
+  approvedDate?: string;
+  completedDate?: string;
   cancelledDate?: string;
   cancelledBy?: string;
   cancelledByName?: string;

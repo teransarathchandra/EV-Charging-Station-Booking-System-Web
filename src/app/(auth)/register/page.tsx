@@ -43,6 +43,7 @@ export default function RegisterPage() {
         lastName,
         email,
         password,
+        role: "StationOperator",
       });
 
       if (result.error) {

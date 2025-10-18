@@ -22,6 +22,9 @@ export const buildApiEndpoint = (path: string): string => {
 };
 
 export const API_ENDPOINTS = {
+  AUTH: {
+    GOOGLE_SIGN_IN: buildApiEndpoint("/auth/google/sign-in"),
+  },
   USERS: {
     LOGIN: buildApiEndpoint("/users/login"),
     REGISTER: buildApiEndpoint("/users/register"),
@@ -64,6 +67,9 @@ export const API_ENDPOINTS = {
     DELETE: (id: string) => buildApiEndpoint(`/bookings/${id}`),
     APPROVE: (id: string) => buildApiEndpoint(`/bookings/${id}/approve`),
     CANCEL: (id: string) => buildApiEndpoint(`/bookings/${id}/cancel`),
+    COMPLETE: (id: string) => buildApiEndpoint(`/bookings/${id}/complete`),
+    ACTIVE_BY_EV_OWNER: (evOwnerNIC: string) =>
+      buildApiEndpoint(`/bookings/evowner/${evOwnerNIC}/active`),
   },
   DASHBOARD: {
     ADMIN_STATS: buildApiEndpoint("/dashboard/admin/stats"),
@@ -87,6 +93,7 @@ export const API_ENDPOINTS = {
 export const FRONTEND_API_ENDPOINTS = {
   AUTH: {
     LOGIN: "/auth/login",
+    GOOGLE_SIGN_IN: "/auth/google",
     REGISTER: "/auth/register",
     LOGOUT: "/auth/logout",
     ME: "/auth/me",
@@ -132,6 +139,9 @@ export const FRONTEND_API_ENDPOINTS = {
     DELETE: (id: string) => `/bookings/${id}`,
     APPROVE: (id: string) => `/bookings/${id}/approve`,
     CANCEL: (id: string) => `/bookings/${id}/cancel`,
+    COMPLETE: (id: string) => `/bookings/${id}/complete`,
+    ACTIVE_BY_EV_OWNER: (evOwnerNIC: string) =>
+      `/bookings/evowner/${evOwnerNIC}/active`,
   },
   DASHBOARD: {
     ADMIN_STATS: "/dashboard/admin/stats",
