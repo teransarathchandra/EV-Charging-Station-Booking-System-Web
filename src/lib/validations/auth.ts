@@ -39,11 +39,31 @@ export const registerSchema = z.object({
     message: "Role is required",
   }),
 });
+
+export const googleSignInSchema = z.object({
+  idToken: z.string().min(1, "Google credential is required"),
+});
+
 export type LoginRequest = z.infer<typeof loginSchema>;
 export type RegisterRequest = z.infer<typeof registerSchema>;
+export type GoogleSignInRequest = z.infer<typeof googleSignInSchema>;
 export interface BackendAuthResponse {
   token?: string;
   [key: string]: unknown;
+}
+export interface BackendGoogleAuthUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: "Backoffice" | "StationOperator";
+  pictureUrl?: string;
+}
+export interface BackendGoogleAuthResponse {
+  accessToken: string;
+  expiresInSeconds: number;
+  tokenType: string;
+  user: BackendGoogleAuthUser;
 }
 export interface AuthResponse {
   user: {

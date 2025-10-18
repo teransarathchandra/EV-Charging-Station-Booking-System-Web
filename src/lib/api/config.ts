@@ -22,6 +22,9 @@ export const buildApiEndpoint = (path: string): string => {
 };
 
 export const API_ENDPOINTS = {
+  AUTH: {
+    GOOGLE_SIGN_IN: buildApiEndpoint("/auth/google/sign-in"),
+  },
   USERS: {
     LOGIN: buildApiEndpoint("/users/login"),
     REGISTER: buildApiEndpoint("/users/register"),
@@ -88,6 +91,7 @@ export const API_ENDPOINTS = {
 export const FRONTEND_API_ENDPOINTS = {
   AUTH: {
     LOGIN: "/auth/login",
+    GOOGLE_SIGN_IN: "/auth/google",
     REGISTER: "/auth/register",
     LOGOUT: "/auth/logout",
     ME: "/auth/me",

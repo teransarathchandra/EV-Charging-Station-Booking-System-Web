@@ -8,12 +8,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useLogin } from "@/hooks/use-auth";
+import { useGoogleSignIn, useLogin } from "@/hooks/use-auth";
+import { useGoogleIdentity } from "@/hooks/use-google-identity";
 import { useToast } from "@/hooks/use-toast";
 import { getRoleWelcomeMessage } from "@/lib/auth-utils";
 import { showErrorToast } from "@/lib/error-mapping";
 import { cn } from "@/lib/utils";
 import type { User } from "@/types/auth";
+
 type SocialProvider = {
   id: string;
   name: string;
@@ -78,6 +80,12 @@ export default function LoginPage() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const loginMutation = useLogin();
+  const googleSignInMutation = useGoogleSignIn();
+  const { isReady: isGoogleReady, triggerSignIn } = useGoogleIdentity();
+  const [socialLoading, setSocialLoading] = useState<string | null>(null);
+  const googleClientConfigured = Boolean(
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
+  );
   const redirectUrl = searchParams.get("redirect") || "/dashboard";
 
   const isLoading = loginMutation.isPending;
@@ -110,6 +118,96 @@ export default function LoginPage() {
       console.error("Login error:", error);
       showErrorToast(error, toast, "Login Failed");
     }
+  };
+  const handleGoogleSignIn = async () => {
+    if (socialLoading === "google" || googleSignInMutation.isPending) {
+      return;
+    }
+
+    if (!googleClientConfigured) {
+      toast({
+        title: "Google Sign-In Unavailable",
+        description:
+          "Google client configuration is missing. Please contact your administrator.",
+        variant: "warning",
+      });
+      return;
+    }
+
+    if (!isGoogleReady) {
+      toast({
+        title: "Google Sign-In Still Loading",
+        description: "Please wait a moment and try again.",
+        variant: "info",
+      });
+      return;
+    }
+
+    try {
+      setSocialLoading("google");
+      const credential = await triggerSignIn();
+      const result = await googleSignInMutation.mutateAsync({
+        idToken: credential,
+      });
+
+      const welcomeMessage = result?.user
+        ? getRoleWelcomeMessage(result.user as User)
+        : "Welcome back! Redirecting to dashboard...";
+
+      toast({
+        title: "Login Successful",
+        description: welcomeMessage,
+        variant: "success",
+      });
+      router.push(redirectUrl);
+    } catch (error: unknown) {
+      const normalizedMessage =
+        error instanceof Error ? error.message.toLowerCase() : "";
+
+      if (
+        normalizedMessage.includes("dismissed") ||
+        normalizedMessage.includes("skipped") ||
+        normalizedMessage.includes("could not be displayed")
+      ) {
+        toast({
+          title: "Google Sign-In",
+          description:
+            error instanceof Error
+              ? error.message
+              : "Google sign-in was cancelled.",
+          variant: "info",
+        });
+      } else if (
+        normalizedMessage.includes("timed out") ||
+        normalizedMessage.includes("not configured")
+      ) {
+        toast({
+          title: "Google Sign-In",
+          description:
+            error instanceof Error
+              ? error.message
+              : "Google sign-in could not be completed.",
+          variant: "warning",
+        });
+      } else {
+        console.error("Google sign-in error:", error);
+        showErrorToast(error, toast, "Google sign-in failed");
+      }
+    } finally {
+      setSocialLoading(null);
+    }
+  };
+  const handleProviderClick = async (providerId: string) => {
+    if (providerId === "google") {
+      await handleGoogleSignIn();
+      return;
+    }
+
+    toast({
+      title: "Not Available Yet",
+      description: "Microsoft sign-in is coming soon.",
+      variant: "info",
+    });
   };
   const quietActionClassName = cn(
     "relative inline-flex items-center justify-center rounded-full px-3 py-1 text-sm font-medium text-muted-foreground transition-colors",
@@ -230,14 +328,22 @@ export default function LoginPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   {socialProviders.map(provider => {
                     const Icon = provider.icon;
+                    const isGoogleProvider = provider.id === "google";
+                    const isProviderLoading =
+                      socialLoading === provider.id ||
+                      (isGoogleProvider && googleSignInMutation.isPending);
+                    const disabled = isProviderLoading;
                     return (
                       <Button
+                        aria-busy={isProviderLoading}
                         aria-label={provider.label}
                         className="text-foreground h-12 w-full rounded-md border border-white/60 bg-white/70 px-4 text-sm font-medium shadow-[0_12px_28px_-22px_rgba(15,23,42,0.42)] transition-all hover:-translate-y-[1px] hover:border-white/70 hover:bg-white/90 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.55)] active:translate-y-[1px] active:shadow-[0_14px_30px_-26px_rgba(15,23,42,0.5)] motion-reduce:translate-y-0 dark:border-white/10 dark:bg-slate-900/50 dark:hover:bg-slate-900/70"
+                        disabled={disabled}
                         key={provider.id}
                         size="lg"
                         type="button"
                         variant="outline"
+                        onClick={() => handleProviderClick(provider.id)}
                       >
                         <span
                           className={cn(
@@ -245,10 +351,17 @@ export default function LoginPage() {
                             provider.accentClassName
                           )}
                         >
-                          <Icon className="h-5 w-5" />
+                          {isProviderLoading ? (
+                            <Loader2
+                              aria-hidden="true"
+                              className="h-4 w-4 animate-spin"
+                            />
+                          ) : (
+                            <Icon className="h-5 w-5" />
+                          )}
                         </span>
                         <span className="text-sm font-semibold">
-                          {provider.name}
+                          {isProviderLoading ? "Connecting..." : provider.name}
                         </span>
                       </Button>
                     );
