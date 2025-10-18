@@ -18,6 +18,7 @@ build-docker-image:
         --build-arg NEXT_PUBLIC_DEFAULT_LNG="${NEXT_PUBLIC_DEFAULT_LNG}" \
         --build-arg NEXT_PUBLIC_APP_NAME="${NEXT_PUBLIC_APP_NAME}" \
         --build-arg NEXT_PUBLIC_ENABLE_MSW="${NEXT_PUBLIC_ENABLE_MSW}" \
+        --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID="${NEXT_PUBLIC_GOOGLE_CLIENT_ID}" \
         -t $CI_REGISTRY_IMAGE/evweb:latest .
     - docker push $CI_REGISTRY_IMAGE/evweb:latest
   after_script:
