@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type GooglePromptMoment = {
   isDismissedMoment?: () => boolean;
@@ -15,11 +15,26 @@ type GoogleCredentialResponse = {
 type GoogleIdClient = {
   initialize: (config: {
     client_id: string;
-    callback: (response: GoogleCredentialResponse) => void;
+    callback?: (response: GoogleCredentialResponse) => void;
     ux_mode?: "popup" | "redirect";
     context?: "signin" | "signup" | "use";
   }) => void;
   prompt: (callback?: (moment: GooglePromptMoment) => void) => void;
+  renderButton: (
+    parent: HTMLElement,
+    options: {
+      theme?: "outline" | "filled_blue" | "filled_black";
+      size?: "large" | "medium" | "small";
+      text?: "signin_with" | "signup_with" | "continue_with" | "signin";
+      shape?: "rectangular" | "pill" | "circle" | "square";
+      width?: number;
+    }
+  ) => void;
+};
+
+type GoogleTokenClient = {
+  requestAccessToken: (config?: { prompt?: string }) => void;
+  callback?: (response: GoogleCredentialResponse) => void;
 };
 
 declare global {
@@ -27,6 +42,23 @@ declare global {
     google?: {
       accounts?: {
         id?: GoogleIdClient;
+        oauth2?: {
+          initTokenClient: (config: {
+            client_id: string;
+            scope: string;
+            callback: (response: GoogleCredentialResponse) => void;
+            prompt?: "consent" | "select_account" | "";
+          }) => GoogleTokenClient;
+          initCodeClient: (config: {
+            client_id: string;
+            scope: string;
+            ux_mode?: "popup" | "redirect";
+            callback: (response: GoogleCredentialResponse) => void;
+            prompt?: "consent" | "select_account" | "";
+          }) => {
+            requestCode: () => void;
+          };
+        };
       };
     };
   }
@@ -38,6 +70,8 @@ export function useGoogleIdentity() {
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
   const [isScriptReady, setIsScriptReady] = useState(false);
+  const callbackRef = useRef<((credential: string) => void) | null>(null);
+  const rejectRef = useRef<((error: Error) => void) | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || !clientId) {
@@ -116,12 +150,17 @@ export function useGoogleIdentity() {
     return new Promise<string>((resolve, reject) => {
       let resolved = false;
 
+      // Store callbacks in refs
+      callbackRef.current = resolve;
+      rejectRef.current = reject;
+
+      // Initialize Google Identity Services with select_account prompt
       googleIdClient.initialize({
         client_id: clientId,
-        ux_mode: "popup",
-        context: "signin",
         callback: response => {
+          if (resolved) return;
           resolved = true;
+
           if (response.credential) {
             resolve(response.credential);
           } else {
@@ -130,37 +169,58 @@ export function useGoogleIdentity() {
         },
       });
 
-      googleIdClient.prompt(moment => {
-        if (resolved) {
-          return;
-        }
+      // Create a temporary hidden button and click it to trigger the popup
+      const tempDiv = document.createElement("div");
+      tempDiv.style.position = "absolute";
+      tempDiv.style.left = "-9999px";
+      tempDiv.style.top = "-9999px";
+      document.body.appendChild(tempDiv);
 
-        if (moment?.isDismissedMoment?.()) {
-          reject(new Error("Google sign-in was dismissed"));
-          return;
-        }
+      try {
+        // Render the Google button
+        googleIdClient.renderButton(tempDiv, {
+          theme: "outline",
+          size: "large",
+        });
 
-        if (moment?.isNotDisplayed?.()) {
-          const reason = moment.getNotDisplayedReason?.() ?? "unknown reason";
-          reject(
-            new Error(`Google sign-in could not be displayed (${reason})`)
-          );
-          return;
-        }
+        // Wait a tick for button to render, then click it
+        setTimeout(() => {
+          const googleButton =
+            tempDiv.querySelector<HTMLDivElement>("div[role='button']");
+          if (googleButton) {
+            googleButton.click();
+          } else {
+            // Fallback to prompt if button doesn't render
+            googleIdClient.prompt();
+          }
 
-        if (moment?.isSkippedMoment?.()) {
-          const reason = moment.getSkippedReason?.() ?? "unknown reason";
-          reject(
-            new Error(`Google sign-in was skipped by the browser (${reason})`)
-          );
-        }
-      });
-
-      setTimeout(() => {
+          // Clean up temp div after a delay
+          setTimeout(() => {
+            document.body.removeChild(tempDiv);
+          }, 1000);
+        }, 100);
+      } catch (error) {
+        document.body.removeChild(tempDiv);
         if (!resolved) {
+          resolved = true;
+          reject(
+            error instanceof Error
+              ? error
+              : new Error("Failed to trigger Google sign-in")
+          );
+        }
+      }
+
+      // Set timeout
+      const timeoutId = setTimeout(() => {
+        if (!resolved) {
+          resolved = true;
           reject(new Error("Google sign-in timed out. Please try again."));
         }
       }, 60_000);
+
+      // Store timeout ID for cleanup
+      return () => clearTimeout(timeoutId);
     });
   }, [clientId]);
 
